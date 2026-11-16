@@ -100,7 +100,9 @@ async function act(page, words, tried) {
     if (await dialog.$('#story-skip')) { await page.keyboard.press('Escape'); return 'closed story'; }
     const start = await dialog.$('button.btn-main:has-text("Start exploring")');
     const main = start || await dialog.$('.btn-main:visible, .modal-main:visible');
-    if (main) { await main.click({ timeout: 3000 }).catch(() => {}); return 'dialog main'; }
+    // A pulsing button (the badge pop-up's main button pulses non-stop) is never
+    // "stable" for Playwright, so a normal click can time out: then click anyway.
+    if (main) { await main.click({ timeout: 3000 }).catch(() => main.click({ force: true }).catch(() => {})); return 'dialog main'; }
     await page.keyboard.press('Escape');
     return 'dialog esc';
   }
