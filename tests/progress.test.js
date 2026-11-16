@@ -7,6 +7,7 @@ import { makeEntry, logEvent, readLog } from '../js/helpers/log.js';
 import {
   setExplorerCode, setSelectedScenarioId, getDonePhases, markPhaseDone, clearChildData,
   getPreviewAll, setPreviewAll, startNewInvestigation, getSelectedScenarioId,
+  hasChosenScenario, saveRoomState, loadRoomState,
 } from '../js/storage/save.js';
 
 test('a fresh child sees only Ask', () => {
@@ -87,7 +88,7 @@ test('phase-start and phase-complete are known log events', () => {
   assert.equal(makeEntry('OWL-07', 'shell', 'phase-complete', { phase: 'ask' }).type, 'phase-complete');
 });
 
-test('a new investigation starts the trail at Ask again, but keeps the log', () => {
+test('a new investigation starts the trail at Ask again, keeps the log, and keeps the progress of each question', () => {
   clearChildData();
   setExplorerCode('OWL-07');
   setSelectedScenarioId('shoe-sizes');
@@ -95,10 +96,29 @@ test('a new investigation starts the trail at Ask again, but keeps the log', () 
   markPhaseDone('plan');
   logEvent('question-studio', 'prediction', { guess: 35 });
   startNewInvestigation();
+  assert.equal(hasChosenScenario(), false); // the child picks a question again
   assert.deepEqual(getDonePhases(), []); // the trail shows only Ask
-  assert.deepEqual(getDonePhases('shoe-sizes'), []);
-  assert.equal(getSelectedScenarioId(), 'sleep-hours'); // back to the default: the child picks again
+  assert.equal(getSelectedScenarioId(), 'sleep-hours'); // the default, until a question is picked
+  // 16 Nov 2026 (Habiba): picking the same question again opens all it reached.
+  assert.deepEqual(getDonePhases('shoe-sizes'), ['ask', 'plan']);
+  setSelectedScenarioId('shoe-sizes');
+  assert.deepEqual(getDonePhases(), ['ask', 'plan']);
   assert.equal(readLog().length, 1); // the reasoning log is untouched
+});
+
+test('room answers are kept per question, also after a new investigation (16 Nov 2026)', () => {
+  clearChildData();
+  setExplorerCode('OWL-07');
+  saveRoomState('number-lab', 'shoe-sizes', { task: 2 });
+  saveRoomState('number-lab', 'sleep-hours', { task: 3 });
+  startNewInvestigation();
+  assert.equal(loadRoomState('number-lab', 'shoe-sizes').task, 2);
+  assert.equal(loadRoomState('number-lab', 'sleep-hours').task, 3);
+  assert.equal(loadRoomState('graph-lab', 'sleep-hours'), null);
+  assert.equal(loadRoomState('number-lab', 'playground-game'), null);
+  clearChildData(); // "I'm finished": the answers go with the child
+  setExplorerCode('OWL-07');
+  assert.equal(loadRoomState('number-lab', 'shoe-sizes'), null);
 });
 
 test('a question counts as done before only when this child finished Conclude for it', () => {

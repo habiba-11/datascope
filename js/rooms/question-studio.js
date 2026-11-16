@@ -1,4 +1,4 @@
-import { mountShell, setCurrentStep } from '../app.js';
+import { mountShell, setCurrentStep, refreshStepBar } from '../app.js';
 import { checkQuestion, firstTip, questionChecklist, nextCheck } from '../helpers/checker.js';
 import { choiceExplanation, TRY_AGAIN } from '../helpers/fixit-words.js';
 import { logEvent, readLog } from '../helpers/log.js';
@@ -7,7 +7,7 @@ import {
   PICKABLE_SCENARIOS, loadRecipe, loadContent, loadSharedAnswers,
 } from '../helpers/scenarios.js';
 import {
-  setSelectedScenarioId, getSelectedScenarioId, getExplorerCode, loadRoomState, saveRoomState,
+  setSelectedScenarioId, getSelectedScenarioId, hasChosenScenario, getExplorerCode, loadRoomState, saveRoomState,
 } from '../storage/save.js';
 import { finishedScenarios } from '../helpers/progress.js';
 import { cheer, encourage } from '../motion.js';
@@ -144,13 +144,25 @@ async function init() {
   wireChoiceCards(document.getElementById('scenario-grid'), '.scenario-card', (card) => {
     setSelectedScenarioId(card.dataset.id);
     selectedScenario = scenarios.find((s) => s.id === card.dataset.id);
+    refreshStepBar(); // this question's own steps (all of them, if done before)
+    // 16 Nov 2026 (Habiba): a question this child worked on before opens where
+    // they left it, with their answers (nothing is logged again).
+    const saved = restoring ? null : loadRoomState('question-studio', card.dataset.id);
+    if (saved && saved.step > 0) {
+      restoring = true;
+      restore(saved);
+      restoring = false;
+      showStep(saved.step);
+      return;
+    }
     refreshPrimary();
     remember();
   });
   setupFixIt();
   setupBonus();
   // Part 60e: back in this room? The same step, with the answers still there.
-  const saved = loadRoomState('question-studio', getSelectedScenarioId());
+  // Part 60e; 16 Nov 2026: not right after "Start a new investigation" (no question chosen yet).
+  const saved = hasChosenScenario() ? loadRoomState('question-studio', getSelectedScenarioId()) : null;
   if (saved) restore(saved);
   restoring = false;
   showStep(saved ? saved.step : 0);

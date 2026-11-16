@@ -235,6 +235,13 @@ function showUnlocked() {
   }
 }
 
+// Draws the step bar again (Question Studio: a question picked that was done
+// before opens all the steps it reached, 16 Nov 2026).
+export function refreshStepBar() {
+  const bar = document.querySelector('.step-bar');
+  if (bar) bar.innerHTML = stepBarHTML();
+}
+
 // Moves the step-bar highlight without rebuilding the shell.
 // Used by Question Studio, where one room covers two steps (Ask, then Plan).
 export function setCurrentStep(stepId) {

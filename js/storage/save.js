@@ -32,6 +32,12 @@ export function getSelectedScenarioId() {
   return readItem(SCENARIO_KEY) || DEFAULT_SCENARIO_ID;
 }
 
+// 16 Nov 2026: false right after "Start a new investigation" (and for a new
+// child), until a question is picked in Question Studio.
+export function hasChosenScenario() {
+  return Boolean(readItem(SCENARIO_KEY));
+}
+
 export function setSelectedScenarioId(scenarioId) {
   writeItem(SCENARIO_KEY, scenarioId);
 }
@@ -170,7 +176,10 @@ export function markTutorialSeen() {
 // { "OWL-07": { "sleep-hours": ["ask", "plan"], "shoe-sizes": ["ask"] } }.
 const PROGRESS_KEY = 'datascope:progress';
 
-export function getDonePhases(scenarioId = getSelectedScenarioId()) {
+// No question chosen yet (a new investigation): nothing is done, so the trail
+// shows only Ask, even if the default question was done before (16 Nov 2026).
+export function getDonePhases(scenarioId = readItem(SCENARIO_KEY)) {
+  if (!scenarioId) return [];
   const byScenario = readObject(PROGRESS_KEY)[getExplorerCode() || 'NO-CODE'] || {};
   return byScenario[scenarioId] || [];
 }
@@ -268,16 +277,12 @@ export function clearChildData() {
   if (notSent.length) setLogEntries(notSent);
 }
 
-// "Start a new investigation" (My journey): this child's trail starts again
-// at Ask. Only the saved progress and the chosen question are reset; the
-// reasoning log keeps everything (the thesis data and the badges stay).
+// "Start a new investigation" (My journey): the child picks a question again.
+// Changed 16 Nov 2026 (Habiba): only the chosen question is forgotten. The
+// progress and the room answers are kept PER QUESTION, so picking the same
+// question again opens every step it reached, with the old answers; a new
+// question starts at Ask. The reasoning log keeps everything, as before.
 export function startNewInvestigation() {
-  const all = readObject(PROGRESS_KEY);
-  delete all[getExplorerCode() || 'NO-CODE'];
-  writeItem(PROGRESS_KEY, JSON.stringify(all));
-  const rooms = readObject(ROOMS_KEY); // Part 60e: the rooms start empty again too
-  delete rooms[getExplorerCode() || 'NO-CODE'];
-  writeItem(ROOMS_KEY, JSON.stringify(rooms));
   memory.delete(SCENARIO_KEY);
   try {
     localStorage.removeItem(SCENARIO_KEY);
@@ -288,20 +293,25 @@ export function startNewInvestigation() {
 
 // Part 60e (Habiba, 11 Nov 2026): where the child was in each room and what
 // they had answered, so going back to a room opens it at the same step with
-// the answers still there: { code: { room: { scenarioId, ...state } } }.
-// A state saved for another scenario is ignored (the room starts afresh).
-// Only in this browser; restoring never logs anything again.
+// the answers still there. Only in this browser; restoring never logs anything again.
+// Since 16 Nov 2026 kept per question: { code: { scenarioId: { room: { scenarioId, ...state } } } },
+// so each question keeps its own answers. (Before: { code: { room: state } },
+// one question at a time; such a state is still read if its question matches.)
 const ROOMS_KEY = 'datascope:rooms';
 
 export function loadRoomState(room, scenarioId) {
-  const saved = (readObject(ROOMS_KEY)[getExplorerCode() || 'NO-CODE'] || {})[room];
+  const mine = readObject(ROOMS_KEY)[getExplorerCode() || 'NO-CODE'] || {};
+  const saved = (mine[scenarioId] || {})[room] || mine[room];
   return saved && saved.scenarioId === scenarioId ? saved : null;
 }
 
 export function saveRoomState(room, scenarioId, state) {
   const all = readObject(ROOMS_KEY);
   const code = getExplorerCode() || 'NO-CODE';
-  all[code] = { ...all[code], [room]: { ...state, scenarioId } };
+  const mine = all[code] || {};
+  mine[scenarioId] = { ...mine[scenarioId], [room]: { ...state, scenarioId } };
+  delete mine[room]; // the old one-question form of this room, now replaced
+  all[code] = mine;
   writeItem(ROOMS_KEY, JSON.stringify(all));
 }
 
