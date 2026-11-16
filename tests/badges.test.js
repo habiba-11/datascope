@@ -191,19 +191,55 @@ test('Graph Explorer needs a real switch to another kind of graph', () => {
   assert.ok(ids([{ code, type: 'chart-switch', from: 'bar', chartType: 'dot' }]).includes('graph-explorer'));
 });
 
-test('Chance Tester needs 10 AND 500 tries with the same device', () => {
+test('Chance Tester needs two different test sizes with the same device', () => {
   const ids = (log) => checkBadges(log, code);
   assert.ok(!ids([{ code, type: 'trials', device: 'Dice', trials: 500 }]).includes('chance-tester'));
+  assert.ok(!ids([
+    { code, type: 'trials', device: 'Dice', trials: 500 },
+    { code, type: 'trials', device: 'Dice', trials: 500 }, // the same size again
+  ]).includes('chance-tester'));
   assert.ok(!ids([
     { code, type: 'trials', device: 'Dice', trials: 10 },
     { code, type: 'trials', device: 'Fair coin', trials: 500 },
   ]).includes('chance-tester'));
+  // 16 Nov 2026: 10 + 50 and 50 + 500 count too (before: only 10 + 500).
+  for (const [a, b] of [[10, 50], [50, 500], [10, 500]]) {
+    assert.ok(ids([
+      { code, type: 'trials', device: 'Dice', trials: a },
+      { code, type: 'trials', device: 'Dice', trials: b },
+    ]).includes('chance-tester'), `${a} + ${b}`);
+  }
 });
 
 test('Centre Finder (middle-finder) needs the cards sorted, not only "Mia is wrong"', () => {
   const ids = (log) => checkBadges(log, code);
   assert.ok(!ids([{ code, type: 'meaning-task', task: 'find-mias-mistake', result: 'correct' }]).includes('middle-finder'));
   assert.ok(ids([{ code, type: 'cards-sorted', numbers: [10, 7, 6, 9, 8], centre: [8] }]).includes('middle-finder'));
+  // 16 Nov 2026: the Real life sort (sleep, shoes) counts too.
+  assert.ok(ids([{ code, type: 'reallife-sorted', scenarioId: 'shoe-sizes' }]).includes('middle-finder'));
+});
+
+test('Because Builder: an answer in a "why" box counts without the word "because" (16 Nov 2026)', () => {
+  const ids = (log) => checkBadges(log, code);
+  // What children really type after the printed "because" or "Why ...?".
+  const log = [
+    { code, type: 'revision', scenarioId: 's', changed: true, reason: 'the median is 9 hours', answerSource: 'own' },
+    { code, type: 'certainty', device: 'Dice', reason: 'it has 6 sides and one 6', answerSource: 'own' },
+    { code, type: 'claim', scenarioId: 's', because: 'most kids said 9', certaintyReason: 'we asked the whole class', becauseSource: 'own', certaintyReasonSource: 'own' },
+  ];
+  assert.ok(ids(log).includes('because-builder'));
+  // Too short to be a reason: not counted.
+  assert.ok(!ids([
+    { code, type: 'certainty', device: 'Dice', reason: 'luck', answerSource: 'own' },
+    { code, type: 'certainty', device: 'Fair coin', reason: 'idk', answerSource: 'own' },
+    { code, type: 'revision', scenarioId: 's', changed: true, reason: 'data', answerSource: 'own' },
+  ]).includes('because-builder'));
+  // Graph Lab answers are not "why" boxes: they still need "because" or "so".
+  assert.ok(!ids([
+    { code, type: 'reflection', scenarioId: 's', prompt: 'tell', text: 'most kids sleep 9 hours', answerSource: 'own' },
+    { code, type: 'reflection', scenarioId: 's', prompt: 'not-tell', text: 'it does not tell us why', answerSource: 'own' },
+    { code, type: 'certainty', device: 'Dice', reason: 'it has 6 sides and one 6', answerSource: 'own' },
+  ]).includes('because-builder'));
 });
 
 test('Because Builder needs 3 different explaining answers', () => {

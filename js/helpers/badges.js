@@ -131,17 +131,25 @@ export function explains(text) {
   return typeof text === 'string' && text.trim().length >= 10 && /\b(because|so)\b/i.test(text);
 }
 
+// An answer typed into a "why" box: the box already asks why (its label says
+// "because", "Why do you think so?" or "Why are you that sure?"), so a real
+// answer (10+ characters) explains, with or without the word "because".
+// (16 Nov 2026, badge audit: children typed only the reason after the printed
+// "because", so the change-my-guess, Chance Lab and How sure answers never counted.)
+const whyAnswer = (text) => typeof text === 'string' && text.trim().length >= 10;
+
 // How many of the child's answers explain, one per question (typing the same
 // answer again does not count twice). The claim card's "because" box counts:
 // the card reads "I think ... because ...". Only the child's own or edited words.
+// Graph Lab answers are not "why" boxes, so they need "because" or "so".
 function becauseAnswers(entries) {
   const keys = new Set();
   for (const e of entries) {
     if (e.type === 'reflection' && explains(e.text) && ownWords(e.answerSource)) keys.add(`reflection:${e.scenarioId}:${e.prompt}`);
-    if (e.type === 'certainty' && explains(e.reason) && ownWords(e.answerSource)) keys.add(`certainty:${e.device}`);
-    if (e.type === 'revision' && e.changed && explains(e.reason) && ownWords(e.answerSource)) keys.add(`revision:${e.scenarioId}`);
-    if (e.type === 'claim' && e.because && e.because.trim().length >= 10 && ownWords(e.becauseSource)) keys.add(`claim-because:${e.scenarioId}`);
-    if (e.type === 'claim' && explains(e.certaintyReason) && ownWords(e.certaintyReasonSource)) keys.add(`claim-sure:${e.scenarioId}`);
+    if (e.type === 'certainty' && whyAnswer(e.reason) && ownWords(e.answerSource)) keys.add(`certainty:${e.device}`);
+    if (e.type === 'revision' && e.changed && whyAnswer(e.reason) && ownWords(e.answerSource)) keys.add(`revision:${e.scenarioId}`);
+    if (e.type === 'claim' && whyAnswer(e.because) && ownWords(e.becauseSource)) keys.add(`claim-because:${e.scenarioId}`);
+    if (e.type === 'claim' && whyAnswer(e.certaintyReason) && ownWords(e.certaintyReasonSource)) keys.add(`claim-sure:${e.scenarioId}`);
   }
   return keys.size;
 }
@@ -150,7 +158,10 @@ const phaseDone = (entries, phase) => entries.some((e) => e.type === 'phase-comp
 const solved = (e) => e.type === 'meaning-task' && (e.result === 'correct' || e.result === 'after-hint');
 const hasMoment = (entries, start) => entries.some((e) => (badgeKey(e) || '').startsWith(start));
 
-// Ran 10 tries AND 500 tries with the same coin, dice or spinner.
+// Tested the same coin, dice or spinner with two different numbers of tries
+// (10, 50 or 500), so the child can compare a smaller and a bigger test.
+// (16 Nov 2026, badge audit: it needed exactly 10 AND 500, but Chance Lab is
+// finished after one test, so 10 + 50 or 50 + 500 earned nothing.)
 function testedSmallAndBig(entries) {
   const sizes = {};
   for (const e of entries) {
@@ -158,7 +169,7 @@ function testedSmallAndBig(entries) {
     if (!sizes[e.device]) sizes[e.device] = new Set();
     sizes[e.device].add(e.trials);
   }
-  return Object.values(sizes).some((s) => s.has(10) && s.has(500));
+  return Object.values(sizes).some((s) => s.size >= 2);
 }
 
 export const BADGES = [
@@ -191,7 +202,7 @@ export const BADGES = [
   {
     id: 'not-tell', name: 'Graph Skeptic', phase: 'Explore', color: 'explore', icon: 'magnifier',
     why: 'You spotted what a graph can NOT tell us.',
-    how: 'Say what the graph can NOT tell us.',
+    how: 'Say in your own words what the graph can NOT tell us.',
     rule: (entries) => hasMoment(entries, 'not-tell:'),
   },
   {
@@ -200,7 +211,9 @@ export const BADGES = [
     how: 'Sort the numbers to find the median.',
     // Earned when the cards are really in order (Part 21c card sort), not
     // already when the child says "Mia is wrong".
-    rule: (entries) => entries.some((e) => e.type === 'cards-sorted'),
+    // 16 Nov 2026 (badge audit): the Real life sort (Part 56: the child puts
+    // the numbers in order, then taps the centre) counts too, not only Mia's cards.
+    rule: (entries) => entries.some((e) => e.type === 'cards-sorted' || e.type === 'reallife-sorted'),
   },
   {
     id: 'task', name: 'Number Cracker', phase: 'Explore', color: 'collect', icon: 'numbers',
@@ -211,13 +224,13 @@ export const BADGES = [
   {
     id: 'chance-tester', name: 'Chance Tester', phase: 'Explore', color: 'conclude', icon: 'die',
     why: 'You saw that more tries get closer to the real chance!',
-    how: 'Run 10 tries, then 500 tries.',
+    how: 'Test the same game twice: a few tries, then more.',
     rule: testedSmallAndBig,
   },
   {
     id: 'why', name: 'Why-Wizard', phase: 'Explore', color: 'conclude', icon: 'wizard-hat',
     why: 'You explained WHY something is likely or unlikely.',
-    how: 'Rate a chance and say why.',
+    how: 'Rate a chance and say why, in your own words.',
     rule: (entries) => hasMoment(entries, 'why:'),
   },
   {
@@ -229,7 +242,7 @@ export const BADGES = [
   {
     id: 'because-builder', name: 'Because Builder', phase: 'Any', color: 'plan', icon: 'speech', super: true,
     why: 'You explained your thinking with "because" three times. Great reasoning!',
-    how: 'Explain 3 answers using "because".',
+    how: 'Explain 3 answers in your own words.',
     rule: (entries) => becauseAnswers(entries) >= 3,
   },
   {
