@@ -157,7 +157,7 @@ function showTask(n) {
   pipSay(TASK_PIP[task]);
   // The Hint button is there while the child is giving a reason, and in Build it.
   let hint = null;
-  if (task === 'predict' && stage.predict === 'changing' && !taskComplete[n]) hint = reasonHint.button;
+  if (task === 'predict' && stage.predict === 'changing') hint = reasonHint.button;
   if (task === 'build' && !taskComplete[n]) hint = buildHint && buildHint.button;
   bar.setHint(hint);
   bar.setBack(n === 1
@@ -170,6 +170,13 @@ function showTask(n) {
 function refreshPrimary() {
   const n = currentTask;
   const task = tasks[n - 1];
+  // 16 Nov 2026 (Habiba): a child who kept their guess may still change it,
+  // so while they write the new one the button saves it (even though the task
+  // was already complete).
+  if (task === 'predict' && stage.predict === 'changing') {
+    bar.setPrimary({ label: `Save my new ${word}`, onClick: saveRevision });
+    return;
+  }
   if (taskComplete[n]) {
     bar.setPrimary(n === tasks.length
       ? { label: ':die: Next: Chance Lab →', ready: true, onClick: () => { location.href = 'chance-lab.html'; } }
@@ -178,7 +185,6 @@ function refreshPrimary() {
   }
   if (task === 'predict') {
     if (stage.predict === 'guess') bar.setPrimary({ label: kind === 'category' ? ':magnifier: Show the mode' : ':magnifier: Show statistics', onClick: revealNumbers });
-    else if (stage.predict === 'changing') bar.setPrimary({ label: `Save my new ${word}`, onClick: saveRevision });
     else bar.setPrimary({ label: '', enabled: false, whyDisabled: `:question: Keep or change your ${word}?` });
   } else if (task === 'build') {
     bar.setPrimary({ label: 'Check my numbers', onClick: checkBuild });
@@ -751,12 +757,17 @@ function setupRevision(n, getOldGuess) {
   const feedback = document.getElementById('revise-feedback');
 
   function finish(message, { quiet = false } = {}) {
+    const kept = keepBtn.classList.contains('active');
     show(feedback, message);
+    // 16 Nov 2026 (Habiba): after "Keep", "Change" stays open, so the child can
+    // still change their mind. After a change, both are locked.
     keepBtn.disabled = true;
-    changeBtn.disabled = true;
+    changeBtn.disabled = !kept;
     form.hidden = true;
+    stage.predict = 'decided';
+    memory.predict.changing = false;
     bar.setHint(null);
-    memory.predict.revision = { message, kept: keepBtn.classList.contains('active') };
+    memory.predict.revision = { message, kept };
     markComplete(n);
     // The choice buttons are now locked, so keyboard users jump straight to the next step.
     if (!quiet) document.getElementById('action-primary').focus();
@@ -771,14 +782,18 @@ function setupRevision(n, getOldGuess) {
     keepBtn.classList.add('active');
     logEvent('number-lab', 'revision', { about: recipe.question, scenarioId: recipe.id, changed: false, oldGuess: getOldGuess() });
     finish(kind === 'category'
-      ? `You kept your ${word}: ${getOldGuess()}. Look at the mode above. Does it back you up?`
-      : `You kept your ${word}: ${getOldGuess()}. Which number above backs it up?`);
+      ? `You kept your ${word}: ${getOldGuess()}. Look at the mode above. Does it back you up? You can still change your mind.`
+      : `You kept your ${word}: ${getOldGuess()}. Which number above backs it up? You can still change your mind.`);
   });
 
   openChange = ({ quiet = false } = {}) => {
+    keepBtn.classList.remove('active'); // after "Keep": the child changed their mind
     changeBtn.classList.add('active');
+    changeBtn.disabled = true;
+    feedback.hidden = true;
     stage.predict = 'changing';
     memory.predict.changing = true;
+    memory.predict.revision = null;
     form.hidden = false; // first, so the Hint button can go under the question
     if (quiet) return;
     bar.setHint(reasonHint.button);
