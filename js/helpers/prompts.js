@@ -77,11 +77,16 @@ const DRAG_START = 8;
 // `options.line` (8 Nov 2026, Habiba: "not clear this hint is for the second
 // line"): the words that start the box's line, e.g. "because". The help line
 // names it, and each answer starts with it, faded (it is not put in the box).
+// 16 Nov 2026 (Habiba): this button GIVES answers, so it says so: "Show me
+// examples" (the tips of createHint above stay "Need a hint?"). The log still
+// calls both "hint" (no field renamed).
+export const EXAMPLES_LABEL = 'Show me examples';
+
 export function createAnswerHint(key, room, suggestions, box, { line = '' } = {}) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn hint-btn';
-  setIconText(button, 'bulb', 'Need a hint?', true); // a hint: may move (Part 52e)
+  setIconText(button, 'bulb', EXAMPLES_LABEL, true); // a helper: may move (Part 52e)
 
   const list = document.createElement('ul');
   list.className = 'hint-list suggestion-list';
@@ -173,7 +178,7 @@ export function createAnswerHint(key, room, suggestions, box, { line = '' } = {}
     // Part 60e: answers already used before a page change stay used.
     chips.forEach((chip, i) => { if (tapped.includes(suggestions[i].text)) chip.disabled = true; });
     logEvent(room, 'hint', { prompt: key, hintNumber: 1 });
-    setIconText(button, 'bulb', 'Answers are below');
+    setIconText(button, 'bulb', 'Examples are below');
     button.disabled = true;
     if (focus) chips[0].focus();
   }

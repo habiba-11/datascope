@@ -10,6 +10,7 @@ import { EVENT_TYPES } from '../js/helpers/log.js';
 test('each helper button is known from its words', () => {
   assert.equal(helperId('💡 Need a hint?'), 'hint');
   assert.equal(helperId('💡 Another hint'), 'hint');
+  assert.equal(helperId('Show me examples'), 'hint');
   assert.equal(helperId('📘 Maths recap'), 'recap');
   assert.equal(helperId('📋 My findings'), 'findings');
   assert.equal(helperId('Next →'), null);

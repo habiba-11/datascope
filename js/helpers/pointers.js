@@ -14,12 +14,12 @@ export const HELPERS = {
   findings: { when: 'See what you found so far.' },
 };
 
-// Which helper a button is, from its words ("Need a hint?", "Maths recap",
-// "My findings"), or null.
+// Which helper a button is, from its words ("Need a hint?", "Show me examples",
+// "Maths recap", "My findings"), or null. Both hint buttons are the 'hint' helper.
 export function helperId(text) {
   if (/recap/i.test(text)) return 'recap';
   if (/findings/i.test(text)) return 'findings';
-  if (/hint/i.test(text)) return 'hint';
+  if (/hint|example/i.test(text)) return 'hint';
   return null;
 }
 
