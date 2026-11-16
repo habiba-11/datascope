@@ -19,7 +19,7 @@ import {
 } from '../storage/save.js';
 import { guardJourney } from '../phase-progress.js';
 import { pipSVG, pipMoodFor } from '../pip.js';
-import { confetti, fireworksLoop } from '../motion.js';
+import { confetti, fireworksLoop, prepareFireworks } from '../motion.js';
 import { taskCardHTML } from '../task-card.js';
 import { setupActionBar } from '../action-bar.js';
 import { setupFinishButton } from '../exit-button.js';
@@ -386,6 +386,7 @@ function newInvestigation() {
 
 async function init() {
   if (guardJourney()) return; // not finished yet: sent to the furthest open room
+  prepareFireworks(); // the sound loads while the page is built (16 Nov 2026)
 
   const recipe = await loadRecipe(getSelectedScenarioId());
   const { cardTitle, icon: scenarioIcon } = await loadContent(recipe.id);

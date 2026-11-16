@@ -195,16 +195,37 @@ export function fireworks({ bursts = 3 } = {}) {
 // once, no rockets. Without the file: the made-up far-off loop as before.
 export const LOOP_GAP_MS = 2200; // the old loop (only without the recording)
 const SHOW = new URL('../assets/sounds/fireworks-bangs.json', import.meta.url);
+// 16 Nov 2026 (Habiba: "a huge silent time between the loop and each firework"):
+// the recording is 6.02 s, but its last bang is at 4.16 s, so repeating it
+// every 6.02 s left about 2.3 s of quiet. Now the next show starts so that its
+// first bang comes this long after the last bang (the tail of the old one
+// still fades out underneath).
+export const SHOW_GAP = 0.6;
+
+// How often the show repeats (seconds): from the first bang to the last, plus the gap.
+export function showPeriod(bangs) {
+  return bangs[bangs.length - 1] - bangs[0] + SHOW_GAP;
+}
+
+// 16 Nov 2026 (Habiba: "the fireworks are delayed in the beginning"): the bang
+// times and the recording start loading as soon as My journey starts (with a
+// preload in its HTML), not after the rest of the page is built.
+let showLoading = null;
+export function prepareFireworks() {
+  showLoading = showLoading || (async () => {
+    try {
+      const show = await (await fetch(SHOW)).json();
+      // show.file is from the site's root; this file is in js/, one folder down.
+      return (await loadRecording(new URL(`../${show.file}`, import.meta.url))) ? show : null;
+    } catch {
+      return null;
+    }
+  })();
+  return showLoading;
+}
 
 export async function fireworksLoop() {
-  let show = null;
-  try {
-    show = await (await fetch(SHOW)).json();
-    // show.file is from the site's root; this file is in js/, one folder down.
-    if (!(await loadRecording(new URL(`../${show.file}`, import.meta.url)))) show = null;
-  } catch {
-    show = null;
-  }
+  const show = await prepareFireworks();
   if (!show) return madeUpLoop();
   if (reduceMotion()) {
     playRecording(0);
@@ -220,7 +241,7 @@ export async function fireworksLoop() {
     for (const bang of show.bangs) rocket(lead + bang - RISE_SECONDS, true, false);
   };
   playShow();
-  const timer = setInterval(playShow, show.duration * 1000);
+  const timer = setInterval(playShow, showPeriod(show.bangs) * 1000);
   return () => clearInterval(timer);
 }
 
