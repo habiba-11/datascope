@@ -239,10 +239,25 @@ function showUnlocked() {
 // Used by Question Studio, where one room covers two steps (Ask, then Plan).
 export function setCurrentStep(stepId) {
   currentStep = stepId;
-  document.querySelectorAll('.step-bar .step').forEach((link) => {
+  const done = getDonePhases();
+  document.querySelectorAll('.step-bar .step:not(.step--soon)').forEach((link) => {
     const isCurrent = link.dataset.step === stepId;
+    const isDone = isStepDone(link.dataset.step, done);
     link.classList.toggle('current', isCurrent);
-    link.querySelector('.step-icon').classList.toggle('m-ring', isCurrent);
+    link.classList.toggle('done', isDone);
+    const icon = link.querySelector('.step-icon');
+    icon.classList.toggle('m-ring', isCurrent);
+    // A done step that is no longer current shows its ✓ (e.g. Ask, once Plan
+    // starts); the current step shows its own icon. Only redrawn on a change,
+    // so an unlock animation inside the icon is not cut short.
+    const wantCheck = isDone && !isCurrent;
+    if (wantCheck !== Boolean(icon.querySelector('.step-check'))) {
+      const step = STEPS.find((s) => s.id === link.dataset.step);
+      icon.innerHTML = wantCheck ? '<span class="step-check" aria-hidden="true">✓</span>' : lineIcon(step.icon);
+    }
+    // The connector before a done or current step is navy.
+    const connector = link.previousElementSibling;
+    if (connector && connector.classList.contains('connector')) connector.classList.toggle('connector--done', isDone || isCurrent);
     // Screen readers say "current step" for the highlighted one.
     if (isCurrent) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current');
   });

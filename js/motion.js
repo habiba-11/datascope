@@ -112,7 +112,9 @@ export function unlockStep(element) {
   holder.append(lock);
 
   gsap.timeline({ onComplete: () => lock.remove() })
-    .from(element, { scale: 0.3, opacity: 0, duration: MOTION.medium, ease: MOTION.spring, clearProps: 'all' })
+    // Clear only what the motion set: the step keeps its own inline colour
+    // (--step-color). 'all' wiped it, so a new step (e.g. Plan) lost its colour.
+    .from(element, { scale: 0.3, opacity: 0, duration: MOTION.medium, ease: MOTION.spring, clearProps: 'scale,opacity,transform' })
     .to(lock, { keyframes: { x: [-4, 4, -3, 3, 0] }, duration: 0.4 })
     .call(() => { lock.innerHTML = iconHTML('key'); })
     .to(lock, { rotation: 90, duration: MOTION.fast })
