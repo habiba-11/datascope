@@ -49,14 +49,21 @@ export const FINISH_BUTTON_HTML = `<button class="btn btn-quiet finish-btn" id="
 
 export function setupFinishButton(button = document.getElementById('finish-btn')) {
   if (!button) return;
-  button.addEventListener('click', async () => {
-    if (await askFinished() !== 'finish') return;
+  button.addEventListener('click', () => finishNow(button));
+}
+
+// The big warning, then (if the child says yes) send, forget, and go to the
+// start page. `button` (optional) shows "Saving..." meanwhile. Also used by
+// My journey's "What next?" pop-up (16 Nov 2026).
+export async function finishNow(button = null) {
+  if (await askFinished() !== 'finish') return;
+  if (button) {
     button.disabled = true;
     setIconText(button, 'clock', 'Saving...');
-    await Promise.race([sendWaiting(), wait(MAX_WAIT_MS)]);
-    clearChildData();
-    location.href = '../index.html';
-  });
+  }
+  await Promise.race([sendWaiting(), wait(MAX_WAIT_MS)]);
+  clearChildData();
+  location.href = '../index.html';
 }
 
 function askFinished() {

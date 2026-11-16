@@ -22,7 +22,8 @@ import { pipSVG, pipMoodFor } from '../pip.js';
 import { confetti, fireworksLoop, prepareFireworks } from '../motion.js';
 import { taskCardHTML } from '../task-card.js';
 import { setupActionBar } from '../action-bar.js';
-import { setupFinishButton } from '../exit-button.js';
+import { finishNow } from '../exit-button.js';
+import { openModal } from '../modal.js';
 import { setIconLine } from '../icon-text.js';
 import { illustration } from '../illustrations.js';
 import { openWardrobe } from '../wardrobe.js';
@@ -86,12 +87,9 @@ function celebrationNode(journey, code) {
     dress.addEventListener('click', () => openWardrobe());
     line.append(dress);
   }
-  // Part 60d (Habiba): the end of the trail is where a child is most likely
-  // done; "I'm finished" clears this computer for the next child (after a warning).
-  const finish = el('button', ":flag: I'm finished", 'btn j-finish');
-  finish.type = 'button';
-  setupFinishButton(finish);
-  line.append(finish);
+  // 16 Nov 2026 (Habiba: "choose between I'm finished and start new
+  // investigation, more clear and visible"): both are now in the "What next?"
+  // pop-up of the main button (whatNext). "I'm finished" is also in Settings.
   return line;
 }
 
@@ -378,6 +376,23 @@ function tabsNode(tabs, onShow) {
   return wrap;
 }
 
+// The ONE main button asks what the child wants to do now: two big choices
+// side by side, each with what it does (16 Nov 2026, Habiba). ✕ or Esc = stay.
+async function whatNext() {
+  const choice = await openModal({
+    icon: 'map',
+    title: 'What do you want to do now?',
+    accent: 'conclude',
+    className: 'what-next',
+    buttons: [
+      { icon: 'repeat', label: 'Start a new investigation', note: 'Pick a question. Your badges stay.', value: 'new', main: true, className: 'next-choice' },
+      { icon: 'flag', label: "I'm finished", note: 'All done for today. The next explorer can start.', value: 'finish', className: 'next-choice next-finish' },
+    ],
+  });
+  if (choice === 'new') newInvestigation();
+  if (choice === 'finish') finishNow();
+}
+
 // A new investigation starts the trail again at Ask (the log keeps the old one).
 function newInvestigation() {
   startNewInvestigation();
@@ -404,10 +419,10 @@ async function init() {
     }),
   });
 
-  // ONE primary: start a new investigation.
+  // ONE primary: what next? (a new investigation, or I'm finished).
   setupActionBar({
     back: { label: 'Evidence Board', href: 'evidence-board.html' },
-    primary: { label: ':repeat: Start a new investigation →', ready: true, onClick: newInvestigation },
+    primary: { label: 'What next? →', ready: true, onClick: whatNext },
   });
 
   let walked = false;

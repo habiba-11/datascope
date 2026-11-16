@@ -106,9 +106,11 @@ function show({ options, resolve }) {
   for (const b of buttons) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = b.main ? 'btn btn-main' : 'btn';
+    button.className = [b.main ? 'btn btn-main' : 'btn', b.className].filter(Boolean).join(' ');
     if (b.icon) setIconText(button, b.icon, b.label);
     else button.textContent = b.label;
+    // `note` (16 Nov 2026): a short line under the words, for a big choice card.
+    if (b.note) button.append(Object.assign(document.createElement('span'), { className: 'btn-note', textContent: b.note }));
     button.addEventListener('click', () => close(b.value));
     if (b.main) mainButton = button;
     actions.append(button);

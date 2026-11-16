@@ -494,3 +494,50 @@ body.modal-open {
   font-family: var(--font-heading);
   font-weight: 800;
 }
+
+/* My journey's "What next?" (16 Nov 2026, Habiba): two big choices side by
+   side, each with a short line saying what it does. Below 560px they stack. */
+.modal.what-next {
+  max-width: 660px;
+}
+
+.what-next .modal-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+  padding-top: 24px;
+}
+
+.what-next .next-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 170px;
+  padding: 18px 16px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.what-next .next-choice .ds-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.what-next .next-finish {
+  background: var(--color-card-bg);
+  border-color: var(--color-ask);
+  color: var(--color-navy);
+}
+
+.btn-note {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.what-next .modal-body:empty {
+  display: none;
+}
