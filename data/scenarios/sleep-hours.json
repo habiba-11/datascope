@@ -1,6 +1,6 @@
 {
   "id": "sleep-hours",
-  "title": "Hours of sleep in Grade 5",
+  "title": "Hours of sleep of young explorers",
   "question": "How many hours did you sleep last night?",
   "answerType": "number",
   "unit": "hours",
