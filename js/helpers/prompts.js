@@ -34,11 +34,18 @@ function answerChip(key, room, { answer, box, onPick, id = 'fix' }) {
   return chip;
 }
 
+// 18 Nov 2026 (Habiba): a tap that GIVES the answer (a hint with `answer`:
+// Fix 2's last idea, Build it's "fill it in for me") is not called a hint:
+// the button then says "Show me an example". A tip stays "Need a hint?".
+function labelFor(hint, tipLabel) {
+  return hint && hint.answer ? 'Show me an example' : tipLabel;
+}
+
 export function createHint(key, room, hints) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn hint-btn';
-  setIconText(button, 'bulb', 'Need a hint?', true); // a hint: may move (Part 52e)
+  setIconText(button, 'bulb', labelFor(hints[0], 'Need a hint?'), true); // a hint: may move (Part 52e)
 
   const list = document.createElement('ul');
   list.className = 'hint-list';
@@ -57,7 +64,7 @@ export function createHint(key, room, hints) {
     logEvent(room, 'hint', { prompt: key, hintNumber: shown });
 
     const more = shown < hints.length;
-    if (more) setIconText(button, 'bulb', 'Another hint', true);
+    if (more) setIconText(button, 'bulb', labelFor(hints[shown], 'Another hint'), true);
     else button.textContent = 'No more hints. You can do it!';
     button.disabled = !more;
   });
