@@ -234,12 +234,16 @@ test('Because Builder: an answer in a "why" box counts without the word "because
     { code, type: 'certainty', device: 'Fair coin', reason: 'idk', answerSource: 'own' },
     { code, type: 'revision', scenarioId: 's', changed: true, reason: 'data', answerSource: 'own' },
   ]).includes('because-builder'));
-  // Graph Lab answers are not "why" boxes: they still need "because" or "so".
-  assert.ok(!ids([
+  // 18 Nov 2026 (Habiba): Graph Lab answers in own words count too ("Explain
+  // 3 answers in your own words"), without the word "because".
+  const graphAndChance = [
     { code, type: 'reflection', scenarioId: 's', prompt: 'tell', text: 'most kids sleep 9 hours', answerSource: 'own' },
-    { code, type: 'reflection', scenarioId: 's', prompt: 'not-tell', text: 'it does not tell us why', answerSource: 'own' },
+    { code, type: 'reflection', scenarioId: 's', prompt: 'not-tell', text: 'it does not tell us why', answerSource: 'hint-edited' },
     { code, type: 'certainty', device: 'Dice', reason: 'it has 6 sides and one 6', answerSource: 'own' },
-  ]).includes('because-builder'));
+  ];
+  assert.ok(ids(graphAndChance).includes('because-builder'));
+  // Tapped examples kept word for word never count.
+  assert.ok(!ids(graphAndChance.map((e) => ({ ...e, answerSource: 'hint' }))).includes('because-builder'));
 });
 
 test('Because Builder needs 3 different explaining answers', () => {

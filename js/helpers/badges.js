@@ -141,11 +141,15 @@ const whyAnswer = (text) => typeof text === 'string' && text.trim().length >= 10
 // How many of the child's answers explain, one per question (typing the same
 // answer again does not count twice). The claim card's "because" box counts:
 // the card reads "I think ... because ...". Only the child's own or edited words.
-// Graph Lab answers are not "why" boxes, so they need "because" or "so".
+// 18 Nov 2026 (Habiba: "this badge doesn't get unlocked even if I did the
+// task"): the badge says "Explain 3 answers in your own words", so the Graph
+// Lab answers count like every other written answer (10+ characters); before,
+// they needed the word "because" or "so". A tapped example kept word for word
+// still never counts.
 function becauseAnswers(entries) {
   const keys = new Set();
   for (const e of entries) {
-    if (e.type === 'reflection' && explains(e.text) && ownWords(e.answerSource)) keys.add(`reflection:${e.scenarioId}:${e.prompt}`);
+    if (e.type === 'reflection' && whyAnswer(e.text) && ownWords(e.answerSource)) keys.add(`reflection:${e.scenarioId}:${e.prompt}`);
     if (e.type === 'certainty' && whyAnswer(e.reason) && ownWords(e.answerSource)) keys.add(`certainty:${e.device}`);
     if (e.type === 'revision' && e.changed && whyAnswer(e.reason) && ownWords(e.answerSource)) keys.add(`revision:${e.scenarioId}`);
     if (e.type === 'claim' && whyAnswer(e.because) && ownWords(e.becauseSource)) keys.add(`claim-because:${e.scenarioId}`);
@@ -241,7 +245,7 @@ export const BADGES = [
   },
   {
     id: 'because-builder', name: 'Because Builder', phase: 'Any', color: 'plan', icon: 'speech', super: true,
-    why: 'You explained your thinking with "because" three times. Great reasoning!',
+    why: 'You explained your thinking in your own words three times. Great reasoning!',
     how: 'Explain 3 answers in your own words.',
     rule: (entries) => becauseAnswers(entries) >= 3,
   },
