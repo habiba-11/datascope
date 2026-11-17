@@ -104,7 +104,7 @@ test("the story's graph agrees with Sara's words: the centre number is 9", async
 
 // 11 Nov 2026: the story's class is 10 kids. The graph, "How Sara found them"
 // and Sara's words must all tell the same, correct numbers.
-test("the story's sums are right: graph, median 9, total 82, mean 8.2", async () => {
+test("the story's sums are right: graph, median 9, total 83, mean 8.3", async () => {
   const { sceneHTML, STORY_CLASS } = await import('../js/story-scenes.js');
   const story = JSON.parse(readFileSync(new URL('../data/content/story.json', import.meta.url), 'utf8'));
   const counts = [...sceneHTML('graph').matchAll(/(\d+) kids?</g)].map((m) => Number(m[1]));
@@ -112,18 +112,21 @@ test("the story's sums are right: graph, median 9, total 82, mean 8.2", async ()
   const fromGraph = hours.flatMap((h, i) => Array(counts[i]).fill(h));
   const sorted = [...STORY_CLASS].sort((a, b) => a - b);
   assert.deepEqual(fromGraph, sorted, 'the graph shows the same 10 answers');
+  // 18 Nov 2026 (Habiba): only one bar has 1 kid, so "Only 1!" is clear.
+  assert.equal(counts.filter((n) => n === 1).length, 1, 'one bar with 1 kid');
   assert.equal(median(STORY_CLASS), 9);
   const total = STORY_CLASS.reduce((a, b) => a + b, 0);
-  assert.equal(total, 82);
-  assert.equal(mean(STORY_CLASS), 8.2);
+  assert.equal(total, 83);
+  assert.equal(mean(STORY_CLASS), 8.3);
   const calc = sceneHTML('calc');
-  assert.ok(calc.includes(`${sorted.join(' + ')} = 82`), 'the sum, in order');
+  assert.ok(calc.includes(`${sorted.join(' + ')} = 83`), 'the sum, in order');
   assert.match(calc, /Median = 9/);
-  assert.match(calc, /Mean = 82 ÷ 10 = 8\.2/);
-  assert.match(sceneHTML('numbers'), />8\.2</);
+  assert.match(calc, /Mean = 83 ÷ 10 = 8\.3/);
+  assert.match(sceneHTML('numbers'), />8\.3</);
   const words = story.scenes.flatMap((sc) => sc.lines.map((l) => l.text)).join(' ');
   assert.match(words, /median is 9/);
-  assert.match(words, /mean is 8\.2/);
+  assert.match(words, /mean is 8\.3/);
+  assert.doesNotMatch(words, /8\.2/, 'the mean before 18 Nov is gone');
   assert.doesNotMatch(words, /7\.8/, 'the old, wrong mean is gone');
 });
 

@@ -71,7 +71,8 @@ export const STORY_EFFECTS = {
   'graph:1': [['pop', 0.1, 520]],
   'numbers:0': [['pop', 0.9, 600], ['pop', 1.1, 760]], // the centre number and the mean
   'numbers:1': [['ding', 0]],
-  'numbers:2': [['rattle', 0], ['ding', 0.95]], // the die rolls
+  'numbers:2': [['pop', 0.3, 640]], // the how-sure bar
+  'numbers:3': [['pop', 0.3, 760]], // the die appears (it rolls after line 4: its "after")
   'conclude:0': [['ding', 0]],
   'conclude:1': [['pop', 0.1, 840]],
   'conclude:2': [['stamp', 0], ['fanfare', 0.1], ['clap', 0.2]], // Checked!, hooray

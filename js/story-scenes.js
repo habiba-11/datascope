@@ -85,17 +85,20 @@ const DIE = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><elli
 
 // The story's pretend class (Habiba chose 10 kids, 11 Nov 2026: before, the
 // graph had 17 kids and Sara said "the mean is 7.8", but their mean was 8.3).
+// 18 Nov 2026 (Habiba): only ONE bar may have 1 kid (the 3 hours), so the
+// "Only 1!" bar is clear; the 7 became an 8 (was 3, 7, 8, 8, ...: mean 8.2).
 // 10 answers: the centre number (median) is 9 (the two middle cards are both 9),
-// the total is 82 and the mean 82 / 10 = 8.2 (dividing by 10 is easy at Grade 5).
+// the total is 83 and the mean 83 / 10 = 8.3 (dividing by 10 is easy at Grade 5).
 // The one kid with 3 hours pulls the mean below the median: the sleep lesson.
-export const STORY_CLASS = [3, 7, 8, 8, 9, 9, 9, 9, 10, 10];
+export const STORY_CLASS = [3, 8, 8, 8, 9, 9, 9, 9, 10, 10];
 // The graph shows the same 10 answers, so the graph and the sums agree (tested).
 // 20 px per kid, so "4 kids" stays inside the green box (11 Nov 2026).
 const PX_PER_KID = 20;
-const BARS = [[3, 1, '#FF7A6B'], [7, 1, '#38B6FF'], [8, 2, '#4CC26B'], [9, 4, '#4CC26B'], [10, 2, '#38B6FF']];
+const BARS = [[3, 1, '#FF7A6B'], [8, 3, '#4CC26B'], [9, 4, '#4CC26B'], [10, 2, '#38B6FF']];
+const BAR_X = (i) => 494 + i * 84; // 4 bars, centred on the board (was 5 from 452)
 function graph() {
   const bars = BARS.map(([hours, kids, colour], i) => {
-    const x = 452 + i * 84;
+    const x = BAR_X(i);
     const h = kids * PX_PER_KID;
     return `<g transform="translate(${x} ${222 - h})"><rect class="st-bar" style="animation-delay: ${0.3 + i * 0.12}s" width="52" height="${h}" rx="6" fill="${colour}" stroke="${NAVY}" stroke-width="2.6"/></g>
       ${T(x + 26, 214 - h, 16, NAVY, `${kids} ${kids === 1 ? 'kid' : 'kids'}`, 'middle', "'Nunito', sans-serif")}
@@ -159,14 +162,14 @@ const SCENES = {
   graph: () => `
     ${sara('point', 150, 0.85)}
     ${svg(graph())}
-    ${part('data-line="1"', svg(pop(`<rect x="610" y="112" width="156" height="116" rx="14" fill="none" stroke="#217A3B" stroke-width="3.4" stroke-dasharray="9 7"/>
-      <g transform="translate(688 294)"><rect x="-56" y="-14" width="112" height="28" rx="14" fill="#217A3B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, '#fff', 'Most kids!')}</g>
-      <g transform="translate(478 160)"><rect x="-46" y="-14" width="92" height="28" rx="14" fill="#FF7A6B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, NAVY, 'Only 1!')}</g>`)))}
+    ${part('data-line="1"', svg(pop(`<rect x="${BAR_X(1) - 10}" y="112" width="156" height="116" rx="14" fill="none" stroke="#217A3B" stroke-width="3.4" stroke-dasharray="9 7"/>
+      <g transform="translate(${BAR_X(1) + 68} 294)"><rect x="-56" y="-14" width="112" height="28" rx="14" fill="#217A3B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, '#fff', 'Most kids!')}</g>
+      <g transform="translate(${BAR_X(0) + 26} 160)"><rect x="-46" y="-14" width="92" height="28" rx="14" fill="#FF7A6B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, NAVY, 'Only 1!')}</g>`)))}
     ${part('data-line="2"', pip(800, 120))}`,
 
   // 11 Nov 2026 (Habiba): how Sara found the median and the mean. The 10
   // answers in order; the two middle cards are both 9 (the median); the sum
-  // 82; shared fairly by 10 kids: 8.2 (the mean); then Pip.
+  // 83; shared fairly by 10 kids: 8.3 (the mean); then Pip.
   calc: () => `
     ${sara('point', 150, 0.85)}
     ${svg(calcCards())}
@@ -176,18 +179,22 @@ const SCENES = {
     ${part('data-line="3"', svg(pop(`<g transform="translate(651 228)"><rect x="-112" y="-16" width="224" height="32" rx="16" fill="#38B6FF" stroke="${NAVY}" stroke-width="3"/>${T(0, 7, 18, NAVY, `Mean = ${sum(STORY_CLASS)} ÷ ${STORY_CLASS.length} = ${sum(STORY_CLASS) / STORY_CLASS.length}`)}</g>`)))}
     ${part('data-line="4"', pip(800, 120))}`,
 
-  // The centre number and the mean; then Sara's guess; then how sure, and a die rolls.
+  // The centre number and the mean; then Sara's guess; then how sure (chance);
+  // then a die, still; it rolls only when Pip has said "Let's roll it and see!"
+  // (18 Nov 2026, Habiba: it rolled before Pip's line, and chance was not
+  // explained). The roll is the line's "after" (js/story.js, class st-after-rattle).
   // (11 Nov 2026: the how-sure bar and its words sit higher, off the marker tray.)
   numbers: () => `
     ${part('data-before="1"', sara('point', 150, 0.85))}
     ${part('data-line="1"', sara('think', 150, 0.85))}
-    ${svg(numCard(416, 82, '#FFC531', 'Centre number', '9', 0.1) + numCard(552, 82, '#38B6FF', 'Mean', '8.2', 0.3))}
+    ${svg(numCard(416, 82, '#FFC531', 'Centre number', '9', 0.1) + numCard(552, 82, '#38B6FF', 'Mean', String(sum(STORY_CLASS) / STORY_CLASS.length), 0.3))}
     ${part('data-line="1"', svg(numCard(688, 82, '#A596FF', "Sara's guess", '8')))}
     ${part('data-line="1"', pip(800, 120))}
     ${part('data-line="2"', svg(pop(`<g transform="translate(430 214)">
       <rect width="430" height="14" rx="7" fill="#E1EEF8" stroke="${NAVY}" stroke-width="2.6"/><rect width="300" height="14" rx="7" fill="#4CC26B" opacity=".9"/>
       <circle cx="300" cy="7" r="11" fill="#fff" stroke="${NAVY}" stroke-width="3.4"/>
-      ${T(0, 32, 15, '#4A6580', 'Not sure', 'start', "'Nunito', sans-serif")}${T(430, 32, 15, '#4A6580', 'Very sure', 'end', "'Nunito', sans-serif")}</g>`)) + '<div class="st-die"><div class="st-die-roll">' + DIE + '</div></div>')}`,
+      ${T(0, 32, 15, '#4A6580', 'Not sure', 'start', "'Nunito', sans-serif")}${T(430, 32, 15, '#4A6580', 'Very sure', 'end', "'Nunito', sans-serif")}</g>`)))}
+    ${part('data-line="3"', `<div class="st-die st-die-wait"><div class="st-die-still">${DIE}</div><div class="st-die-roll">${DIE}</div></div>`)}`,
 
   // The Evidence Card; then the LIKELY! stamp; then the class claps under confetti.
   conclude: () => `

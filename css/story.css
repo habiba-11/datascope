@@ -236,6 +236,14 @@
   transform: rotate(45deg);
 }
 
+/* 18 Nov 2026: the die appears still, and rolls only once Pip has said
+   "Let's roll it and see!" (the line's "after": class st-after-rattle). */
+.st-die-wait .st-die-roll { display: none; }
+.st-die-still { animation: st-diepop 0.4s ease-out both; }
+.story.st-after-rattle .st-die-wait .st-die-still { display: none; }
+.story.st-after-rattle .st-die-wait .st-die-roll { display: block; animation: st-roll 1.1s ease-out both; }
+@keyframes st-diepop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
 /* The die rolls in once, then rests. */
 .st-die {
   position: absolute;

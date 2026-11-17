@@ -145,12 +145,16 @@ export function openStory(words, returnTo) {
     lineSounds = [];
     lineTimers = [];
     dialog.classList.remove('st-yawning');
+    dialog.className = dialog.className.replace(/\bst-after-\S+/g, '').trim();
   }
   // A line's "after" (e.g. a yawn): played once the words are done. The
   // sleepy classmate opens their mouth wide while it plays (css/story.css).
+  // 18 Nov 2026: also class st-after-NAME from then on (e.g. the die rolls
+  // only after "Let's roll it and see!"), until the child moves on.
   function playAfter(line, at = 0) {
     if (!line.after) return;
     lineSounds.push(playStoryEffects([[line.after, at]]));
+    lineTimers.push(setTimeout(() => dialog.classList.add(`st-after-${line.after}`), at * 1000));
     lineTimers.push(
       setTimeout(() => dialog.classList.add('st-yawning'), at * 1000),
       setTimeout(() => dialog.classList.remove('st-yawning'), (at + (EFFECT_SECONDS[line.after] || 1)) * 1000),
