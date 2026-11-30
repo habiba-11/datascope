@@ -9,7 +9,9 @@ export const VOICE_STYLE = {
   pip: { rate: 0.95, pitch: 0.9 },
   sara: { rate: 1, pitch: 1.15 },
   kids: { rate: 1.05, pitch: 1.3 },
-  excited: { rate: 1.1, pitch: 1.6 }, // "Hooray!" (Part 67)
+  // Part 68: a long, high "Hooray!", then quick and happy (higher than this, the voice gets weak).
+  hooray: { rate: 0.9, pitch: 1.65 },
+  excited: { rate: 1.1, pitch: 1.65 },
 };
 
 // A score for one voice ({ name, lang }): higher = clearer.
@@ -83,6 +85,28 @@ export function joinParts(texts, excited = false) {
 // Measured (Google and Windows voices): about this long from one short answer
 // to the next (ms), for voices that do not say which word they are at.
 export const PART_MS = 650;
+
+// Part 68 (30 Nov 2026, Habiba: "make their mouths stop moving once the voice
+// stops"): when a sound is really heard, as [from, to] in ms. A browser says
+// "ended" late (its voices have silence at the end, 0.2 to 0.7 s measured), and
+// there are pauses between sentences. `samples`: a sound, -1 to 1.
+export function talkTimes(samples, rate, quiet = 0.02, pause = 130) {
+  const step = Math.round(rate / 100); // 10 ms
+  const times = [];
+  for (let i = 0; i < samples.length; i += step) {
+    let loudest = 0;
+    for (let k = i; k < Math.min(i + step, samples.length); k++) loudest = Math.max(loudest, Math.abs(samples[k]));
+    if (loudest < quiet) continue;
+    const from = (i / rate) * 1000;
+    const last = times.at(-1);
+    if (last && from - last[1] < pause) last[1] = from + 10;
+    else times.push([from, from + 10]);
+  }
+  return times;
+}
+
+// About how long a word is heard (ms), for voices that say which word they are at.
+export const wordTime = (word) => Math.max(200, 80 + word.replace(/\W/g, '').length * 65);
 
 // How long a line takes to say, roughly (ms): a safety net in case the browser
 // never says that the voice has finished.

@@ -9,9 +9,10 @@
 // fails or stays silent is tried again. A line can have parts ("Nine!",
 // "Eight!"): onPart(i) is called as the voice reaches each one.
 import {
-  rankVoices, pickVoice, joinParts, speakingTime, VOICE_STYLE, PART_MS,
+  rankVoices, pickVoice, joinParts, speakingTime, talkTimes, wordTime, VOICE_STYLE, PART_MS,
   VOICES_WAIT, START_WAIT, CANCEL_WAIT, FILES_WAIT, PART_PAUSE,
 } from './helpers/voice.js';
+import { VOICE_TIMES } from './helpers/voice-times.js';
 import { clipsFor, playClips } from './voice-files.js';
 
 let ranked = []; // the best English voices first
@@ -19,6 +20,7 @@ let current = 0; // the number of the line being said, so an old line's events a
 let timers = [];
 let stopClips = null; // stops the voice files being played
 let partTimers = []; // when the parts of the line start, if the voice does not say
+let mouthTimers = []; // when the mouth opens and closes
 // The utterance being said. Chrome can throw away one that nothing points to,
 // and then it never says that it has ended. (Read by nobody, on purpose.)
 let saying = null;
@@ -49,11 +51,14 @@ function clearTimers() {
 
 // Says `parts` (a text, or a list of texts said one after the other) as `who`
 // ('pip', 'sara' or 'kids'). `files`: the ids of the parts' voice files.
-// `excited`: a cheering voice ("Hooray!").
+// `style`: another way to say it ("excited": VOICE_STYLE). onMouth(true / false):
+// the voice is really heard now, or it is quiet (Part 68). `cutTail`: the line is
+// over when the voice is quiet (it does not wait for the silence at its end).
 export function speak(who, parts, {
-  files = [], excited = false, onStart = () => {}, onPart = () => {}, onEnd = () => {},
+  files = [], style = '', cutTail = false, onStart = () => {}, onMouth = () => {}, onPart = () => {}, onEnd = () => {},
 } = {}) {
   const texts = [].concat(parts);
+  const excited = Boolean(style);
   const wasBusy = Boolean(synth() && (synth().speaking || synth().pending));
   stopSpeaking(); // also makes every older line "old"
   const mine = current;
@@ -66,9 +71,20 @@ export function speak(who, parts, {
     onPart(i);
   }
 
+  // The mouth moves at these times ([from, to] in ms from now), and only then.
+  function moveMouth(times) {
+    mouthTimers.forEach(clearTimeout);
+    mouthTimers = times.flatMap(([from, to]) => [
+      setTimeout(() => onMouth(true), from), setTimeout(() => onMouth(false), to),
+    ]);
+    if (cutTail && times.length) mouthTimers.push(setTimeout(finish, times.at(-1)[1] + 20));
+  }
+
   function finish() {
     if (isOld()) return;
     clearTimers();
+    moveMouth([]);
+    onMouth(false);
     texts.forEach((_, i) => startPart(i)); // nothing stays hidden, whatever happened
     saying = null;
     onEnd();
@@ -78,6 +94,7 @@ export function speak(who, parts, {
   function withoutVoice() {
     let at = 0;
     onStart();
+    onMouth(true);
     texts.forEach((text, i) => {
       later(() => startPart(i), at);
       at += speakingTime(text);
@@ -118,7 +135,9 @@ export function speak(who, parts, {
       line.voice = voice;
       line.lang = voice.lang;
     }
-    Object.assign(line, (excited && VOICE_STYLE.excited) || VOICE_STYLE[who] || VOICE_STYLE.pip);
+    Object.assign(line, VOICE_STYLE[style] || VOICE_STYLE[who] || VOICE_STYLE.pip);
+    // When this voice is heard in these words, if it was measured.
+    const times = VOICE_TIMES[voice?.name]?.[spoken];
     line.volume = 1;
     line.onstart = () => {
       if (isOld() || over) return;
@@ -128,14 +147,19 @@ export function speak(who, parts, {
       later(ended, speakingTime(spoken) + 2500);
       onStart();
       startPart(0);
+      if (times) moveMouth(times);
+      else onMouth(true); // not measured: until it ends, or its words are told
       // A voice that does not say which word it is at (Google's): by the clock.
-      partTimers = starts.slice(1).map((_, k) => setTimeout(() => { if (!isOld()) startPart(k + 1); }, (k + 1) * PART_MS));
+      const partAt = (k) => (times?.length === starts.length ? times[k][0] : k * PART_MS);
+      partTimers = starts.slice(1).map((_, k) => setTimeout(() => { if (!isOld()) startPart(k + 1); }, partAt(k + 1)));
     };
     // A voice that says which word it is at: exactly then.
     line.onboundary = (event) => {
       if (isOld() || over) return;
       partTimers.forEach(clearTimeout);
       startPart(starts.findLastIndex((at) => at <= event.charIndex));
+      onMouth(true);
+      moveMouth([[0, wordTime(spoken.slice(event.charIndex).split(/\s/)[0])]]);
     };
     line.onend = ended;
     // Before the voice started: try again. After: the line is just over.
@@ -155,6 +179,7 @@ export function speak(who, parts, {
         if (isOld()) return;
         if (i === 0) onStart();
         startPart(i);
+        moveMouth(talkTimes(sounds[i].getChannelData(0), sounds[i].sampleRate));
       },
       onEnd: finish,
     });
@@ -188,6 +213,8 @@ function waitForVoices(then, waited = 0) {
 export function stopSpeaking() {
   current += 1; // the events of the line being stopped are ignored
   clearTimers();
+  mouthTimers.forEach(clearTimeout);
+  mouthTimers = [];
   saying = null;
   stopClips?.();
   stopClips = null;

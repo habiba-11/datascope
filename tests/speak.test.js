@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { joinParts } from '../js/helpers/voice.js';
+import { joinParts, talkTimes } from '../js/helpers/voice.js';
 
 // A pretend browser voice: each voice says what we tell it to ("ok" or "silent").
 const behaviour = {};
@@ -81,4 +81,14 @@ test('joinParts: where each part begins, and an excited line keeps its "!"', () 
   assert.deepEqual(joinParts(['Nine!', 'Eight!', 'Only three...']), { spoken: 'Nine, Eight, Only three', starts: [0, 6, 13] });
   assert.equal(joinParts(['Hooray!'], true).spoken, 'Hooray!');
   assert.equal(joinParts(['Good plan!']).spoken, 'Good plan.');
+});
+
+test('the mouth: it moves only where there is sound, and it is closed when the line ends', async () => {
+  const sound = [...Array(1000).fill(0), ...Array(2000).fill(0.5), ...Array(3000).fill(0), ...Array(1000).fill(-0.5), ...Array(2000).fill(0)];
+  assert.deepEqual(talkTimes(sound, 10000), [[100, 300], [600, 700]]);
+  behaviour['Microsoft George'] = 'ok';
+  behaviour['Microsoft David'] = 'ok';
+  const mouth = [];
+  await new Promise((resolve) => { speak('pip', 'Hello', { onMouth: (open) => mouth.push(open), onEnd: resolve }); });
+  assert.deepEqual(mouth, [true, false]);
 });

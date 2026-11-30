@@ -348,6 +348,10 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 - **Die:** it turned 2.5 turns, so it landed on the wrong side and jumped at the end (**also in the Chance Lab**; only the look, the logged results were right). Whole turns now, slowing to a stop, with a small bounce.
 - **Blue ring:** off for buttons and links; after the Tab key it shows (`js/keyboard-focus.js`). Data cards: smaller, off the classmates' heads.
 
+**Part 68 (30 Nov 2026, Habiba):**
+- **Mouths and Pip's beak move only while the voice is heard** (they also close in the pauses between sentences). The browser says "ended" 0.2 to 0.7 s after the sound. Google voices: measured once from the speakers (`js/helpers/voice-times.js`; a test fails if a spoken word changes). Voices that tell their words (Microsoft): word by word. Sara's files: from the sound itself (`talkTimes`).
+- **Hooray (replaces Part 67's):** the class cheer, whistle and extra claps are gone (stamp, fanfare and claps from before stay). The voice says a longer, higher "Hooray!" and then a quick, happy "Great thinking, Sara!" (`lead`, `leadStyle`, `style` in story.json; pitch 1.65, because higher made the voice weaker when measured).
+
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 
 **Decision (Habiba, 10 Nov 2026):** Sara appears only in the story (scenes 1 to 6). Pip is the main character from the Mission scene on, on the start page and in every room.

@@ -208,13 +208,13 @@ export function openStory(words, returnTo) {
     const line = currentLine();
     hideParts();
     lineOpen = true;
-    const onStart = () => {
-      dialog.classList.add(`st-talking-${line.who}`);
-      duckMusic(true);
-    };
+    const onStart = () => duckMusic(true);
+    // The mouth moves only while the voice is heard (Part 68).
+    const onMouth = (open) => dialog.classList.toggle(`st-talking-${line.who}`, open);
     const sayWords = () => speak(line.who, lineParts(line.say || line.text), {
       files: voiceIds(position.scene, position.line),
-      excited: line.excited,
+      style: line.style,
+      onMouth,
       onPart: showPart,
       onStart,
       onEnd: () => {
@@ -225,7 +225,7 @@ export function openStory(words, returnTo) {
       },
     });
     // A "lead" ("Hmm...") is an expression: the browser's voice says it first (Part 66).
-    if (line.lead) speak(line.who, line.lead, { onStart, onEnd: sayWords });
+    if (line.lead) speak(line.who, line.lead, { style: line.leadStyle, cutTail: Boolean(line.leadStyle), onStart, onMouth, onPart: showPart, onEnd: sayWords });
     else sayWords();
   }
   // "Hear this again" works even with read-aloud off: the child asked for it.
