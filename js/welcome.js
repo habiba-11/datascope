@@ -15,6 +15,9 @@ import { openModal } from './modal.js';
 import { openWardrobe } from './wardrobe.js';
 import { FEATURES } from './config.js';
 import { makeCode } from './helpers/code-maker.js';
+import { watchKeyboard } from './keyboard-focus.js';
+
+watchKeyboard();
 
 // Part 59g: the school yard behind the page (scenes off: plain; Part 43a sky as a fallback).
 if (!mountScene('welcome')) mountSky('welcome');

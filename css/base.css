@@ -56,6 +56,13 @@ h1 {
   outline-offset: 3px;
 }
 
+/* Part 67 (30 Nov 2026, Habiba): no blue ring on buttons and links for children
+   who tap or click. Only after the Tab key (js/keyboard-focus.js sets .tab-keys),
+   because a child who uses the keyboard must see where they are. */
+html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-visible {
+  outline: none;
+}
+
 /* Motions (Part 12b), played by js/motion.js. Each one is short and only
    happens after the child does something, so nothing moves on its own. */
 @keyframes pop-in {

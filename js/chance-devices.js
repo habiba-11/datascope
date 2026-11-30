@@ -139,13 +139,22 @@ export function playDevice(box, device, outcome, { sound = true } = {}) {
   // Up in an arc and down again, while it turns many times and lands on the result.
   const turns = kind === 'coin'
     ? `rotateX(${COIN_TILT + (outcome === 'Tails' ? 180 : 0) + 1800}deg)`
-    : `rotateX(${DIE_TURN[outcome][0] + 1080}deg) rotateY(${DIE_TURN[outcome][1] + 900}deg)`;
-  lift.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-1.8em) scale(1.1)', offset: 0.45 }, { transform: 'translateY(0)' }], { duration: ms, easing: 'ease-in-out' });
+    : `rotateX(${DIE_TURN[outcome][0] + 1080}deg) rotateY(${DIE_TURN[outcome][1] + 1080}deg)`; // whole turns only, so it stops on the result without a jump
+  // Up (slower and slower), down (faster and faster), one small bounce.
+  lift.animate([
+    { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.6,.4,1)' },
+    { transform: 'translateY(-1.8em) scale(1.1)', offset: 0.4, easing: 'cubic-bezier(.6,0,.8,.4)' },
+    { transform: 'translateY(0)', offset: 0.76, easing: 'cubic-bezier(.2,.6,.4,1)' },
+    { transform: 'translateY(-0.3em)', offset: 0.87, easing: 'cubic-bezier(.6,0,.8,.4)' },
+    { transform: 'translateY(0)' },
+  ], { duration: ms });
   box.querySelector('.cl-shadow').animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.5)', opacity: 0.4, offset: 0.45 }, { transform: 'scale(1)', opacity: 1 }], { duration: ms, easing: 'ease-in-out' });
   const start = thing.style.transform || (kind === 'coin' ? `rotateX(${COIN_TILT}deg)` : 'rotateX(0deg) rotateY(0deg)');
+  // It already rests on the result underneath, so nothing can flash when the motion ends.
+  thing.style.transform = end;
   return thing.animate([{ transform: start }, { transform: turns }], {
-    duration: ms, easing: 'cubic-bezier(.2,.7,.3,1)',
-  }).finished.then(() => { thing.style.transform = end; }, () => {}); // (stopped by restDevice: nothing to do)
+    duration: ms, easing: 'cubic-bezier(.25,.6,.35,1)',
+  }).finished.catch(() => {}); // (stopped by restDevice: nothing to do)
 }
 
 // The die in `box` is still at once, showing `n` (a roll is cut off).

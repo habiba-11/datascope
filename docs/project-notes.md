@@ -341,6 +341,13 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 - **Placement:** graph bars further apart ("Only 1!" 10 px clear of the green box); median cards further apart, box off the next cards; everything centred on the board.
 - **Die:** the Chance Lab's own 3D die (`js/story-die.js`, shared `css/die.css`) on a desk, not over the board's frame. It shows its 6 while Pip explains, rolls after Pip's line with the Chance Lab's roll and sound, and lands on 1 (the 6 is at the back).
 
+**Part 67 (30 Nov 2026, Habiba):**
+- **Pip's old voice, for sure:** real Chrome has Google voices (Playwright's Chrome hides them, so earlier checks here only saw George, Hazel and Susan). Pip = Google UK English Male (Edge: Guy Online). Part 64a's second try could change him to George and keep it so; now the same voice is tried twice, and a voice stored on the computer speaks only that one line if both fail. Compared with the code from before the session (658fc81) in Chrome and Edge: same voice, pitch and speed.
+- **The class answers faster:** one sentence ("Nine, Eight, Ten, Only three") instead of four, 3 s (was 4.2 to 5.5). Bubbles follow the voice's word events, or, for Google voices (they have none), the clock: 650 ms per answer (measured).
+- **Hooray:** faster, higher voice that keeps its "!" (`"excited"`), and a class cheer (`playCheer`: "yaaay", claps, a whistle) with it and after it.
+- **Die:** it turned 2.5 turns, so it landed on the wrong side and jumped at the end (**also in the Chance Lab**; only the look, the logged results were right). Whole turns now, slowing to a stop, with a small bounce.
+- **Blue ring:** off for buttons and links; after the Tab key it shows (`js/keyboard-focus.js`). Data cards: smaller, off the classmates' heads.
+
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 
 **Decision (Habiba, 10 Nov 2026):** Sara appears only in the story (scenes 1 to 6). Pip is the main character from the Mission scene on, on the start page and in every room.

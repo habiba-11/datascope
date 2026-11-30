@@ -152,6 +152,70 @@ export function playYawn(at = 0) {
   return stopper(nodes);
 }
 
+// Part 67 (30 Nov 2026, Habiba: "the hooray needs to sound more exciting"): a
+// class cheering "yaaay!". Each child is a buzzy tone, gliding up and then
+// down, through two vowel filters ("eee" opening to "aaay"); ten of them, each
+// at its own height and moment, with claps and a happy whistle.
+export const CHEER_SECONDS = 1.9;
+
+export function cheerSounds(c, out, t) {
+  const nodes = [];
+  for (let i = 0; i < 10; i++) {
+    const from = t + i * 0.035;
+    const end = t + CHEER_SECONDS - (i % 4) * 0.12;
+    const height = 250 + ((i * 53) % 190); // children's voices, 250 to 440 Hz
+    const voice = c.createOscillator();
+    voice.type = 'sawtooth';
+    voice.frequency.setValueAtTime(height * 0.8, from);
+    voice.frequency.linearRampToValueAtTime(height * 1.35, from + 0.35);
+    voice.frequency.linearRampToValueAtTime(height * 1.2, from + 0.9);
+    voice.frequency.linearRampToValueAtTime(height * 0.85, end);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0.0001, from);
+    gain.gain.exponentialRampToValueAtTime(0.16, from + 0.12);
+    gain.gain.setValueAtTime(0.16, from + 0.8);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    for (const [start, open, close] of [[320, 620, 420], [2300, 1800, 2200]]) {
+      const vowel = c.createBiquadFilter();
+      vowel.type = 'bandpass';
+      vowel.Q.value = 5;
+      vowel.frequency.setValueAtTime(start, from);
+      vowel.frequency.linearRampToValueAtTime(open, from + 0.3);
+      vowel.frequency.linearRampToValueAtTime(close, end);
+      voice.connect(vowel).connect(gain);
+    }
+    gain.connect(out);
+    voice.start(from);
+    voice.stop(end + 0.05);
+    nodes.push(voice);
+  }
+  const whistle = c.createOscillator();
+  whistle.frequency.setValueAtTime(1500, t + 0.6);
+  whistle.frequency.exponentialRampToValueAtTime(2600, t + 0.85);
+  whistle.frequency.exponentialRampToValueAtTime(1700, t + 1.25);
+  const soft = c.createGain();
+  soft.gain.setValueAtTime(0.0001, t + 0.6);
+  soft.gain.exponentialRampToValueAtTime(0.035, t + 0.68);
+  soft.gain.exponentialRampToValueAtTime(0.0001, t + 1.28);
+  whistle.connect(soft).connect(out);
+  whistle.start(t + 0.6);
+  whistle.stop(t + 1.3);
+  nodes.push(whistle);
+  for (let i = 0; i < 16; i++) nodes.push(noiseBurst(c, out, t + 0.2 + i * 0.105, 0.07, 0.16, 'bandpass', 1700 + (i % 3) * 250, 900));
+  return nodes;
+}
+
+export function playCheer(at = 0) {
+  if (!getSoundOn()) return SILENT;
+  const c = audioContext();
+  if (!c || c.state !== 'running') return SILENT;
+  try {
+    return stopper(cheerSounds(c, c.destination, c.currentTime + at));
+  } catch {
+    return SILENT; // No sound support.
+  }
+}
+
 export function playSound(name) {
   return play(SOUNDS[name]);
 }

@@ -146,9 +146,9 @@ const SCENES = {
     ${part('data-line="1"', kid(3, 'sleepy', '1-3'))}
     ${desks()}
     ${part('data-line="1" data-before="2"', bubble(0, 96, 'Nine!', 0) + bubble(1, 104, 'Eight!', 1) + bubble(2, 90, 'Ten!', 2) + bubble(3, 128, 'Only 3...', 3))}
-    ${part('data-line="2"', svg(`${pop(T(660, 108, 32, '#217A3B', 'DATA'))}${[9, 8, 10, 3].map((v, i) => pop(`<g transform="translate(${434 + i * 112} 128)">
-      <rect x="3" y="6" width="92" height="96" rx="12" fill="${NAVY}" opacity=".16"/><rect width="92" height="96" rx="12" fill="#fff" stroke="${NAVY}" stroke-width="3.2"/>
-      <rect width="92" height="26" rx="12" fill="${KIDS[i].shirt}" stroke="${NAVY}" stroke-width="3.2"/>${T(46, 64, 40, NAVY, v)}${T(46, 88, 15, '#4A6580', 'hours')}</g>`, i * 0.15)).join('')}`) + pip(300, 110))}`,
+    ${part('data-line="2"', svg(`${pop(T(646, 104, 26, '#217A3B', 'DATA'))}${[9, 8, 10, 3].map((v, i) => pop(`<g transform="translate(${435 + i * 110} 112)">
+      <rect x="3" y="5" width="92" height="80" rx="12" fill="${NAVY}" opacity=".16"/><rect width="92" height="80" rx="12" fill="#fff" stroke="${NAVY}" stroke-width="3.2"/>
+      <path d="M0 18 V12 a12 12 0 0 1 12 -12 H80 a12 12 0 0 1 12 12 V18Z" fill="${KIDS[i].shirt}" stroke="${NAVY}" stroke-width="3.2" stroke-linejoin="round"/>${T(46, 52, 34, NAVY, v)}${T(46, 72, 15, '#4A6580', 'hours')}</g>`, i * 0.15)).join('')}`) + pip(300, 110))}`,
 
   // Sara points at the graph on the whiteboard; then "Most kids!" and "Only 1!"; then Pip.
   graph: () => `

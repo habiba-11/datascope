@@ -9,6 +9,7 @@ export const VOICE_STYLE = {
   pip: { rate: 0.95, pitch: 0.9 },
   sara: { rate: 1, pitch: 1.15 },
   kids: { rate: 1.05, pitch: 1.3 },
+  excited: { rate: 1.1, pitch: 1.6 }, // "Hooray!" (Part 67)
 };
 
 // A score for one voice ({ name, lang }): higher = clearer.
@@ -29,10 +30,10 @@ export function rankVoices(voices) {
 }
 
 // How long to wait (ms): for the browser's list of voices; for a voice to start
-// before another one is tried (Chrome here needs 400 to 700); and between
+// before it is tried again (Chrome here needs 400 to 700); and between
 // stopping one line and starting the next.
 export const VOICES_WAIT = 1000;
-export const START_WAIT = 2000;
+export const START_WAIT = 2500;
 export const CANCEL_WAIT = 60;
 
 // Part 65: how long to wait for a line's own files before the browser's voice
@@ -67,6 +68,21 @@ export function speechText(text) {
     .replace(/!/g, '.')
     .replace(/\b[A-Z]{2,}\b/g, (word) => word.toLowerCase());
 }
+
+// Part 67 (30 Nov 2026, Habiba: "why does it take so long for each student to
+// answer?"): the parts of a line are said in one go, with a short pause (a
+// comma) between them. `starts`: where each part begins in the spoken words.
+// `excited`: the "!" stays, so the voice cheers.
+export function joinParts(texts, excited = false) {
+  if (texts.length === 1) return { spoken: excited ? texts[0] : speechText(texts[0]), starts: [0] };
+  const words = texts.map((text) => speechText(text).replace(/[.,!?\s]+$/, ''));
+  const starts = words.map((_, i) => words.slice(0, i).join(', ').length + (i ? 2 : 0));
+  return { spoken: words.join(', '), starts };
+}
+
+// Measured (Google and Windows voices): about this long from one short answer
+// to the next (ms), for voices that do not say which word they are at.
+export const PART_MS = 650;
 
 // How long a line takes to say, roughly (ms): a safety net in case the browser
 // never says that the voice has finished.

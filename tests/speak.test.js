@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { joinParts } from '../js/helpers/voice.js';
 
 // A pretend browser voice: each voice says what we tell it to ("ok" or "silent").
 const behaviour = {};
@@ -20,7 +21,10 @@ globalThis.speechSynthesis = {
   resume() {},
   speak(line) {
     queue.push(line);
-    if (behaviour[line.voice.name] === 'error') setTimeout(() => line.onerror(), 5);
+    if (behaviour[line.voice.name]?.startsWith('error')) {
+      if (behaviour[line.voice.name] === 'error once') behaviour[line.voice.name] = 'ok';
+      setTimeout(() => line.onerror(), 5);
+    }
     else if (queue.length === 1) setTimeout(next, 5);
   },
 };
@@ -29,6 +33,7 @@ function next() {
   if (!line || behaviour[line.voice.name] === 'silent') return;
   said.push(`${line.voice.name}: ${line.text}`);
   line.onstart();
+  if (line.text.includes(', ')) line.onboundary({ charIndex: 6 });
   setTimeout(() => {
     if (queue.shift() === line) line.onend();
     next();
@@ -46,9 +51,9 @@ const run = (parts) => new Promise((resolve) => {
   });
 });
 
-test('the parts start one after the other, in step with the voice', async () => {
+test('the parts are said in one go, and each shows when the voice reaches it', async () => {
   assert.deepEqual(await run(['Nine!', 'Eight!']), ['start', 'part 0', 'part 1', 'end']);
-  assert.equal(said.length, 2);
+  assert.deepEqual(said, ['Microsoft George: Nine, Eight']);
 });
 
 test('a line that was stopped says nothing more, and never ends late', async () => {
@@ -59,16 +64,21 @@ test('a line that was stopped says nothing more, and never ends late', async () 
   assert.equal(ended, false);
 });
 
-test('a voice with an error: the other voice says the line, once', async () => {
+test('a voice with an error is tried again: Pip keeps his own voice', async () => {
   said.length = 0;
-  behaviour['Microsoft George'] = 'error'; // Pip's first choice
-  behaviour['Microsoft David'] = 'ok';
+  behaviour['Microsoft George'] = 'error once'; // Pip's voice
   assert.deepEqual(await run('Hello there'), ['start', 'part 0', 'end']);
-  assert.deepEqual(said, ['Microsoft David: Hello there']);
+  assert.deepEqual(said, ['Microsoft George: Hello there']);
 });
 
 test('every voice silent: the parts still show and the line still ends', async () => {
-  behaviour['Microsoft George'] = 'silent';
-  behaviour['Microsoft David'] = 'silent';
+  behaviour['Microsoft George'] = 'error';
+  behaviour['Microsoft David'] = 'error';
   assert.deepEqual(await run(['Nine!', 'Eight!']), ['start', 'part 0', 'part 1', 'end']);
+});
+
+test('joinParts: where each part begins, and an excited line keeps its "!"', () => {
+  assert.deepEqual(joinParts(['Nine!', 'Eight!', 'Only three...']), { spoken: 'Nine, Eight, Only three', starts: [0, 6, 13] });
+  assert.equal(joinParts(['Hooray!'], true).spoken, 'Hooray!');
+  assert.equal(joinParts(['Good plan!']).spoken, 'Good plan.');
 });

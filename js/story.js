@@ -214,6 +214,7 @@ export function openStory(words, returnTo) {
     };
     const sayWords = () => speak(line.who, lineParts(line.say || line.text), {
       files: voiceIds(position.scene, position.line),
+      excited: line.excited,
       onPart: showPart,
       onStart,
       onEnd: () => {

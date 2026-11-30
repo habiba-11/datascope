@@ -7,6 +7,7 @@ import { pipReacts, unlockStep, confetti } from './motion.js';
 import { pipSay } from './pip.js';
 import { lineIcon, LOGO_SVG } from './icons.js';
 import { watchPressedState } from './pressed-state.js';
+import { watchKeyboard } from './keyboard-focus.js';
 import { startSync } from './storage/sync.js';
 import { setupExitButton } from './exit-button.js';
 import { mountSky } from './ambient.js';
@@ -105,6 +106,7 @@ export function mountShell({ step, accent, contentHTML, explorePage, phase }) {
   setupCelebrations();
   setupAboutTab();
   watchPressedState();
+  watchKeyboard();
   setupExitButton();
   setupSettingsMenu();
   centreStepBarOverCard();

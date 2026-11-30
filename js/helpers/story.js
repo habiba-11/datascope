@@ -78,12 +78,12 @@ export const STORY_EFFECTS = {
   'numbers:3': [['pop', 0.3, 760]], // the die appears (it rolls after line 4: its "after")
   'conclude:0': [['ding', 0]],
   'conclude:1': [['pop', 0.1, 840]],
-  'conclude:2': [['stamp', 0], ['fanfare', 0.1], ['clap', 0.2]], // Checked!, hooray
+  'conclude:2': [['stamp', 0], ['fanfare', 0.1], ['clap', 0.2], ['cheer', 0.3]], // Checked!, hooray (and a big cheer "after")
   'mission:0': [['chime', 0]],
   'mission:1': [['pop', 0.2, 700]],
   'mission:2': [['ding', 0]],
 };
-export const EFFECT_NAMES = ['pop', 'ticks', 'yawn', 'ding', 'grow', 'roll', 'stamp', 'fanfare', 'clap', 'chime'];
+export const EFFECT_NAMES = ['pop', 'ticks', 'yawn', 'ding', 'grow', 'roll', 'stamp', 'fanfare', 'clap', 'cheer', 'chime'];
 
 // Part 64a (30 Nov 2026, Habiba): a line where the classmates answer, "Nine!
 // ... Eight! ...", has parts (Part 65: all four on one line). Each part's bubble, words, pop and moving mouth

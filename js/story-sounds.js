@@ -5,7 +5,7 @@
 // a fanfare, claps and a chime. Which line gets which: STORY_EFFECTS in
 // helpers/story.js (tested). They follow the sound switch like every sound.
 import {
-  SOUNDS, playTune, playClaps, playSound, playYawn, YAWN_SECONDS,
+  SOUNDS, playTune, playClaps, playSound, playYawn, YAWN_SECONDS, playCheer,
 } from './sounds.js';
 
 const EFFECTS = {
@@ -28,6 +28,8 @@ const EFFECTS = {
       ...Array.from({ length: 6 }, (_, i) => [1500 + i * 220, at + 0.55 + i * 0.07, 0.12, 0.05])],
   }),
   clap: (at) => playClaps(at),
+  // The class cheers: "yaaay!", lots of claps and a whistle (Part 67, Habiba: "more exciting").
+  cheer: (at) => playCheer(at),
   chime: (at) => playTune({ wave: 'sine', volume: 0.1, notes: [523, 659, 784, 1047, 1318].map((f, i) => [f, at + i * 0.09, 0.3]) }),
 };
 

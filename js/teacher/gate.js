@@ -7,6 +7,9 @@ import { backendReady } from '../config.js';
 import { isLoggedIn, logIn } from './cloud.js';
 import './calm-icons.js'; // first: only warning icons in the teacher view
 import { setIconLine, fillIcons } from '../icon-text.js';
+import { watchKeyboard } from '../keyboard-focus.js';
+
+watchKeyboard();
 
 fillIcons(); // the page's <span data-icon> icons (Part 54h)
 

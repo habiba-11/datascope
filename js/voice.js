@@ -6,10 +6,10 @@
 // a mouth moves only while that line is really being said.
 // Part 64a (30 Nov 2026, Habiba: "the voice sometimes doesn't work, sometimes
 // it is late"): a line waits for the browser's list of voices, and a voice that
-// fails or stays silent is tried once more with another voice. A line can have
-// parts ("Nine!", "Eight!"): onPart(i) is called as the voice starts each one.
+// fails or stays silent is tried again. A line can have parts ("Nine!",
+// "Eight!"): onPart(i) is called as the voice reaches each one.
 import {
-  rankVoices, pickVoice, speechText, speakingTime, VOICE_STYLE,
+  rankVoices, pickVoice, joinParts, speakingTime, VOICE_STYLE, PART_MS,
   VOICES_WAIT, START_WAIT, CANCEL_WAIT, FILES_WAIT, PART_PAUSE,
 } from './helpers/voice.js';
 import { clipsFor, playClips } from './voice-files.js';
@@ -18,10 +18,10 @@ let ranked = []; // the best English voices first
 let current = 0; // the number of the line being said, so an old line's events are ignored
 let timers = [];
 let stopClips = null; // stops the voice files being played
-// The utterances being said. Chrome can throw away one that nothing points to,
+let partTimers = []; // when the parts of the line start, if the voice does not say
+// The utterance being said. Chrome can throw away one that nothing points to,
 // and then it never says that it has ended. (Read by nobody, on purpose.)
-let saying = [];
-const silent = new Set(); // the names of voices that did not speak: not used again
+let saying = null;
 
 const synth = () => globalThis.speechSynthesis;
 
@@ -43,12 +43,15 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 function clearTimers() {
   timers.forEach(clearTimeout);
   timers = [];
+  partTimers.forEach(clearTimeout);
+  partTimers = [];
 }
 
 // Says `parts` (a text, or a list of texts said one after the other) as `who`
 // ('pip', 'sara' or 'kids'). `files`: the ids of the parts' voice files.
+// `excited`: a cheering voice ("Hooray!").
 export function speak(who, parts, {
-  files = [], onStart = () => {}, onPart = () => {}, onEnd = () => {},
+  files = [], excited = false, onStart = () => {}, onPart = () => {}, onEnd = () => {},
 } = {}) {
   const texts = [].concat(parts);
   const wasBusy = Boolean(synth() && (synth().speaking || synth().pending));
@@ -67,7 +70,7 @@ export function speak(who, parts, {
     if (isOld()) return;
     clearTimers();
     texts.forEach((_, i) => startPart(i)); // nothing stays hidden, whatever happened
-    saying = [];
+    saying = null;
     onEnd();
   }
 
@@ -82,22 +85,25 @@ export function speak(who, parts, {
     later(finish, at);
   }
 
+  // Says the line in ONE go: every sentence has silence at its end, so four
+  // short answers said apart were slow (Part 67). Tries 1 and 2 use the speaker's
+  // own voice: Pip must always sound like Pip. Only then, for this line alone,
+  // a voice stored on the computer (the internet may be off).
   function attempt(number) {
     if (isOld()) return;
     clearTimers();
-    // A voice that stayed silent is not used again, if there is another one.
-    const usable = ranked.filter((v) => !silent.has(v.name));
-    const voice = pickVoice(usable.length ? usable : ranked, who);
+    const onComputer = ranked.filter((v) => v.localService);
+    const voice = pickVoice(number < 3 || !onComputer.length ? ranked : onComputer, who);
+    const { spoken, starts } = joinParts(texts, excited);
     let started = false;
     let over = false; // this try has ended or failed: its late events are ignored
 
     function failed() {
       if (isOld() || over) return;
       over = true;
-      if (voice) silent.add(voice.name);
       synth().cancel();
       clearTimers();
-      if (number === 1) later(() => attempt(2), CANCEL_WAIT);
+      if (number < 3) later(() => attempt(number + 1), CANCEL_WAIT);
       else withoutVoice();
     }
 
@@ -107,33 +113,37 @@ export function speak(who, parts, {
       finish();
     }
 
-    saying = texts.map((text, i) => {
-      const line = new SpeechSynthesisUtterance(speechText(text));
-      if (voice) {
-        line.voice = voice;
-        line.lang = voice.lang;
-      }
-      Object.assign(line, VOICE_STYLE[who] || VOICE_STYLE.pip);
-      line.volume = 1;
-      line.onstart = () => {
-        if (isOld() || over) return;
-        if (!started) {
-          started = true;
-          clearTimers();
-          // A safety net: some browsers never say that a line has ended.
-          later(ended, texts.reduce((total, t) => total + speakingTime(t) + 2500, 0));
-          onStart();
-        }
-        startPart(i);
-      };
-      line.onend = () => { if (i === texts.length - 1) ended(); };
-      // Before the voice started: try again. After: the line is just over.
-      line.onerror = () => (started ? ended() : failed());
-      return line;
-    });
+    const line = new SpeechSynthesisUtterance(spoken);
+    if (voice) {
+      line.voice = voice;
+      line.lang = voice.lang;
+    }
+    Object.assign(line, (excited && VOICE_STYLE.excited) || VOICE_STYLE[who] || VOICE_STYLE.pip);
+    line.volume = 1;
+    line.onstart = () => {
+      if (isOld() || over) return;
+      started = true;
+      clearTimers();
+      // A safety net: some browsers never say that a line has ended.
+      later(ended, speakingTime(spoken) + 2500);
+      onStart();
+      startPart(0);
+      // A voice that does not say which word it is at (Google's): by the clock.
+      partTimers = starts.slice(1).map((_, k) => setTimeout(() => { if (!isOld()) startPart(k + 1); }, (k + 1) * PART_MS));
+    };
+    // A voice that says which word it is at: exactly then.
+    line.onboundary = (event) => {
+      if (isOld() || over) return;
+      partTimers.forEach(clearTimeout);
+      startPart(starts.findLastIndex((at) => at <= event.charIndex));
+    };
+    line.onend = ended;
+    // Before the voice started: try again. After: the line is just over.
+    line.onerror = () => (started ? ended() : failed());
+    saying = line;
     later(failed, START_WAIT); // silent for too long
     synth().resume(); // a browser can be left "paused", and then it says nothing
-    saying.forEach((line) => synth().speak(line));
+    synth().speak(line);
   }
 
   // The line's own files. Says whether they are playing.
@@ -178,7 +188,7 @@ function waitForVoices(then, waited = 0) {
 export function stopSpeaking() {
   current += 1; // the events of the line being stopped are ignored
   clearTimers();
-  saying = [];
+  saying = null;
   stopClips?.();
   stopClips = null;
   try {

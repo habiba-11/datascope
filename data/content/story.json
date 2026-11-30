@@ -85,7 +85,7 @@
       "lines": [
         { "who": "sara", "text": "I think most kids sleep 8 to 9 hours. My proof: the centre number is 9." },
         { "who": "sara", "text": "I am quite sure. I say: LIKELY!" },
-        { "who": "kids", "text": "Hooray! Great thinking, Sara!" }
+        { "who": "kids", "text": "Hooray! Great thinking, Sara!", "excited": true, "after": "cheer" }
       ]
     },
     {
