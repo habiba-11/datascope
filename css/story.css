@@ -224,6 +224,14 @@
 
 /* Part 64a: a bubble, and its words in the dialog, wait for the voice. */
 .st-bubble[hidden] { display: none; }
+
+/* The words are above the tail: the tail is a white square, and it covered the
+   end of the "y" in "Only 3..." (30 Nov 2026, Habiba). */
+.st-bubble span {
+  position: relative;
+  z-index: 1;
+}
+
 .story-line .st-wait { visibility: hidden; }
 
 .st-bubble::after {
@@ -606,8 +614,9 @@ html:has(dialog.story[open]) {
 
 .story.st-talking-kids[data-says='1-0'] [data-says='1-0'] .st-kid-mouth-open,
 .story.st-talking-kids[data-says='1-1'] [data-says='1-1'] .st-kid-mouth-open,
-.story.st-talking-kids[data-says='2-0'] [data-says='2-0'] .st-kid-mouth-open,
-.story.st-talking-kids[data-says='2-1'] [data-says='2-1'] .st-kid-mouth-open {
+.story.st-talking-kids[data-says='1-2'] [data-says='1-2'] .st-kid-mouth-open,
+.story.st-talking-kids[data-says='1-3'] [data-says='1-3'] .st-kid-mouth-open,
+.story.st-talking-kids[data-says='2-0'] [data-says='2-0'] .st-kid-mouth-open {
   display: inline;
   transform-box: fill-box;
   transform-origin: 50% 0%;
@@ -616,14 +625,15 @@ html:has(dialog.story[open]) {
 
 .story.st-talking-kids[data-says='1-0'] [data-says='1-0'] .st-kid-mouth-closed,
 .story.st-talking-kids[data-says='1-1'] [data-says='1-1'] .st-kid-mouth-closed,
-.story.st-talking-kids[data-says='2-0'] [data-says='2-0'] .st-kid-mouth-closed,
-.story.st-talking-kids[data-says='2-1'] [data-says='2-1'] .st-kid-mouth-closed {
+.story.st-talking-kids[data-says='1-2'] [data-says='1-2'] .st-kid-mouth-closed,
+.story.st-talking-kids[data-says='1-3'] [data-says='1-3'] .st-kid-mouth-closed,
+.story.st-talking-kids[data-says='2-0'] [data-says='2-0'] .st-kid-mouth-closed {
   display: none;
 }
 
 /* The sleepy one mumbles while talking, then yawns with a wide-open mouth. */
 .st-kid-yawn { transform-box: fill-box; transform-origin: 50% 30%; }
-.story.st-talking-kids[data-says='2-1'] [data-says='2-1'] .st-kid-yawn { animation: st-mouth 0.32s ease-in-out infinite; }
+.story.st-talking-kids[data-says='1-3'] [data-says='1-3'] .st-kid-yawn { animation: st-mouth 0.32s ease-in-out infinite; }
 .story.st-yawning .st-kid-yawn { animation: st-yawn 1.4s ease-in-out; }
 
 @keyframes st-yawn {

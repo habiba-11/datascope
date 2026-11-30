@@ -22,6 +22,7 @@ import {
   lineParts, PART_GAP, QUIET_PART_SECONDS,
 } from './helpers/story.js';
 import { speak, stopSpeaking } from './voice.js';
+import { loadVoiceFiles } from './voice-files.js';
 import {
   playStoryEffects, playStoryStart, playStoryEnd, EFFECT_SECONDS,
 } from './story-sounds.js';
@@ -42,6 +43,12 @@ export function openStory(words, returnTo) {
   const { scenes, buttons, speakers, start } = words;
   let position = { scene: 0, line: 0 };
   let shownScene = -1;
+  // The voice files of a line, one per part (Part 65): "collect-1-0", "collect-1-1"...
+  const voiceIds = (s, l) => {
+    const { text, say = text } = scenes[s].lines[l];
+    return lineParts(say).map((_, p) => `${scenes[s].id}-${l}-${p}`);
+  };
+  loadVoiceFiles(scenes.flatMap((scene, s) => scene.lines.flatMap((_, l) => voiceIds(s, l))));
 
   const dialog = document.createElement('dialog');
   dialog.className = 'story';
@@ -200,6 +207,7 @@ export function openStory(words, returnTo) {
     hideParts();
     lineOpen = true;
     speak(line.who, lineParts(line.say || line.text), {
+      files: voiceIds(position.scene, position.line),
       onPart: showPart,
       onStart: () => {
         dialog.classList.add(`st-talking-${line.who}`);

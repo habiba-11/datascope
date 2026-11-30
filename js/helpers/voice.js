@@ -41,6 +41,11 @@ export const VOICES_WAIT = 1000;
 export const START_WAIT = 2000;
 export const CANCEL_WAIT = 60;
 
+// Part 65: how long to wait for a line's own files before the browser's voice
+// speaks (ms), and the pause between the parts of a line (seconds).
+export const FILES_WAIT = 1500;
+export const PART_PAUSE = 0.35;
+
 // Known voice names on Windows, Mac, iPad, Chromebook and in Chrome (6 Nov 2026:
 // a Windows laptop here had only George, Hazel and Susan, and the first lists
 // did not know them, so Pip got a female voice; now they are known).

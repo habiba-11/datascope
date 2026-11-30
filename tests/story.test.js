@@ -95,7 +95,7 @@ test('every scene sound effect belongs to a real line and is a known effect', ()
 });
 
 test('a line can say other words than it shows, and do a sound after (the yawn is not read aloud)', () => {
-  const yawn = scenes.find((s) => s.id === 'collect').lines[2];
+  const yawn = scenes.find((s) => s.id === 'collect').lines[1];
   assert.doesNotMatch(yawn.say, /yawn/i);
   assert.equal(yawn.after, 'yawn');
   assert.ok(EFFECT_NAMES.includes(yawn.after));
@@ -103,10 +103,9 @@ test('a line can say other words than it shows, and do a sound after (the yawn i
 });
 
 // Part 64a (Habiba): each bubble comes when the voice says it.
-test('two classmates answer in two parts; the voice says as many parts as the screen shows', () => {
+test('the four classmates answer on one line, in four parts; the voice says as many parts as the screen shows', () => {
   const collect = scenes.find((s) => s.id === 'collect').lines;
-  assert.deepEqual(lineParts(collect[1].text), ['Nine!', 'Eight!']);
-  assert.deepEqual(lineParts(collect[2].say), ['Ten!', 'Only three...']);
+  assert.deepEqual(lineParts(collect[1].say), ['Nine!', 'Eight!', 'Ten!', 'Only three...']);
   for (const s of scenes) {
     for (const line of s.lines) assert.equal(lineParts(line.say || line.text).length, lineParts(line.text).length, line.text);
   }

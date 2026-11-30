@@ -65,7 +65,7 @@ const desks = () => svg(DESK_X.map((cx, i) => `
   ${i % 2 ? `<rect x="${cx + 14}" y="358" width="34" height="18" rx="3" fill="#fff" stroke="#9AA9B8" stroke-width="1.6" transform="rotate(-6 ${cx + 30} 367)"/>` : `<rect x="${cx - 46}" y="360" width="30" height="14" rx="5" fill="#FF7A6B" stroke="${NAVY}" stroke-width="2"/><path d="M${cx - 8} 372 L${cx + 14} 360" stroke="#FFC531" stroke-width="4" stroke-linecap="round"/>`}`).join(''));
 
 // A speech bubble over a classmate. It shows with part `n` of its line (js/story.js).
-const bubble = (i, width, text, n) => `<div class="st-bubble" data-part="${n}" style="left: ${DESK_X[i] - width / 2}px; top: 128px; width: ${width}px">${text}</div>`;
+const bubble = (i, width, text, n) => `<div class="st-bubble" data-part="${n}" style="left: ${DESK_X[i] - width / 2}px; top: 128px; width: ${width}px"><span>${text}</span></div>`;
 
 // A card with a coloured top: a title and a big number.
 const numCard = (x, y, colour, title, value, delay = 0) => pop(`<g transform="translate(${x} ${y})">
@@ -148,13 +148,12 @@ const SCENES = {
   // answers become four DATA cards, and Pip comes in.
   collect: () => `
     ${sara('clip', 110, 0.85)}
-    ${kid(0, 'idle', '1-0')}${kid(1, 'idle', '1-1')}${kid(2, 'idle', '2-0')}
-    ${part('data-before="2"', kid(3, 'idle'))}
-    ${part('data-line="2"', kid(3, 'sleepy', '2-1'))}
+    ${kid(0, 'idle', '1-0')}${kid(1, 'idle', '1-1')}${kid(2, 'idle', '1-2')}
+    ${part('data-before="1"', kid(3, 'idle'))}
+    ${part('data-line="1"', kid(3, 'sleepy', '1-3'))}
     ${desks()}
-    ${part('data-line="1" data-before="3"', bubble(0, 96, 'Nine!', 0) + bubble(1, 104, 'Eight!', 1))}
-    ${part('data-line="2" data-before="3"', bubble(2, 90, 'Ten!', 0) + bubble(3, 128, 'Only 3...', 1))}
-    ${part('data-line="3"', svg(`${pop(T(660, 108, 32, '#217A3B', 'DATA'))}${[9, 8, 10, 3].map((v, i) => pop(`<g transform="translate(${434 + i * 112} 128)">
+    ${part('data-line="1" data-before="2"', bubble(0, 96, 'Nine!', 0) + bubble(1, 104, 'Eight!', 1) + bubble(2, 90, 'Ten!', 2) + bubble(3, 128, 'Only 3...', 3))}
+    ${part('data-line="2"', svg(`${pop(T(660, 108, 32, '#217A3B', 'DATA'))}${[9, 8, 10, 3].map((v, i) => pop(`<g transform="translate(${434 + i * 112} 128)">
       <rect x="3" y="6" width="92" height="96" rx="12" fill="${NAVY}" opacity=".16"/><rect width="92" height="96" rx="12" fill="#fff" stroke="${NAVY}" stroke-width="3.2"/>
       <rect width="92" height="26" rx="12" fill="${KIDS[i].shirt}" stroke="${NAVY}" stroke-width="3.2"/>${T(46, 64, 40, NAVY, v)}${T(46, 88, 15, '#4A6580', 'hours')}</g>`, i * 0.15)).join('')}`) + pip(300, 110))}`,
 

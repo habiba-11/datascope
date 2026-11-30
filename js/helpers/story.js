@@ -67,9 +67,9 @@ export const STORY_EFFECTS = {
   // Part 64a: a third number = with that part of the line (see lineParts).
   'collect:1:0': [['pop', 0, 620]], // "Nine!"
   'collect:1:1': [['pop', 0, 740]], // "Eight!"
-  'collect:2:0': [['pop', 0, 860]], // "Ten!"
-  'collect:2:1': [['pop', 0, 520]], // "Only 3..." (then the yawn: this line's "after")
-  'collect:3': [['ding', 0]],
+  'collect:1:2': [['pop', 0, 860]], // "Ten!"
+  'collect:1:3': [['pop', 0, 520]], // "Only 3..." (then the yawn: this line's "after")
+  'collect:2': [['ding', 0]],
   'graph:0': [['grow', 0.5]], // the bars grow
   'graph:1': [['pop', 0.1, 520]],
   'numbers:0': [['pop', 0.9, 600], ['pop', 1.1, 760]], // the centre number and the mean
@@ -85,8 +85,8 @@ export const STORY_EFFECTS = {
 };
 export const EFFECT_NAMES = ['pop', 'ticks', 'yawn', 'ding', 'grow', 'rattle', 'stamp', 'fanfare', 'clap', 'chime'];
 
-// Part 64a (30 Nov 2026, Habiba): a line where two classmates answer, "Nine!
-// ... Eight!", has two parts. Each part's bubble, words, pop and moving mouth
+// Part 64a (30 Nov 2026, Habiba): a line where the classmates answer, "Nine!
+// ... Eight! ...", has parts (Part 65: all four on one line). Each part's bubble, words, pop and moving mouth
 // come when the voice starts that part. Other lines have one part.
 export const PART_GAP = ' ... ';
 export function lineParts(text) {

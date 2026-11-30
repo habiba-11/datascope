@@ -1,7 +1,8 @@
-// Shell layer: read-aloud for the story (Part 44c, Round 4). The browser's own
-// voice says each line (no sound files), with a different voice and pitch for
-// Pip, Sara and the class. The choice of voice and the spoken words are in
-// helpers/voice.js (tested). onStart and onEnd come from the voice itself, so
+// Shell layer: read-aloud for the story (Part 44c, Round 4). Part 65 (30 Nov
+// 2026, Habiba: "the voice is not clear"): each line has its own voice files
+// (js/voice-files.js). If they cannot be loaded, the browser's own voice says
+// the line, with a different voice and pitch for Pip, Sara and the class. Its
+// choice and the spoken words are in helpers/voice.js (tested). onStart and onEnd come from the voice itself, so
 // a mouth moves only while that line is really being said.
 // Part 64a (30 Nov 2026, Habiba: "the voice sometimes doesn't work, sometimes
 // it is late"): a line waits for the browser's list of voices, and a voice that
@@ -9,12 +10,14 @@
 // parts ("Nine!", "Eight!"): onPart(i) is called as the voice starts each one.
 import {
   rankVoices, pickVoice, speechText, speakingTime, VOICE_STYLE,
-  VOICES_WAIT, START_WAIT, CANCEL_WAIT,
+  VOICES_WAIT, START_WAIT, CANCEL_WAIT, FILES_WAIT, PART_PAUSE,
 } from './helpers/voice.js';
+import { clipsFor, playClips } from './voice-files.js';
 
 let ranked = []; // the best English voices first
 let current = 0; // the number of the line being said, so an old line's events are ignored
 let timers = [];
+let stopClips = null; // stops the voice files being played
 // The utterances being said. Chrome can throw away one that nothing points to,
 // and then it never says that it has ended. (Read by nobody, on purpose.)
 let saying = [];
@@ -43,8 +46,10 @@ function clearTimers() {
 }
 
 // Says `parts` (a text, or a list of texts said one after the other) as `who`
-// ('pip', 'sara' or 'kids').
-export function speak(who, parts, { onStart = () => {}, onPart = () => {}, onEnd = () => {} } = {}) {
+// ('pip', 'sara' or 'kids'). `files`: the ids of the parts' voice files.
+export function speak(who, parts, {
+  files = [], onStart = () => {}, onPart = () => {}, onEnd = () => {},
+} = {}) {
   const texts = [].concat(parts);
   const wasBusy = Boolean(synth() && (synth().speaking || synth().pending));
   stopSpeaking(); // also makes every older line "old"
@@ -131,12 +136,35 @@ export function speak(who, parts, { onStart = () => {}, onPart = () => {}, onEnd
     saying.forEach((line) => synth().speak(line));
   }
 
-  if (!synth()) {
-    withoutVoice();
-    return;
+  // The line's own files. Says whether they are playing.
+  async function withFiles() {
+    const sounds = await clipsFor(files, FILES_WAIT);
+    if (isOld() || !sounds) return false;
+    const stop = await playClips(sounds, PART_PAUSE, {
+      onPart: (i) => {
+        if (isOld()) return;
+        if (i === 0) onStart();
+        startPart(i);
+      },
+      onEnd: finish,
+    });
+    if (isOld()) stop?.(); // the child moved on in the meantime
+    else stopClips = stop;
+    return Boolean(stop);
   }
-  // Speaking in the same moment as a cancel can lose the new line.
-  waitForVoices(() => (wasBusy ? later(() => attempt(1), CANCEL_WAIT) : attempt(1)));
+
+  function withBrowserVoice() {
+    if (isOld()) return;
+    if (!synth()) {
+      withoutVoice();
+      return;
+    }
+    // Speaking in the same moment as a cancel can lose the new line.
+    waitForVoices(() => (wasBusy ? later(() => attempt(1), CANCEL_WAIT) : attempt(1)));
+  }
+
+  if (!files.length) withBrowserVoice();
+  else withFiles().then((playing) => { if (!playing) withBrowserVoice(); });
 }
 
 // Goes on once the voices are there (or the wait is over: then the browser's
@@ -151,6 +179,8 @@ export function stopSpeaking() {
   current += 1; // the events of the line being stopped are ignored
   clearTimers();
   saying = [];
+  stopClips?.();
+  stopClips = null;
   try {
     synth().cancel();
   } catch {
