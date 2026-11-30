@@ -272,6 +272,21 @@
   padding: 8px 12px;
 }
 
+/* Part 64c: how many, and the two groups (found, still to find). */
+.shelf-count {
+  margin-left: 8px;
+  padding: 2px 14px;
+  border: 3px solid var(--color-navy);
+  border-radius: 999px;
+  background: var(--color-card-bg);
+  font-size: 20px;
+}
+
+.shelf-group {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
 .shelf-grid {
   list-style: none;
   margin: 0 0 16px;
@@ -310,6 +325,86 @@
   font-size: 16px;
   font-weight: 700;
   color: var(--color-muted-text);
+}
+
+/* ---------- Part 64c: what can you find next? (js/still-to-find.js) ---------- */
+.modal.find-modal {
+  max-width: 760px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+
+/* The one button is always on screen, also when the cards scroll. */
+.find-modal .modal-actions {
+  position: sticky;
+  bottom: 0;
+  padding-top: 8px;
+  background: var(--color-card-bg);
+}
+
+.find-hello {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.find-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.find-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.find-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px;
+  border: 3px dashed var(--color-locked);
+  border-radius: 18px;
+  background: var(--color-locked-light);
+  text-align: center;
+}
+
+.find-picture svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+/* A thing of Pip's: the soft shape, like in the Wardrobe. */
+.find-picture > svg:not(.patch) {
+  overflow: visible;
+  filter: brightness(0) opacity(0.35);
+}
+
+.find-name {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.find-how {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.find-more {
+  margin: 6px 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-muted-text);
+}
+
+@media (max-width: 560px) {
+  .find-grid { grid-template-columns: 1fr; }
 }
 
 /* ---------- Keyframes ---------- */

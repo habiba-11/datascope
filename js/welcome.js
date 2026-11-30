@@ -185,7 +185,7 @@ function introduceWardrobe() {
   for (const [icon, text] of [
     ['party', 'Dress Pip with hats, glasses and more.'],
     ['medal', 'Good thinking opens new things for Pip.'],
-    ['bag', 'It is just for fun. Find "Dress Pip" next to Pip or in your backpack.'],
+    ['bag', 'It is just for fun. Find "Dress Pip" next to Pip or in My badges.'],
   ]) {
     const item = document.createElement('li');
     setIconText(item, icon, text);

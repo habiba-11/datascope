@@ -3,7 +3,9 @@
 // "You found a badge!" pop-up shows it (js/badge-popup.js), and when it lands
 // in the backpack the counter goes up. A level-up gets Pip's words, confetti
 // and a fanfare. All sounds live in js/sounds.js (on by default, with a toggle).
-import { checkBadges, earnedPatches, findBadge, levelFor } from './helpers/badges.js';
+import {
+  BADGES, checkBadges, earnedPatches, findBadge, levelFor,
+} from './helpers/badges.js';
 import { readLog, logEvent } from './helpers/log.js';
 import { getExplorerCode, getSoundOn, setSoundOn } from './storage/save.js';
 import { playSound } from './sounds.js';
@@ -22,15 +24,16 @@ export function countBadges() {
   return earnedPatches(readLog(), getExplorerCode()).length;
 }
 
-// What the backpack button in the top bar shows: the backpack and the badge
-// count. Its name for screen readers says it in words (backpackLabel).
+// What the backpack button in the top bar shows: the backpack, the words "My
+// badges" (Part 64c, Habiba: it was not clear that these are the badges) and
+// the badge count. Its name for screen readers says it in words (backpackLabel).
 // The level and its bar are inside the backpack shelf (js/badge-shelf.js).
 export function counterHTML(count) {
-  return `${BACKPACK_SVG}<span class="badge-count">${count}</span>`;
+  return `${BACKPACK_SVG}<span class="badge-words">My badges<span class="badge-of"><span class="badge-count">${count}</span> of ${BADGES.length}</span></span>`;
 }
 
 export function backpackLabel(count) {
-  return `My backpack: ${count} badge${count === 1 ? '' : 's'}. ${levelFor(count).name}.`;
+  return `My badges: ${count} of ${BADGES.length}. ${levelFor(count).name}.`;
 }
 
 // Called once by mountShell(), after the top bar exists.

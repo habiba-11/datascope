@@ -27,6 +27,7 @@ import { openModal } from '../modal.js';
 import { setIconLine } from '../icon-text.js';
 import { illustration } from '../illustrations.js';
 import { openWardrobe } from '../wardrobe.js';
+import { showStillToFind } from '../still-to-find.js';
 import { FEATURES } from '../config.js';
 
 const MAX_STARS = STOPS.length * 3;
@@ -394,7 +395,9 @@ async function whatNext() {
 }
 
 // A new investigation starts the trail again at Ask (the log keeps the old one).
-function newInvestigation() {
+// First Pip shows what the child can still find (Part 64c). ✕ = stay here.
+async function newInvestigation() {
+  if (!await showStillToFind()) return;
   startNewInvestigation();
   location.href = 'question-studio.html';
 }

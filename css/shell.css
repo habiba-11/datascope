@@ -13,8 +13,8 @@
 .shell-header .step-bar { grid-area: steps; justify-self: center; }
 .shell-header .header-actions { grid-area: actions; justify-self: end; }
 
-/* A smaller screen (tablet): the steps get their own row, still centred. */
-@media (max-width: 1100px) {
+/* A smaller screen (and narrow laptops, since "My badges" has words): the steps get their own row, still centred. */
+@media (max-width: 1239px) {
   .shell-header {
     grid-template-columns: 1fr auto;
     grid-template-areas: "logo actions" "steps steps";
@@ -367,12 +367,30 @@
 }
 
 /* The backpack button: a new badge flies into it (js/badge-popup.js), and
-   tapping it opens "My Explorer Backpack" (js/badge-shelf.js). */
+   tapping it opens "My badges" (js/badge-shelf.js). Yellow, with words, so it
+   is clear what it is (Part 64c); not green: that is the main action. */
 .badge-counter {
   position: relative;
-  padding: 0 12px 0 6px;
+  padding: 2px 14px 2px 6px;
   gap: 6px;
   font-size: 18px;
+  background: var(--color-plan);
+}
+
+.badge-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.badge-of {
+  margin-top: 2px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--color-card-bg);
+  font-size: 16px;
 }
 
 .backpack-mark {
@@ -383,7 +401,7 @@
 
 .badge-count {
   display: inline-block;
-  min-width: 26px;
+  min-width: 12px;
   font-family: var(--font-heading);
   font-weight: 800;
   text-align: center;
@@ -497,6 +515,20 @@
 
   .header-actions {
     gap: 8px;
+  }
+
+  /* Only the number, so the header fits (the label still says My badges). */
+  .badge-words,
+  .badge-of {
+    font-size: 0;
+  }
+
+  .badge-counter {
+    padding: 2px 4px;
+  }
+
+  .badge-words .badge-count {
+    font-size: 18px;
   }
 
   .room-tool {

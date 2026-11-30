@@ -1,4 +1,4 @@
-// Shell layer: "My Explorer Backpack", the badge shelf. Tapping the backpack
+// Shell layer: "My badges" (in the explorer's backpack), the badge shelf. Tapping the backpack
 // button opens a window with every badge patch: the ones earned, and the
 // locked ones with how to earn them, so children can see what good reasoning
 // looks like (Part 21b, docs/design/badges-spec.md).
@@ -45,12 +45,12 @@ export function setupBadgeShelf() {
 }
 
 // One slot per patch. Earned and locked slots differ in picture (badge or
-// lock) AND words (the name, or "Locked" + how to earn it), not only colour.
+// lock) AND words (the heading, the name and how to earn it), not only colour.
 function shelfHTML(patches) {
-  const slots = patches.map((b) => {
+  const slotHTML = (b) => {
     const ribbon = b.earned
       ? `<span class="patch-ribbon" style="--patch: var(--color-${b.color})"><span class="patch-dot"></span>${b.name}</span>`
-      : `<span class="patch-ribbon locked">${iconHTML('lock')} Locked</span>`;
+      : `<span class="patch-ribbon locked">${iconHTML('lock')} ${b.name}<span class="sr-only"> (locked)</span></span>`;
     return `
       <li class="shelf-slot ${b.earned ? 'earned' : 'locked'}">
         ${patchSVG(b, !b.earned)}
@@ -59,7 +59,11 @@ function shelfHTML(patches) {
         <span class="shelf-how">${b.earned ? b.why : b.how}</span>
       </li>
     `;
-  }).join('');
+  };
+  // Found badges first, then the ones still to find (Part 64c).
+  const group = (title, list) => (list.length
+    ? `<h3 class="shelf-group">${title}</h3><ul class="shelf-grid">${list.map(slotHTML).join('')}</ul>`
+    : '');
 
   const total = patches.filter((b) => b.earned).length;
   const level = levelFor(total);
@@ -69,14 +73,15 @@ function shelfHTML(patches) {
     : "That's the top level. Amazing thinking!";
 
   return `
-    <h2 id="shelf-title" class="shelf-title">${iconHTML('bag')} My Explorer Backpack</h2>
+    <h2 id="shelf-title" class="shelf-title">${iconHTML('medal')} My badges <span class="shelf-count">${total} of ${patches.length}</span></h2>
     <div class="shelf-inside">
       <p class="shelf-level">You are a <strong>${iconHTML(level.icon)} ${level.name}</strong>. ${nextText}</p>
       <span class="level-bar" role="progressbar" aria-label="${level.next ? `Progress to ${level.next.name}` : 'Top level reached'}" aria-valuenow="${levelProgress(total)}" aria-valuemin="0" aria-valuemax="100">
         <span class="level-fill" style="width: ${levelProgress(total)}%"></span>
       </span>
       <p>Badges are for good thinking, not for being fast.</p>
-      <ul class="shelf-grid">${slots}</ul>
+      ${group('You found', patches.filter((b) => b.earned))}
+      ${group('Still to find', patches.filter((b) => !b.earned))}
       <div class="shelf-actions">
         ${FEATURES.wardrobe ? `<button class="btn shelf-dress" type="button">${iconHTML('owl')} Dress Pip</button>` : ''}
         <button class="btn btn-main shelf-close" type="button">Close</button>

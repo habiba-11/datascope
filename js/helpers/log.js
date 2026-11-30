@@ -36,6 +36,7 @@ export const EVENT_TYPES = [
   'tray-intro-seen', // Part 47b: Pip pointed at a helper (phase, helper: hint, recap or findings; auto: first time, or asked again)
   'wardrobe-opened', // Part 58b: Pip's Wardrobe was opened (room 'wardrobe'; just for fun, NOT reasoning data)
   'outfit-changed', // Part 58b: one slot of Pip's outfit changed (slot, itemId; null = taken off; NOT reasoning data)
+  'still-to-find-seen', // Part 64c: before a new investigation, what is not found yet was shown (badges, things; NOT reasoning data)
 ];
 
 export const TASK_RESULTS = ['correct', 'after-hint', 'incorrect'];
