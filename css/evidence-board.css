@@ -1,9 +1,5 @@
-/* Evidence Board (3-zone layout): each step on the left, the child's Evidence
-   Card on the right, filling up slot by slot (UI guide frame f8). */
-
-.evidence-panels {
-  align-items: start;
-}
+/* Evidence Board: one step at a time, over the whole width; the finished
+   Evidence Card alone at the end, as the summary (Part 64b, 30 Nov 2026). */
 
 /* Part 60a: the question the claim answers, in its own box, big. */
 .claim-question {
@@ -89,10 +85,9 @@
 
 /* The clue tray: the numbers that can be proof. */
 .evidence-grid {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-2);
 }
 
 .evidence-chip {
@@ -103,6 +98,8 @@
 /* The Evidence Card: a header in the Conclude colour and 3 numbered slots. */
 .evidence-card {
   position: relative;
+  max-width: 760px;
+  margin: 0 auto;
   background: var(--color-card-bg);
   border: var(--border-width) solid var(--color-navy);
   border-radius: var(--radius-card);
@@ -123,6 +120,12 @@
   gap: 12px;
   padding: 12px var(--space-2);
   border-bottom: 2px solid var(--color-soft);
+}
+
+.card-slot > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .card-slot:last-child {
@@ -158,11 +161,6 @@
   border-color: var(--color-line);
   background: #F4FAFF;
   color: var(--color-text);
-}
-
-/* The slot being filled right now. */
-.card-slot.now {
-  background: var(--color-conclude-light);
 }
 
 /* The "Checked!" stamp on a finished Evidence Card (Part 21c). */

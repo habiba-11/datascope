@@ -35,16 +35,21 @@ let scenarioTeaches = '';
 let lastLoggedClaim = null; // so the same card is not logged twice
 let cardMade = false;
 let bar = null;
+const SUMMARY = 4; // after the 3 steps: the finished card
+const STAMP_READ_MS = 1500;
 const hints = {};
 let claimHint = null; // the answers for "I think..."
 let becauseHint = null; // the answers for "...because..."
 
-// The 3-zone layout (UI guide): each step on the left, and the child's
-// Evidence Card on the right, filling up slot by slot as they go (f8).
+// One step at a time, over the whole width. The Evidence Card fills up out of
+// sight and shows only at the end, as the child's summary (Part 64b, 30 Nov
+// 2026, Habiba: the card beside every step was too much on one screen).
 const STEPS = [
   { label: 'Say it', question: ':speech: Say what you found', pip: 'Share what you found. What do you think, and why?' },
   { label: 'Proof', question: ':numbers: Pick your proof', pip: 'Pick the numbers that prove your idea.' },
   { label: 'How sure', question: ':question: How sure are you?', pip: 'Real scientists say how sure they are.' },
+  // The summary: not a step of its own, so it has no chip in the stepper.
+  { question: ':medal: Your Evidence Card', pip: 'You made it! This is your claim, your proof and how sure you are.' },
 ];
 
 async function init() {
@@ -87,7 +92,7 @@ async function init() {
       title: ':flag: Conclude · Evidence Board',
       bodyHTML: `
         <div id="stepper"></div>
-        <div class="card-panels evidence-panels">
+        <div class="evidence-panels">
           <div class="evidence-steps">
             ${pipLineHTML(STEPS[0].pip, STEPS[0].question)}
 
@@ -122,14 +127,17 @@ async function init() {
               <textarea id="certainty-reason" rows="2" placeholder="Because..."></textarea>
               <div class="hint-list-slot" id="sure-hints"></div>
             </section>
+
+            <section class="task" data-task="4" hidden>
+              <section class="evidence-card" id="evidence-card" aria-labelledby="card-title">
+                <h2 class="evidence-card-title" id="card-title">My Evidence Card</h2>
+                <div class="card-slot" data-slot="1"><span class="slot-number" aria-hidden="true">1</span><div><strong>I think...</strong><p class="slot-text" id="slot-claim">Not yet</p></div></div>
+                <div class="card-slot" data-slot="2"><span class="slot-number" aria-hidden="true">2</span><div><strong>My proof</strong><p class="slot-text" id="slot-proof">Not yet</p></div></div>
+                <div class="card-slot" data-slot="3"><span class="slot-number" aria-hidden="true">3</span><div><strong>How sure am I?</strong><p class="slot-text" id="slot-sure">Not yet</p></div></div>
+              </section>
+            </section>
           </div>
 
-          <section class="evidence-card" id="evidence-card" aria-labelledby="card-title">
-            <h2 class="evidence-card-title" id="card-title">My Evidence Card</h2>
-            <div class="card-slot" data-slot="1"><span class="slot-number" aria-hidden="true">1</span><div><strong>I think...</strong><p class="slot-text" id="slot-claim">Not yet</p></div></div>
-            <div class="card-slot" data-slot="2"><span class="slot-number" aria-hidden="true">2</span><div><strong>My proof</strong><p class="slot-text" id="slot-proof">Not yet</p></div></div>
-            <div class="card-slot" data-slot="3"><span class="slot-number" aria-hidden="true">3</span><div><strong>How sure am I?</strong><p class="slot-text" id="slot-sure">Not yet</p></div></div>
-          </section>
         </div>`,
     }),
   });
@@ -178,7 +186,7 @@ async function init() {
   setIconText(findingsBtn, 'clipboard', 'My findings');
   findingsBtn.addEventListener('click', () => openFindings(findings, { auto: false, wordsNote }));
   addTitleButton(findingsBtn);
-  if (!isPhaseDone('conclude')) whenIntroClosed().then(() => openFindings(findings, { auto: true, wordsNote }));
+  if (!isPhaseDone('conclude') && !cardMade) whenIntroClosed().then(() => openFindings(findings, { auto: true, wordsNote }));
 }
 
 function showTask(n) {
@@ -188,12 +196,12 @@ function showTask(n) {
   currentTask = n;
   remember();
   const step = STEPS[n - 1];
-  document.getElementById('stepper').innerHTML = miniStepperHTML(STEPS.map((x) => x.label), n - 1);
+  document.getElementById('stepper').innerHTML = miniStepperHTML(STEPS.filter((x) => x.label).map((x) => x.label), n - 1);
   setIconLine(document.querySelector('.task-question'), step.question);
   pipSay(step.pip);
-  // The slot being filled now is outlined on the card.
-  document.querySelectorAll('.card-slot').forEach((slot) => slot.classList.toggle('now', Number(slot.dataset.slot) === n));
-  bar.setBack(n === 1 ? { label: 'Chance Lab', href: 'chance-lab.html' } : { label: 'Back', onClick: () => showTask(n - 1) });
+  bar.setBack(n === 1
+    ? { label: 'Chance Lab', href: 'chance-lab.html' }
+    : { label: n === SUMMARY ? 'Change my card' : 'Back', onClick: () => showTask(n - 1) });
   bar.setHint(hints[n] ? hints[n].button : null);
   refreshPrimary();
 }
@@ -209,8 +217,14 @@ function refreshPrimary() {
     bar.setPrimary(selectedEvidence.size > 0
       ? { label: 'Next: How sure? →', ready: true, onClick: () => showTask(3) }
       : { label: '', enabled: false, whyDisabled: ':tap: Pick your proof' });
+  } else if (currentTask === SUMMARY) {
+    // The card comes first: its "How did I do?" pop-up waits for this tap, so
+    // the child can read the card in peace.
+    bar.setPrimary(isPhaseDone('conclude')
+      ? { label: ':map: See my journey →', ready: true, onClick: () => { location.href = 'my-journey.html'; } }
+      : { label: 'Next: How did I do? →', ready: true, onClick: finishRoom });
   } else if (cardMade) {
-    bar.setPrimary({ label: ':map: See my journey →', ready: true, onClick: () => { location.href = 'my-journey.html'; } });
+    bar.setPrimary({ label: ':medal: See my Evidence Card →', ready: true, onClick: () => showTask(SUMMARY) });
   } else if (!selectedCertainty) {
     bar.setPrimary({ label: '', enabled: false, whyDisabled: ':tap: Pick how sure' });
   } else if (!filled('certainty-reason')) {
@@ -224,6 +238,13 @@ function markComplete(taskNum) {
   taskComplete[taskNum] = true;
   // The room's phase is done when every task is done.
   if (Object.values(taskComplete).every(Boolean)) finishPhase('conclude', concludeFacts());
+}
+
+// The child has read the card: the room is finished (feedback card, stars).
+function finishRoom() {
+  logCard(); // if the child was quicker than the stamp
+  markComplete(3);
+  refreshPrimary();
 }
 
 // What the child put on the card, for the feedback card (Part 16).
@@ -252,8 +273,7 @@ function setupClaim() {
   const show = () => {
     const both = subject.value.trim() && reason.value.trim();
     fillSlot('slot-claim', both ? `I think ${subject.value.trim()} because ${reason.value.trim()}.` : '');
-    // Changing the claim after making the card means the card must be made again.
-    cardMade = false;
+    cardMade = false; // changing the card means it must be made again
     refreshPrimary();
   };
   subject.addEventListener('input', show);
@@ -293,14 +313,10 @@ function setupEvidence() {
       if (chip.classList.contains('active')) selectedEvidence.add(chip.dataset.id);
       else selectedEvidence.delete(chip.dataset.id);
 
-      // The chosen numbers pop onto the card, in the "My proof" slot.
+      cardMade = false;
+      // The chosen numbers go in the card's "My proof" slot.
       const labels = [...document.querySelectorAll('.evidence-chip.active')].map((c) => c.textContent);
       fillSlot('slot-proof', labels.join(' · '));
-      const slot = document.getElementById('slot-proof');
-      slot.classList.remove('m-pop');
-      void slot.offsetWidth;
-      slot.classList.add('m-pop');
-
       if (selectedEvidence.size > 0) markComplete(2);
       else taskComplete[2] = false;
       refreshPrimary();
@@ -325,19 +341,25 @@ function setupCertainty() {
       buttons.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       selectedCertainty = btn.dataset.value;
+      cardMade = false;
       showSure();
       refreshPrimary();
       remember();
     });
   });
-  reasonInput.addEventListener('input', () => { showSure(); refreshPrimary(); });
+  reasonInput.addEventListener('input', () => {
+    cardMade = false;
+    showSure();
+    refreshPrimary();
+  });
 }
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The summary: the finished card alone on the screen, stamped.
 function makeCard() {
-  renderCard();
   cardMade = true;
+  showTask(SUMMARY);
   // A "Checked!" stamp thumps onto the card (in words, not only a picture).
   const mark = putStamp();
   stamp(mark);
@@ -348,10 +370,18 @@ function makeCard() {
   }, reduceMotion() ? 0 : MOTION.medium * 1000);
   animate(document.getElementById('evidence-card'), 'cheer');
   pipReacts('hop');
-  markComplete(3);
-  refreshPrimary();
+  // Logged when the stamp has landed, so the badge it earns does not cover the
+  // card at once. Leaving the page before that logs it too.
+  setTimeout(logCard, STAMP_READ_MS);
+}
+
+// Logs the card on screen (once: the same card is never logged twice).
+function logCard() {
+  if (!cardMade) return;
+  renderCard();
   remember();
 }
+window.addEventListener('pagehide', logCard);
 
 function putStamp() {
   const card = document.getElementById('evidence-card');
@@ -407,7 +437,9 @@ function restore(saved) {
   if (saved.cardMade) {
     cardMade = true;
     putStamp();
-  }
+    saved.task = SUMMARY; // back to the finished card
+    if (!lastLoggedClaim) logCard();
+  } else if (saved.task === SUMMARY) saved.task = 3;
 }
 
 // Logs the finished card. Making the card again (after a change) logs it again
@@ -419,7 +451,7 @@ function logClaim(details) {
   logEvent('evidence-board', 'claim', details);
 }
 
-// The card is already on screen (filled slot by slot); this logs it.
+// The card was filled slot by slot; this logs it.
 function renderCard() {
   const subject = document.getElementById('claim-subject').value.trim();
   const reason = document.getElementById('claim-reason').value.trim();
