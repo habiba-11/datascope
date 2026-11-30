@@ -105,11 +105,9 @@ spinner: `<defs>${RG('gloss', [[0, '#FFFFFF', 0.55], [0.6, '#FFFFFF', 0.08], [1,
 <path d="M32 34 L32 9 M32 34 L55.8 26.3 M32 34 L46.7 55.3 M32 34 L17.3 55.3 M32 34 L8.2 26.3" stroke="${O}" stroke-width="2.4"/><circle cx="32" cy="34" r="25" fill="${U('gloss')}"/><circle cx="32" cy="34" r="25" fill="none" ${ln(3)}/><circle cx="32" cy="34" r="22" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>
 <circle cx="32" cy="34" r="6" fill="${U('hub')}" ${ln(2.2)}/></g>
 <path class="il-ptr" d="M32 3 L39 14 H25Z" fill="${U('pt')}" ${ln()}/><path d="M29 11 L32 6" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`,
-bag: `<defs>${RG('sk', [[0, '#F6D79E'], [0.5, '#DDAE63'], [1, '#B07C2A']], 0.35, 0.28, 0.9)}${marble('m1', '#FFC1B6', '#FF7A6B', '#CC4636')}${marble('m2', '#C9EEFF', '#38B6FF', '#1C7DB8')}${marble('m3', '#FFF3A6', '#FFC531', '#D9860B')}${LG('rp', [[0, '#7AE08F'], [1, '#2E9A4B']])}</defs>
-<path d="M24 11 Q32 19 40 11 L36 21 Q32 23 28 21Z" fill="#B07C2A" ${ln()}/>
-<path d="M26 21 Q12 27 10 43 Q9 59 32 59 Q55 59 54 43 Q52 27 38 21 Q32 24 26 21Z" fill="${U('sk')}" ${ln(2.8)}/><path d="M18 30 Q14 38 15 47" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.4" stroke-linecap="round"/><path d="M46 30 Q51 38 50 50" fill="none" stroke="#8A5A1A" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M23 22.5 H41" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M23 22.5 H41" stroke="${U('rp')}" stroke-width="3.6" stroke-linecap="round"/>
-<circle cx="26" cy="46" r="6.4" fill="${U('m1')}" ${ln(2.2)}/>${shine(24, 43.6, 2.2, 1.2, -35, 0.9)}<circle cx="39" cy="48" r="6.4" fill="${U('m2')}" ${ln(2.2)}/>${shine(37, 45.6, 2.2, 1.2, -35, 0.9)}<circle cx="32.5" cy="37" r="5.8" fill="${U('m3')}" ${ln(2.2)}/>${shine(30.8, 34.8, 2, 1.1, -35, 0.9)}`,
+bag: `<defs>${LG('bp', [[0, '#FF9C8F'], [0.5, '#FF7A6B'], [1, '#D9503F']], 0, 0, 1, 1)}</defs>
+<path d="M22.5 17 a9.5 9.5 0 0 1 19 0" fill="none" stroke="${O}" stroke-width="5"/><rect x="10.5" y="16" width="43" height="43" rx="13.5" fill="${U('bp')}" ${ln(4)}/><path d="M17 28 Q16 22 22 20.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+<rect x="20" y="36" width="24" height="16" rx="5.5" fill="#FFD9D3" ${ln(3.4)}/><path d="M20 41.5 H44" stroke="${O}" stroke-width="3.4"/>`,
 check: `<defs>${RG('o', [[0, '#C7F7B4'], [0.5, '#4CC26B'], [1, '#2A8F47']], 0.35, 0.28, 0.85)}${LG('g', [[0, '#FFFFFF', 0.85], [1, '#FFFFFF', 0]])}</defs>
 <circle cx="32" cy="32" r="26" fill="${U('o')}" ${ln(2.8)}/><path d="M18 34 L28 44 L47 23" fill="none" stroke="#14602B" stroke-opacity=".4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 2)"/><path d="M18 34 L28 44 L47 23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="32" cy="17" rx="17" ry="9" fill="${U('g')}"/>`,

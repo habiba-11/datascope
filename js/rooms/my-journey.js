@@ -320,7 +320,7 @@ function idPanel(journey, code) {
   const tiles = el('div', '', 'j-tiles');
   tiles.append(
     tile(':star: Stars', stars, el('span', 'for great thinking, not speed', 'j-tile-note')),
-    tile(':bag: Badges', badges, el('span', 'Tap :bag: at the top to see them', 'j-tile-note')),
+    tile(':bag: Badges', badges, el('span', 'Tap :bag: My badges at the top', 'j-tile-note')),
     nextTile,
   );
   return [card, tiles, el('p', ':cloud: Your work goes to your teacher by itself. Nothing to save!', 'j-online')];

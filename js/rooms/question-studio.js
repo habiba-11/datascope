@@ -8,11 +8,12 @@ import {
 } from '../helpers/scenarios.js';
 import {
   setSelectedScenarioId, getSelectedScenarioId, hasChosenScenario, getExplorerCode, loadRoomState, saveRoomState,
+  rewindRooms,
 } from '../storage/save.js';
 import { finishedScenarios } from '../helpers/progress.js';
 import { cheer, encourage } from '../motion.js';
 import { pipSay } from '../pip.js';
-import { enterPhase, finishPhase } from '../phase-progress.js';
+import { enterPhase, finishPhase, isPhaseDone } from '../phase-progress.js';
 import { taskCardHTML, pipLineHTML, miniStepperHTML } from '../task-card.js';
 import { setupActionBar } from '../action-bar.js';
 import { wireChoiceCards } from '../choices.js';
@@ -146,9 +147,11 @@ async function init() {
     selectedScenario = scenarios.find((s) => s.id === card.dataset.id);
     refreshStepBar(); // this question's own steps (all of them, if done before)
     // 16 Nov 2026 (Habiba): a question this child worked on before opens where
-    // they left it, with their answers (nothing is logged again).
+    // they left it, with their answers (nothing is logged again). Part 69: a
+    // FINISHED one starts here, at the first screen, with the answers unchanged.
+    if (!restoring && isPhaseDone('conclude')) rewindRooms(card.dataset.id);
     const saved = restoring ? null : loadRoomState('question-studio', card.dataset.id);
-    if (saved && saved.step > 0) {
+    if (saved && hasAnswers(saved)) {
       restoring = true;
       restore(saved);
       restoring = false;
@@ -213,7 +216,8 @@ function refreshPrimary() {
       : { label: '', enabled: false, whyDisabled: why });
   } else if (step === 3) {
     // The bonus is optional: once the child tries it, they can go on at any time.
-    bar.setPrimary(bonusTaken
+    // A question done before: the bonus was already offered, so the child can just go on.
+    bar.setPrimary(bonusTaken || isPhaseDone('ask')
       ? { label: 'Next: Make a prediction →', ready: true, onClick: () => { finishAsk(); showStep(4); } }
       : { label: '', enabled: false, whyDisabled: ':tap: Try the bonus, or skip it' });
   } else if (guessSaved) {
@@ -521,12 +525,15 @@ function remember() {
   });
 }
 
+// Did the child answer anything yet? (They may have gone Back to the first screen.)
+const hasAnswers = (saved) => saved.step > 0 || saved.fix1Solved || saved.guessSaved;
+
 function restore(saved) {
   const card = document.querySelector(`.scenario-card[data-id="${saved.scenarioId}"]`);
   if (!card) return;
   card.click(); // chooses it the normal way (the radio look, the scenario)
   missionScenarioId = saved.scenarioId; // the Mission card was seen already
-  if (saved.step >= 1) {
+  if (hasAnswers(saved)) {
     renderFixIts();
     if (saved.fix1Solved) showFix1Solved();
     if (saved.fix2 !== null) {

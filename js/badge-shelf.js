@@ -73,7 +73,7 @@ function shelfHTML(patches) {
     : "That's the top level. Amazing thinking!";
 
   return `
-    <h2 id="shelf-title" class="shelf-title">${iconHTML('medal')} My badges <span class="shelf-count">${total} of ${patches.length}</span></h2>
+    <h2 id="shelf-title" class="shelf-title">${iconHTML('bag')} My badges <span class="shelf-count">${total} of ${patches.length}</span></h2>
     <div class="shelf-inside">
       <p class="shelf-level">You are a <strong>${iconHTML(level.icon)} ${level.name}</strong>. ${nextText}</p>
       <span class="level-bar" role="progressbar" aria-label="${level.next ? `Progress to ${level.next.name}` : 'Top level reached'}" aria-valuenow="${levelProgress(total)}" aria-valuemin="0" aria-valuemax="100">

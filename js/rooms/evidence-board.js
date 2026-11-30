@@ -437,7 +437,6 @@ function restore(saved) {
   if (saved.cardMade) {
     cardMade = true;
     putStamp();
-    saved.task = SUMMARY; // back to the finished card
     if (!lastLoggedClaim) logCard();
   } else if (saved.task === SUMMARY) saved.task = 3;
 }

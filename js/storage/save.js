@@ -315,6 +315,19 @@ export function saveRoomState(room, scenarioId, state) {
   writeItem(ROOMS_KEY, JSON.stringify(all));
 }
 
+// Part 69 (30 Nov 2026, Habiba): a finished question picked again starts from
+// the first screen of every room. Only WHERE the child is changes: every answer stays.
+export function rewindRooms(scenarioId) {
+  const all = readObject(ROOMS_KEY);
+  const rooms = (all[getExplorerCode() || 'NO-CODE'] || {})[scenarioId];
+  if (!rooms) return;
+  for (const state of Object.values(rooms)) {
+    if ('step' in state) state.step = 0;
+    if ('task' in state) state.task = 1;
+  }
+  writeItem(ROOMS_KEY, JSON.stringify(all));
+}
+
 // Teacher view with the database switched off: the teacher's tags, stored as
 // { code: [...] } on the teacher's device. (Online, the tags are in the database.)
 const TAGS_KEY = 'datascope:teacherTags';

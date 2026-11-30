@@ -1,6 +1,6 @@
 // Part 59c: the Question Studio's place, a warm study (our own SVG, after
 // docs/design/datascope-rooms-ui.html): a pinboard with sticky notes and red
-// string, bookshelves with a globe, and a plant. A still picture; only a few
+// string, bookshelves with a magnifying glass, and a plant. A still picture; only a few
 // specks of dust float. The mockup's hanging lamp was left out: it sat in the
 // top bar, between the logo and the step bar.
 // The notes carry question words only (no "8 h" as in the mockup: it would
@@ -28,7 +28,24 @@ function pinboard() {
     <path d="M60 50 Q90 70 120 40 T190 66" stroke="#E94B3C" stroke-width="2" fill="none" stroke-dasharray="4 3"/></g>`;
 }
 
-const GLOBE = '<g transform="translate(190 0)"><circle cx="36" cy="-22" r="22" fill="#38B6FF" stroke="#17324D" stroke-width="2.4"/><path d="M16 -28 Q36 -40 56 -26 M14 -18 Q36 -8 58 -18" stroke="#4CC26B" stroke-width="5" fill="none"/></g>';
+// Part 69 (30 Nov 2026, Habiba): a detective's magnifying glass leaning on the
+// books (it was a globe, which looked like a ball): a brass rim, glass with a
+// shine, a brass collar and a wooden handle that stands on the shelf.
+const MAGNIFIER = `<g transform="translate(186 0)">
+  <ellipse cx="46" cy="0" rx="13" ry="2.4" fill="${NAVY}" opacity=".22"/>
+  <g transform="rotate(-38 46 -3)">
+    <path d="M42.4 -20 L41 -3.4 Q46 1.4 51 -3.4 L49.6 -20Z" fill="#8C4F24" stroke="#5E3214" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M44.4 -18 L43.4 -5" stroke="#D39A62" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M41.8 -24 H50.2 L49.8 -18 H42.2Z" fill="#E8B53A" stroke="#8A5A12" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M42.4 -21 H49.6" stroke="#FFF1B0" stroke-width="1.2"/>
+    <circle cx="46" cy="-38" r="13" fill="#DDF2FF"/>
+    <path d="M35 -32 A13 13 0 0 0 57 -32 A16 16 0 0 1 35 -32Z" fill="#9CCBEA" opacity=".8"/>
+    <path d="M37.6 -42 A9.4 9.4 0 0 1 46 -47.4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="36.8" cy="-37.4" r="1.4" fill="#fff"/>
+    <circle cx="46" cy="-38" r="14" fill="none" stroke="#8A5A12" stroke-width="5"/>
+    <circle cx="46" cy="-38" r="14" fill="none" stroke="#E8B53A" stroke-width="3"/>
+    <path d="M33.4 -44 A14 14 0 0 1 46 -52" stroke="#FFF1B0" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </g></g>`;
 
 export function studio() {
   return `
@@ -38,6 +55,6 @@ export function studio() {
   ${floor(378)}
   ${pinboard()}
   ${shelf(8, 318, 250, bookRow(15, 8, 52))}
-  ${shelf(8, 364, 250, bookRow(11, 12, 42) + GLOBE)}
+  ${shelf(8, 364, 250, bookRow(11, 12, 42) + MAGNIFIER)}
   ${plant(900, 372, 1.2)}`;
 }

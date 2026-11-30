@@ -139,7 +139,7 @@ function stepBarHTML(newStep = null) {
     return `
       ${connector}
       <a class="step${isCurrent ? ' current' : ''}${isDone ? ' done' : ''}${isNew ? ' step-new' : ''}"${isCurrent ? ' aria-current="step"' : ''} data-step="${s.id}" href="${s.href}" style="--step-color: var(--color-${s.color})">
-        <span class="step-icon${isCurrent ? ' m-ring' : ''}" style="--ring-colour: var(--color-${s.color})">${isDone && !isCurrent ? '<span class="step-check" aria-hidden="true">✓</span>' : lineIcon(s.icon)}</span>
+        <span class="step-icon${isCurrent ? ' m-ring' : ''}" style="--ring-colour: var(--color-${s.color})">${isDone ? '<span class="step-check" aria-hidden="true">✓</span>' : lineIcon(s.icon)}</span>
         <span class="step-label">${s.label}${isDone ? '<span class="sr-only"> (done)</span>' : ''}</span>
       </a>
     `;
@@ -256,13 +256,12 @@ export function setCurrentStep(stepId) {
     link.classList.toggle('done', isDone);
     const icon = link.querySelector('.step-icon');
     icon.classList.toggle('m-ring', isCurrent);
-    // A done step that is no longer current shows its ✓ (e.g. Ask, once Plan
-    // starts); the current step shows its own icon. Only redrawn on a change,
-    // so an unlock animation inside the icon is not cut short.
-    const wantCheck = isDone && !isCurrent;
-    if (wantCheck !== Boolean(icon.querySelector('.step-check'))) {
+    // A done step shows its ✓, also while the child is on it (Part 69, 30 Nov
+    // 2026, Habiba); its ring and line still say "you are here". Only redrawn on
+    // a change, so an unlock animation inside the icon is not cut short.
+    if (isDone !== Boolean(icon.querySelector('.step-check'))) {
       const step = STEPS.find((s) => s.id === link.dataset.step);
-      icon.innerHTML = wantCheck ? '<span class="step-check" aria-hidden="true">✓</span>' : lineIcon(step.icon);
+      icon.innerHTML = isDone ? '<span class="step-check" aria-hidden="true">✓</span>' : lineIcon(step.icon);
     }
     // The connector before a done or current step is navy.
     const connector = link.previousElementSibling;
