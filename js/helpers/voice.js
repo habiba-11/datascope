@@ -22,16 +22,10 @@ export function voiceScore({ name, lang }) {
   return score;
 }
 
-// Part 64a (30 Nov 2026, Habiba: "sometimes it doesn't work, sometimes it is
-// late"): a voice that comes over the internet (localService false) is slow to
-// start and silent when the internet is weak, so voices stored on the computer
-// always come first, even when an internet voice sounds nicer.
-const isOnline = (v) => (v.localService === false ? 1 : 0);
-
-// Only English voices: those on the computer first, the clearest first.
+// Only English voices, the clearest first. (Part 66: the choice is again the
+// one from before Part 64a, because Habiba wants Pip's and the class's old voices.)
 export function rankVoices(voices) {
-  return voices.filter((v) => /^en/i.test(v.lang))
-    .sort((a, b) => isOnline(a) - isOnline(b) || voiceScore(b) - voiceScore(a));
+  return voices.filter((v) => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
 }
 
 // How long to wait (ms): for the browser's list of voices; for a voice to start

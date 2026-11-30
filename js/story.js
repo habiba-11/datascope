@@ -28,6 +28,7 @@ import {
 } from './story-sounds.js';
 import { avatarSVG } from './story-characters.js';
 import { sceneHTML, placeHTML } from './story-scenes.js';
+import { rollStoryDie, resetStoryDie } from './story-die.js';
 import { mountSceneDefs } from './scenes/defs.js';
 
 const SOUND_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16 9 Q19 12 16 15 M18.5 6.5 Q24 12 18.5 17.5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
@@ -43,9 +44,11 @@ export function openStory(words, returnTo) {
   const { scenes, buttons, speakers, start } = words;
   let position = { scene: 0, line: 0 };
   let shownScene = -1;
-  // The voice files of a line, one per part (Part 65): "collect-1-0", "collect-1-1"...
+  // The voice files of a line, one per part (Part 65): "ask-1-0"... Only Sara has
+  // them (Part 66, Habiba: Pip and the class keep the browser's voice).
   const voiceIds = (s, l) => {
-    const { text, say = text } = scenes[s].lines[l];
+    const { who, text, say = text } = scenes[s].lines[l];
+    if (who !== 'sara') return [];
     return lineParts(say).map((_, p) => `${scenes[s].id}-${l}-${p}`);
   };
   loadVoiceFiles(scenes.flatMap((scene, s) => scene.lines.flatMap((_, l) => voiceIds(s, l))));
@@ -161,16 +164,15 @@ export function openStory(words, returnTo) {
     lineSounds = [];
     lineTimers = [];
     dialog.classList.remove('st-yawning');
-    dialog.className = dialog.className.replace(/\bst-after-\S+/g, '').trim();
+    resetStoryDie(get('story-scene')); // the die is still again, showing its 6
   }
   // A line's "after" (e.g. a yawn): played once the words are done. The
   // sleepy classmate opens their mouth wide while it plays (css/story.css).
-  // 18 Nov 2026: also class st-after-NAME from then on (e.g. the die rolls
-  // only after "Let's roll it and see!"), until the child moves on.
+  // The die rolls only after "Let's roll it and see!" (18 Nov 2026).
   function playAfter(line, at = 0) {
     if (!line.after) return;
     lineSounds.push(playStoryEffects([[line.after, at]]));
-    lineTimers.push(setTimeout(() => dialog.classList.add(`st-after-${line.after}`), at * 1000));
+    if (line.after === 'roll') lineTimers.push(setTimeout(() => rollStoryDie(get('story-scene')), at * 1000));
     lineTimers.push(
       setTimeout(() => dialog.classList.add('st-yawning'), at * 1000),
       setTimeout(() => dialog.classList.remove('st-yawning'), (at + (EFFECT_SECONDS[line.after] || 1)) * 1000),
@@ -206,13 +208,14 @@ export function openStory(words, returnTo) {
     const line = currentLine();
     hideParts();
     lineOpen = true;
-    speak(line.who, lineParts(line.say || line.text), {
+    const onStart = () => {
+      dialog.classList.add(`st-talking-${line.who}`);
+      duckMusic(true);
+    };
+    const sayWords = () => speak(line.who, lineParts(line.say || line.text), {
       files: voiceIds(position.scene, position.line),
       onPart: showPart,
-      onStart: () => {
-        dialog.classList.add(`st-talking-${line.who}`);
-        duckMusic(true);
-      },
+      onStart,
       onEnd: () => {
         dialog.classList.remove(`st-talking-${line.who}`);
         duckMusic(false);
@@ -220,6 +223,9 @@ export function openStory(words, returnTo) {
         playAfter(line);
       },
     });
+    // A "lead" ("Hmm...") is an expression: the browser's voice says it first (Part 66).
+    if (line.lead) speak(line.who, line.lead, { onStart, onEnd: sayWords });
+    else sayWords();
   }
   // "Hear this again" works even with read-aloud off: the child asked for it.
   get('story-again').addEventListener('click', () => {

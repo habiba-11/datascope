@@ -1,11 +1,11 @@
 // Shell layer: the story's scene sound effects (Part 44c), from the approved
 // first story design (frames/datascope-story-ui.html, removed 12 Nov 2026;
 // in Git history): pops as things appear,
-// a ding, Sara writing, a yawn, the bars growing, the die rattling, the stamp,
+// a ding, Sara writing, a yawn, the bars growing, the die rolling, the stamp,
 // a fanfare, claps and a chime. Which line gets which: STORY_EFFECTS in
 // helpers/story.js (tested). They follow the sound switch like every sound.
 import {
-  playTune, playClaps, playSound, playYawn, YAWN_SECONDS,
+  SOUNDS, playTune, playClaps, playSound, playYawn, YAWN_SECONDS,
 } from './sounds.js';
 
 const EFFECTS = {
@@ -18,8 +18,8 @@ const EFFECTS = {
   ding: (at) => playTune({ wave: 'sine', volume: 0.12, notes: [[880, at, 0.4], [1320, at + 0.02, 0.4, 0.06]] }),
   // The bars grow: five notes going up.
   grow: (at) => playTune({ wave: 'sine', volume: 0.09, notes: [262, 330, 392, 523, 660].map((f, i) => [f, at + i * 0.2, 0.18]) }),
-  // The die rattles: nine little knocks.
-  rattle: (at) => playTune({ wave: 'square', volume: 0.03, notes: Array.from({ length: 9 }, (_, i) => [180 + (i % 3) * 40, at + i * 0.1, 0.06]) }),
+  // The die rolls: the Chance Lab's own sound, in step with its motion (Part 66).
+  roll: (at) => playTune({ ...SOUNDS.roll, notes: SOUNDS.roll.notes.map(([f, start, length]) => [f, at + start, length]) }),
   stamp: () => playSound('stamp'),
   fanfare: (at) => playTune({
     wave: 'triangle',

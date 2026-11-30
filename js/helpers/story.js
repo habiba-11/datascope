@@ -83,7 +83,7 @@ export const STORY_EFFECTS = {
   'mission:1': [['pop', 0.2, 700]],
   'mission:2': [['ding', 0]],
 };
-export const EFFECT_NAMES = ['pop', 'ticks', 'yawn', 'ding', 'grow', 'rattle', 'stamp', 'fanfare', 'clap', 'chime'];
+export const EFFECT_NAMES = ['pop', 'ticks', 'yawn', 'ding', 'grow', 'roll', 'stamp', 'fanfare', 'clap', 'chime'];
 
 // Part 64a (30 Nov 2026, Habiba): a line where the classmates answer, "Nine!
 // ... Eight! ...", has parts (Part 65: all four on one line). Each part's bubble, words, pop and moving mouth

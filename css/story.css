@@ -248,31 +248,17 @@
   transform: rotate(45deg);
 }
 
-/* 18 Nov 2026: the die appears still, and rolls only once Pip has said
-   "Let's roll it and see!" (the line's "after": class st-after-rattle). */
-.st-die-wait .st-die-roll { display: none; }
-.st-die-still { animation: st-diepop 0.4s ease-out both; }
-.story.st-after-rattle .st-die-wait .st-die-still { display: none; }
-.story.st-after-rattle .st-die-wait .st-die-roll { display: block; animation: st-roll 1.1s ease-out both; }
-@keyframes st-diepop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-/* The die rolls in once, then rests. */
+/* Part 66: the Chance Lab's die (css/die.css, sized in em) on a desk. It waits
+   still, and rolls only once Pip has said "Let's roll it and see!". */
 .st-die {
   position: absolute;
-  left: 840px;
-  top: 100px;
-  width: 64px;
+  left: 544px;
+  top: 270px;
+  font-size: 14px;
+  animation: st-diepop 0.4s ease-out both;
 }
 
-.st-die-roll {
-  animation: st-rollin 1.4s cubic-bezier(0.3, 0.7, 0.4, 1) both;
-}
-
-.st-die svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+@keyframes st-diepop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 .st-stamp-in {
   transform-box: fill-box;
@@ -559,10 +545,8 @@
 @keyframes st-starfloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes st-pulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.14); } }
 @keyframes st-tw { 0%, 100% { opacity: 0.3; transform: scale(0.55) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(24deg); } }
-@keyframes st-roll { 0% { transform: rotate(0deg) translateY(0); } 25% { transform: rotate(120deg) translateY(-24px); } 50% { transform: rotate(240deg) translateY(0); } 75% { transform: rotate(330deg) translateY(-14px); } 100% { transform: rotate(360deg) translateY(0); } }
 @keyframes st-stamp { 0% { transform: scale(2.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(0.92) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(10deg); opacity: 1; } }
 @keyframes st-fall { 0% { transform: translateY(-30px) rotate(0deg); } 100% { transform: translateY(480px) rotate(320deg); } }
-@keyframes st-rollin { 0% { transform: translate(-210px, -70px) rotate(-420deg); opacity: 0; } 35% { opacity: 1; } 60% { transform: translate(16px, 10px) rotate(40deg); } 78% { transform: translate(-10px, -34px) rotate(-18deg); } 100% { transform: translate(0, 0) rotate(0); } }
 @keyframes st-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes st-shoot { 0% { transform: translate(0, 0); opacity: 0; } 3% { opacity: 1; } 13% { transform: translate(260px, 110px); opacity: 0; } 100% { transform: translate(260px, 110px); opacity: 0; } }
 @keyframes st-dust { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-80px) scale(1.1); opacity: 0; } }

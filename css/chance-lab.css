@@ -2,33 +2,7 @@
    real-looking devices (js/chance-devices.js), a lab table for the test,
    10 / 50 / 500 as round dials, and one card per outcome (should vs did). */
 
-/* ---------- the devices (sized in em: set font-size on the box around them) ---------- */
-.cl-dev {
-  position: relative;
-  display: inline-block;
-  width: 8em;
-  height: 8em;
-}
-
-.cl-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 0.2em;
-  width: 5.6em;
-  height: 1em;
-  margin-left: -2.8em;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(23, 50, 77, 0.45), rgba(23, 50, 77, 0) 70%);
-}
-
-.cl-persp {
-  position: absolute;
-  inset: 0;
-  perspective: 50em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+/* ---------- the devices: their box and the die are in css/die.css ---------- */
 
 /* Coin: 9 thin gold discs make the thick edge; owl on Heads, feather on Tails. */
 .cl-coin {
@@ -73,52 +47,6 @@
   border-radius: 50%;
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 40%);
 }
-
-/* Die: a white cube with navy pips (the 1 is red), tilted so 3 faces show. */
-.cl-dtilt {
-  transform-style: preserve-3d;
-  transform: rotateX(-24deg) rotateY(-30deg);
-}
-
-.cl-cube {
-  display: block;
-  position: relative;
-  width: 4.6em;
-  height: 4.6em;
-  transform-style: preserve-3d;
-}
-
-.cl-pips {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  gap: 0.05em;
-  padding: 0.55em;
-  background: linear-gradient(145deg, #FFFFFF 0, #F1F6FB 70%, #D9E4EE 100%);
-  border: 0.13em solid var(--color-navy);
-  border-radius: 0.7em;
-  backface-visibility: hidden;
-}
-
-.cl-pips i {
-  width: 0.95em;
-  height: 0.95em;
-  margin: auto;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #4A6580, var(--color-navy) 70%);
-}
-
-.cl-pips i.red {
-  background: radial-gradient(circle at 35% 30%, #FF9A9E, #E0282F 70%);
-}
-
-.cl-f1 { transform: translateZ(2.3em); }
-.cl-f6 { transform: rotateY(180deg) translateZ(2.3em); }
-.cl-f3 { transform: rotateY(90deg) translateZ(2.3em); }
-.cl-f4 { transform: rotateY(-90deg) translateZ(2.3em); }
-.cl-f2 { transform: rotateX(90deg) translateZ(2.3em); }
-.cl-f5 { transform: rotateX(-90deg) translateZ(2.3em); }
 
 /* Spinner: a glossy wheel lying back a little, with a metal needle and hub. */
 .cl-spin {

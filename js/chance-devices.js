@@ -34,9 +34,12 @@ function coinHTML() {
     <span class="cl-face" style="transform: rotateX(180deg) translateZ(0.5em)">${FEATHER}</span></span></span></span>`;
 }
 
-function dieHTML() {
+// Turns the cube so `n` looks at the child.
+const dieTransform = (n) => `rotateX(${DIE_TURN[n][0]}deg) rotateY(${DIE_TURN[n][1]}deg)`;
+
+function dieHTML(start = 1) {
   const face = (n) => `<span class="cl-pips cl-f${n}">${Array.from({ length: 9 }, (_, i) => (PIPS[n].includes(i) ? `<i${n === 1 ? ' class="red"' : ''}></i>` : '<span></span>')).join('')}</span>`;
-  return `<span class="cl-dev">${shadow}<span class="cl-persp"><span class="cl-dtilt"><span class="cl-cube">${[1, 2, 3, 4, 5, 6].map(face).join('')}</span></span></span></span>`;
+  return `<span class="cl-dev">${shadow}<span class="cl-persp"><span class="cl-dtilt"><span class="cl-cube" style="transform: ${dieTransform(start)}">${[1, 2, 3, 4, 5, 6].map(face).join('')}</span></span></span></span>`;
 }
 
 // Pie slices from the top, clockwise (needleAngle in helpers/chance.js uses the
@@ -76,10 +79,11 @@ export function deviceKind(device) {
 }
 
 // The drawing for a device. Always decorative: the words say the same.
-export function deviceHTML(device, { labels = false } = {}) {
+// `start`: the number a die shows first.
+export function deviceHTML(device, { labels = false, start = 1 } = {}) {
   const kind = deviceKind(device);
   if (kind === 'coin') return coinHTML();
-  if (kind === 'dice') return dieHTML();
+  if (kind === 'dice') return dieHTML(start);
   return spinnerHTML(device, labels);
 }
 
@@ -99,7 +103,8 @@ let needleTurn = 0; // where the needle stopped last time, so it spins on from t
 
 // Moves the device in `box` to `outcome`. Returns a promise that resolves when
 // it has stopped (at once with reduced motion). The sound starts with the motion.
-export function playDevice(box, device, outcome) {
+// `sound: false`: the caller plays the sound (the story, js/story-die.js).
+export function playDevice(box, device, outcome, { sound = true } = {}) {
   const kind = deviceKind(device);
   const still = reduceMotion() || !Element.prototype.animate;
   const lift = box.querySelector('.cl-persp');
@@ -123,14 +128,14 @@ export function playDevice(box, device, outcome) {
   const thing = box.querySelector(kind === 'coin' ? '.cl-coin' : '.cl-cube');
   const end = kind === 'coin'
     ? `rotateX(${COIN_TILT + (outcome === 'Tails' ? 180 : 0)}deg)`
-    : `rotateX(${DIE_TURN[outcome][0]}deg) rotateY(${DIE_TURN[outcome][1]}deg)`;
+    : dieTransform(outcome);
   if (still) {
     thing.style.transform = end;
-    playSound('land');
+    if (sound) playSound('land');
     return Promise.resolve();
   }
   const ms = MOTION_MS[kind];
-  playSound(kind === 'coin' ? 'flip' : 'roll');
+  if (sound) playSound(kind === 'coin' ? 'flip' : 'roll');
   // Up in an arc and down again, while it turns many times and lands on the result.
   const turns = kind === 'coin'
     ? `rotateX(${COIN_TILT + (outcome === 'Tails' ? 180 : 0) + 1800}deg)`
@@ -140,7 +145,13 @@ export function playDevice(box, device, outcome) {
   const start = thing.style.transform || (kind === 'coin' ? `rotateX(${COIN_TILT}deg)` : 'rotateX(0deg) rotateY(0deg)');
   return thing.animate([{ transform: start }, { transform: turns }], {
     duration: ms, easing: 'cubic-bezier(.2,.7,.3,1)',
-  }).finished.then(() => { thing.style.transform = end; });
+  }).finished.then(() => { thing.style.transform = end; }, () => {}); // (stopped by restDevice: nothing to do)
+}
+
+// The die in `box` is still at once, showing `n` (a roll is cut off).
+export function restDevice(box, n) {
+  box.getAnimations?.({ subtree: true }).forEach((motion) => motion.cancel());
+  box.querySelector('.cl-cube').style.transform = dieTransform(n);
 }
 
 // A new device in the box starts at rest (the needle at the top).

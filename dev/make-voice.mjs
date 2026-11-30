@@ -19,24 +19,14 @@ const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('assets/voice/', ROOT);
 const RATE = 24000; // Kokoro's samples per second
 
-// Who speaks with which voice. `pitch` above 1 makes a voice higher (younger).
+// Who speaks with which voice: only Sara (Part 66, Habiba: Pip and the class
+// keep the browser's voice). `pitch` above 1 makes a voice higher (younger).
+// (A speech recogniser, Whisper, wrote down what it heard in every file.)
 const CAST = {
-  pip: { voice: 'am_michael', speed: 0.95, pitch: 1.06 },
   sara: { voice: 'af_heart', speed: 0.95, pitch: 1.05 },
 };
-// The four classmates, in the order they answer. "Hooray!" is said by one
-// of them: all four at once was not clear. (Each file was checked by a speech
-// recogniser: Whisper wrote down what it heard.)
-const CLASS = [
-  { voice: 'am_puck', speed: 0.85, pitch: 1.22 },
-  { voice: 'am_fenrir', speed: 0.9, pitch: 1.08 },
-  { voice: 'af_bella', speed: 0.85, pitch: 1.14 },
-  { voice: 'af_kore', speed: 0.8, pitch: 1.08 }, // the sleepy one
-];
-
-// What the model reads: words in CAPITALS in lowercase, so none is spelled out,
-// and "Hmm... do" as "Hm. Do" (it read "Hem").
-const readable = (text) => text.replace(/^Hmm... d/, 'Hm. D').replace(/\b[A-Z]{2,}\b/g, (word) => word.toLowerCase());
+// What the model reads: words in CAPITALS in lowercase, so none is spelled out.
+const readable = (text) => text.replace(/\b[A-Z]{2,}\b/g, (word) => word.toLowerCase());
 
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'fp32', device: 'cpu' });
 
@@ -84,11 +74,11 @@ const files = {};
 let bytes = 0;
 for (const scene of scenes) {
   for (const [l, line] of scene.lines.entries()) {
+    if (!CAST[line.who]) continue;
     const parts = lineParts(line.say || line.text);
     for (const [p, text] of parts.entries()) {
-      const cast = CAST[line.who] || (parts.length > 1 ? CLASS[p] : CLASS[2]);
       const id = `${scene.id}-${l}-${p}`;
-      const data = mp3(level(await say(text, cast)));
+      const data = mp3(level(await say(text, CAST[line.who])));
       writeFileSync(new URL(`${id}.mp3`, OUT), data);
       files[id] = text;
       bytes += data.length;

@@ -9,10 +9,10 @@ const { scenes } = read('../data/content/story.json');
 const { files } = read('../assets/voice/voice.json');
 const folder = new URL('../assets/voice/', import.meta.url);
 
-test('every part of every line has its own file with the same words (else: node dev/make-voice.mjs)', () => {
+test('every part of every line of Sara has its own file with the same words (else: node dev/make-voice.mjs)', () => {
   const wanted = {};
   for (const scene of scenes) {
-    scene.lines.forEach((line, l) => lineParts(line.say || line.text).forEach((text, p) => {
+    scene.lines.forEach((line, l) => line.who === 'sara' && lineParts(line.say || line.text).forEach((text, p) => {
       wanted[`${scene.id}-${l}-${p}`] = text;
     }));
   }

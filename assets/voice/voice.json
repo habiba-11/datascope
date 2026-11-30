@@ -1,35 +1,17 @@
 {
   "_about": "Made by dev/make-voice.mjs (Kokoro-82M, Apache 2.0). id = scene-line-part.",
   "files": {
-    "ask-0-0": "Hi! I am Pip the owl. Watch Sara solve a mystery, then it will be YOUR turn!",
-    "ask-1-0": "Hmm... do my classmates sleep enough?",
-    "ask-2-0": "Every investigation starts with a QUESTION. That is the Ask step!",
+    "ask-1-0": "Do my classmates sleep enough?",
     "plan-0-0": "I think they sleep about 8 hours.",
-    "plan-1-0": "Good plan! Scientists GUESS first, then check with data.",
     "collect-0-0": "Hi! How many hours did you sleep last night?",
-    "collect-1-0": "Nine!",
-    "collect-1-1": "Eight!",
-    "collect-1-2": "Ten!",
-    "collect-1-3": "Only three...",
-    "collect-2-0": "Every answer is a piece of DATA. Now Sara can look for a pattern.",
     "graph-0-0": "I will draw a graph, so I can SEE the answers.",
     "graph-1-0": "Most kids sleep 8 or 9 hours. But one kid sleeps only 3!",
-    "graph-2-0": "Graphs help us see the answer. The tallest bar is what most kids said.",
     "calc-0-0": "First the median. I put all 10 answers in order.",
     "calc-1-0": "The two cards in the middle are both 9. The median is 9!",
     "calc-2-0": "Now the mean. I add them all up: 83.",
     "calc-3-0": "Then I share 83 fairly by 10 kids. The mean is 8.3!",
-    "calc-4-0": "The one kid with only 3 hours pulls the mean down.",
     "numbers-0-0": "So the centre number is 9 and the mean is 8.3.",
-    "numbers-1-0": "Sara guessed 8 hours. That was very close!",
-    "numbers-2-0": "But how SURE can we be? Chance tells us how likely something is.",
-    "numbers-3-0": "Look at this die. It has 6 sides, and only one side is a 6.",
-    "numbers-4-0": "So rolling a 6 is unlikely. Let's roll it and see!",
     "conclude-0-0": "I think most kids sleep 8 to 9 hours. My proof: the centre number is 9.",
-    "conclude-1-0": "I am quite sure. I say: LIKELY!",
-    "conclude-2-0": "Hooray! Great thinking, Sara!",
-    "mission-0-0": "Now it is YOUR turn! You are the investigator.",
-    "mission-1-0": "You will study a pretend class, just like Sara. Try it again and again!",
-    "mission-2-0": "At the end you make your own Evidence Card. Ready for your mission?"
+    "conclude-1-0": "I am quite sure. I say: LIKELY!"
   }
 }

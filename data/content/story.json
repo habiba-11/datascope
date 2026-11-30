@@ -21,7 +21,7 @@
       "chip": "Step 1: Ask",
       "lines": [
         { "who": "pip", "text": "Hi! I am Pip the owl. Watch Sara solve a mystery, then it will be YOUR turn!" },
-        { "who": "sara", "text": "Hmm... do my classmates sleep enough?" },
+        { "who": "sara", "text": "Hmm... do my classmates sleep enough?", "lead": "Hmm...", "say": "Do my classmates sleep enough?" },
         { "who": "pip", "text": "Every investigation starts with a QUESTION. That is the Ask step!" }
       ]
     },
@@ -75,7 +75,7 @@
         { "who": "pip", "text": "Sara guessed 8 hours. That was very close!" },
         { "who": "pip", "text": "But how SURE can we be? Chance tells us how likely something is." },
         { "who": "pip", "text": "Look at this die. It has 6 sides, and only one side is a 6." },
-        { "who": "pip", "text": "So rolling a 6 is unlikely. Let's roll it and see!", "after": "rattle" }
+        { "who": "pip", "text": "So rolling a 6 is unlikely. Let's roll it and see!", "after": "roll" }
       ]
     },
     {

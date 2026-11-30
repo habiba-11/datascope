@@ -19,6 +19,7 @@ import { saraSVG, kidSVG, KIDS } from './characters.js';
 import { classroom } from './scenes/classroom.js';
 import { schoolyard } from './scenes/schoolyard.js';
 import { ambientStyle } from './scenes/index.js';
+import { storyDieHTML } from './story-die.js';
 
 const NAVY = '#17324D';
 
@@ -55,13 +56,14 @@ const pip = (left, width = 140, cheer = false) => at(left, 436 - width * 1.1, wi
 const DESK_X = [480, 600, 720, 840];
 const kid = (i, mood, says = '') => at(DESK_X[i] - 63, 190, 126, kidSVG(i, mood, { delay: i * 0.6 }), says ? ` data-says="${says}"` : '');
 
-// Four school desks in front of the classmates.
-const desks = () => svg(DESK_X.map((cx, i) => `
+// A school desk (its middle at cx), and four of them in front of the classmates.
+const desk = (cx) => `
   <ellipse cx="${cx}" cy="446" rx="66" ry="8" fill="${NAVY}" opacity=".16"/>
   <rect x="${cx - 54}" y="392" width="7" height="50" fill="#8C5B2D"/><rect x="${cx + 47}" y="392" width="7" height="50" fill="#8C5B2D"/>
   <path d="M${cx - 54} 350 H${cx + 54} L${cx + 62} 386 H${cx - 62}Z" fill="url(#ds-wood-top)" stroke="#8C5B2D" stroke-width="2"/>
   <path d="M${cx - 50} 354 H${cx - 8} L${cx - 14} 372 H${cx - 56}Z" fill="#fff" opacity=".28"/>
-  <rect x="${cx - 62}" y="386" width="124" height="12" rx="2" fill="#A86F3B"/>
+  <rect x="${cx - 62}" y="386" width="124" height="12" rx="2" fill="#A86F3B"/>`;
+const desks = () => svg(DESK_X.map((cx, i) => `${desk(cx)}
   ${i % 2 ? `<rect x="${cx + 14}" y="358" width="34" height="18" rx="3" fill="#fff" stroke="#9AA9B8" stroke-width="1.6" transform="rotate(-6 ${cx + 30} 367)"/>` : `<rect x="${cx - 46}" y="360" width="30" height="14" rx="5" fill="#FF7A6B" stroke="${NAVY}" stroke-width="2"/><path d="M${cx - 8} 372 L${cx + 14} 360" stroke="#FFC531" stroke-width="4" stroke-linecap="round"/>`}`).join(''));
 
 // A speech bubble over a classmate. It shows with part `n` of its line (js/story.js).
@@ -73,15 +75,6 @@ const numCard = (x, y, colour, title, value, delay = 0) => pop(`<g transform="tr
   <rect width="124" height="118" rx="14" fill="#fff" stroke="${NAVY}" stroke-width="3.4"/>
   <path d="M0 22 a14 14 0 0 1 14 -14 H110 a14 14 0 0 1 14 14 V34 H0Z" fill="${colour}" stroke="${NAVY}" stroke-width="3.4" stroke-linejoin="round"/>
   ${T(62, 29, 15, NAVY, title)}${T(62, 98, 46, NAVY, value)}</g>`, delay);
-
-// A die, drawn in 3D, that rolls in.
-const DIE = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><ellipse cx="32" cy="58" rx="22" ry="4" fill="${NAVY}" opacity=".25"/>
-  <path d="M32 6 L54 18 L32 30 L10 18Z" fill="#FFC1B6" stroke="${NAVY}" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M10 18 L32 30 L32 54 L10 42Z" fill="#FF7A6B" stroke="${NAVY}" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M54 18 L32 30 L32 54 L54 42Z" fill="#C94A3D" stroke="${NAVY}" stroke-width="2.6" stroke-linejoin="round"/>
-  <g fill="${NAVY}"><g transform="matrix(22 -12 22 12 10 18)"><ellipse cx=".27" cy=".27" rx=".085" ry=".085"/><ellipse cx=".73" cy=".27" rx=".085" ry=".085"/><ellipse cx=".5" cy=".5" rx=".085" ry=".085"/><ellipse cx=".27" cy=".73" rx=".085" ry=".085"/><ellipse cx=".73" cy=".73" rx=".085" ry=".085"/></g>
-  <g transform="matrix(22 12 0 24 10 18)"><ellipse cx=".3" cy=".28" rx=".09" ry=".085"/><ellipse cx=".7" cy=".28" rx=".09" ry=".085"/><ellipse cx=".3" cy=".72" rx=".09" ry=".085"/><ellipse cx=".7" cy=".72" rx=".09" ry=".085"/></g>
-  <g transform="matrix(22 -12 0 24 32 30)"><ellipse cx=".3" cy=".3" rx=".09" ry=".085"/><ellipse cx=".5" cy=".5" rx=".09" ry=".085"/><ellipse cx=".7" cy=".7" rx=".09" ry=".085"/></g></g></svg>`;
 
 // The story's pretend class (Habiba chose 10 kids, 11 Nov 2026: before, the
 // graph had 17 kids and Sara said "the mean is 7.8", but their mean was 8.3).
@@ -95,7 +88,7 @@ export const STORY_CLASS = [3, 8, 8, 8, 9, 9, 9, 9, 10, 10];
 // 20 px per kid, so "4 kids" stays inside the green box (11 Nov 2026).
 const PX_PER_KID = 20;
 const BARS = [[3, 1, '#FF7A6B'], [8, 3, '#4CC26B'], [9, 4, '#4CC26B'], [10, 2, '#38B6FF']];
-const BAR_X = (i) => 494 + i * 84; // 4 bars, centred on the board (was 5 from 452)
+const BAR_X = (i) => 480 + i * 94; // 4 bars, far enough apart for "Only 1!" beside the green box
 function graph() {
   const bars = BARS.map(([hours, kids, colour], i) => {
     const x = BAR_X(i);
@@ -111,12 +104,12 @@ function graph() {
 }
 
 // "How Sara found them": the 10 answers as small cards, in order.
-const CARD_W = 38;
-const CARD_GAP = 6;
-const CARD_X = (i) => 434 + i * (CARD_W + CARD_GAP);
+const CARD_W = 32;
+const CARD_GAP = 12; // wide enough for the green box to stay off the next cards
+const CARD_X = (i) => 437 + i * (CARD_W + CARD_GAP);
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 function calcCards() {
-  return [...STORY_CLASS].sort((a, b) => a - b).map((value, i) => pop(`<g transform="translate(${CARD_X(i)} 80)">
+  return [...STORY_CLASS].sort((a, b) => a - b).map((value, i) => pop(`<g transform="translate(${CARD_X(i)} 84)">
     <rect x="2" y="4" width="${CARD_W}" height="44" rx="8" fill="${NAVY}" opacity=".16"/>
     <rect width="${CARD_W}" height="44" rx="8" fill="#fff" stroke="${NAVY}" stroke-width="2.6"/>${T(CARD_W / 2, 31, 22, NAVY, value)}</g>`, i * 0.08)).join('');
 }
@@ -161,9 +154,9 @@ const SCENES = {
   graph: () => `
     ${sara('point', 150, 0.85)}
     ${svg(graph())}
-    ${part('data-line="1"', svg(pop(`<rect x="${BAR_X(1) - 10}" y="112" width="156" height="116" rx="14" fill="none" stroke="#217A3B" stroke-width="3.4" stroke-dasharray="9 7"/>
-      <g transform="translate(${BAR_X(1) + 68} 294)"><rect x="-56" y="-14" width="112" height="28" rx="14" fill="#217A3B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, '#fff', 'Most kids!')}</g>
-      <g transform="translate(${BAR_X(0) + 26} 160)"><rect x="-46" y="-14" width="92" height="28" rx="14" fill="#FF7A6B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, NAVY, 'Only 1!')}</g>`)))}
+    ${part('data-line="1"', svg(pop(`<rect x="${BAR_X(1) - 12}" y="112" width="170" height="116" rx="14" fill="none" stroke="#217A3B" stroke-width="3.4" stroke-dasharray="9 7"/>
+      <g transform="translate(${BAR_X(1) + 73} 294)"><rect x="-56" y="-14" width="112" height="28" rx="14" fill="#217A3B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, '#fff', 'Most kids!')}</g>
+      <g transform="translate(${BAR_X(0) + 26} 154)"><rect x="-46" y="-14" width="92" height="28" rx="14" fill="#FF7A6B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, NAVY, 'Only 1!')}</g>`)))}
     ${part('data-line="2"', pip(800, 120))}`,
 
   // 11 Nov 2026 (Habiba): how Sara found the median and the mean. The 10
@@ -172,28 +165,28 @@ const SCENES = {
   calc: () => `
     ${sara('point', 150, 0.85)}
     ${svg(calcCards())}
-    ${part('data-line="1"', svg(pop(`<rect x="${CARD_X(4) - 6}" y="72" width="${2 * CARD_W + CARD_GAP + 12}" height="60" rx="12" fill="none" stroke="#217A3B" stroke-width="3.4" stroke-dasharray="8 6"/>
-      <g transform="translate(${CARD_X(5) - CARD_GAP / 2} 152)"><rect x="-70" y="-15" width="140" height="30" rx="15" fill="#FFC531" stroke="${NAVY}" stroke-width="3"/>${T(0, 7, 18, NAVY, 'Median = 9')}</g>`)))}
-    ${part('data-line="2"', svg(pop(T(651, 196, 19, NAVY, `${STORY_CLASS.join(' + ')} = ${sum(STORY_CLASS)}`, 'middle', "'Nunito', sans-serif"))))}
-    ${part('data-line="3"', svg(pop(`<g transform="translate(651 228)"><rect x="-112" y="-16" width="224" height="32" rx="16" fill="#38B6FF" stroke="${NAVY}" stroke-width="3"/>${T(0, 7, 18, NAVY, `Mean = ${sum(STORY_CLASS)} ÷ ${STORY_CLASS.length} = ${sum(STORY_CLASS) / STORY_CLASS.length}`)}</g>`)))}
+    ${part('data-line="1"', svg(pop(`<rect x="${CARD_X(4) - 6}" y="77" width="${2 * CARD_W + CARD_GAP + 12}" height="60" rx="12" fill="none" stroke="#217A3B" stroke-width="3.4" stroke-dasharray="8 6"/>
+      <g transform="translate(${CARD_X(5) - CARD_GAP / 2} 162)"><rect x="-70" y="-15" width="140" height="30" rx="15" fill="#FFC531" stroke="${NAVY}" stroke-width="3"/>${T(0, 7, 18, NAVY, 'Median = 9')}</g>`)))}
+    ${part('data-line="2"', svg(pop(T(651, 202, 19, NAVY, `${STORY_CLASS.join(' + ')} = ${sum(STORY_CLASS)}`, 'middle', "'Nunito', sans-serif"))))}
+    ${part('data-line="3"', svg(pop(`<g transform="translate(651 230)"><rect x="-112" y="-16" width="224" height="32" rx="16" fill="#38B6FF" stroke="${NAVY}" stroke-width="3"/>${T(0, 7, 18, NAVY, `Mean = ${sum(STORY_CLASS)} ÷ ${STORY_CLASS.length} = ${sum(STORY_CLASS) / STORY_CLASS.length}`)}</g>`)))}
     ${part('data-line="4"', pip(800, 120))}`,
 
   // The centre number and the mean; then Sara's guess; then how sure (chance);
   // then a die, still; it rolls only when Pip has said "Let's roll it and see!"
   // (18 Nov 2026, Habiba: it rolled before Pip's line, and chance was not
-  // explained). The roll is the line's "after" (js/story.js, class st-after-rattle).
+  // explained). The roll is the line's "after" (js/story.js).
   // (11 Nov 2026: the how-sure bar and its words sit higher, off the marker tray.)
   numbers: () => `
     ${part('data-before="1"', sara('point', 150, 0.85))}
     ${part('data-line="1"', sara('think', 150, 0.85))}
-    ${svg(numCard(416, 82, '#FFC531', 'Centre number', '9', 0.1) + numCard(552, 82, '#38B6FF', 'Mean', String(sum(STORY_CLASS) / STORY_CLASS.length), 0.3))}
-    ${part('data-line="1"', svg(numCard(688, 82, '#A596FF', "Sara's guess", '8')))}
+    ${svg(numCard(448, 82, '#FFC531', 'Centre number', '9', 0.1) + numCard(584, 82, '#38B6FF', 'Mean', String(sum(STORY_CLASS) / STORY_CLASS.length), 0.3))}
+    ${part('data-line="1"', svg(numCard(720, 82, '#A596FF', "Sara's guess", '8')))}
     ${part('data-line="1"', pip(800, 120))}
     ${part('data-line="2"', svg(pop(`<g transform="translate(430 214)">
       <rect width="430" height="14" rx="7" fill="#E1EEF8" stroke="${NAVY}" stroke-width="2.6"/><rect width="300" height="14" rx="7" fill="#4CC26B" opacity=".9"/>
       <circle cx="300" cy="7" r="11" fill="#fff" stroke="${NAVY}" stroke-width="3.4"/>
       ${T(0, 32, 15, '#4A6580', 'Not sure', 'start', "'Nunito', sans-serif")}${T(430, 32, 15, '#4A6580', 'Very sure', 'end', "'Nunito', sans-serif")}</g>`)))}
-    ${part('data-line="3"', `<div class="st-die st-die-wait"><div class="st-die-still">${DIE}</div><div class="st-die-roll">${DIE}</div></div>`)}`,
+    ${part('data-line="3"', svg(desk(600)) + storyDieHTML())}`,
 
   // The Evidence Card; then the LIKELY! stamp; then the class claps under confetti.
   conclude: () => `

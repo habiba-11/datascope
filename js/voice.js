@@ -1,8 +1,8 @@
 // Shell layer: read-aloud for the story (Part 44c, Round 4). Part 65 (30 Nov
-// 2026, Habiba: "the voice is not clear"): each line has its own voice files
-// (js/voice-files.js). If they cannot be loaded, the browser's own voice says
-// the line, with a different voice and pitch for Pip, Sara and the class. Its
-// choice and the spoken words are in helpers/voice.js (tested). onStart and onEnd come from the voice itself, so
+// 2026, Habiba: "the voice is not clear"): a line can have its own voice files
+// (js/voice-files.js); Part 66: only Sara's lines do. Any other line, or one
+// whose files cannot be loaded, is said by the browser's own voice, with a
+// different voice and pitch for Pip, Sara and the class. Its choice and the spoken words are in helpers/voice.js (tested). onStart and onEnd come from the voice itself, so
 // a mouth moves only while that line is really being said.
 // Part 64a (30 Nov 2026, Habiba: "the voice sometimes doesn't work, sometimes
 // it is late"): a line waits for the browser's list of voices, and a voice that

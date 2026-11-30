@@ -1,0 +1,76 @@
+/* The Chance Lab's devices: the box every device stands in, and the die. In
+   its own file (Part 66) because the story shows the same die (js/story-die.js). */
+
+/* ---------- the devices (sized in em: set font-size on the box around them) ---------- */
+.cl-dev {
+  position: relative;
+  display: inline-block;
+  width: 8em;
+  height: 8em;
+}
+
+.cl-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0.2em;
+  width: 5.6em;
+  height: 1em;
+  margin-left: -2.8em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(23, 50, 77, 0.45), rgba(23, 50, 77, 0) 70%);
+}
+
+.cl-persp {
+  position: absolute;
+  inset: 0;
+  perspective: 50em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Die: a white cube with navy pips (the 1 is red), tilted so 3 faces show. */
+.cl-dtilt {
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-30deg);
+}
+
+.cl-cube {
+  display: block;
+  position: relative;
+  width: 4.6em;
+  height: 4.6em;
+  transform-style: preserve-3d;
+}
+
+.cl-pips {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 0.05em;
+  padding: 0.55em;
+  background: linear-gradient(145deg, #FFFFFF 0, #F1F6FB 70%, #D9E4EE 100%);
+  border: 0.13em solid var(--color-navy);
+  border-radius: 0.7em;
+  backface-visibility: hidden;
+}
+
+.cl-pips i {
+  width: 0.95em;
+  height: 0.95em;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4A6580, var(--color-navy) 70%);
+}
+
+.cl-pips i.red {
+  background: radial-gradient(circle at 35% 30%, #FF9A9E, #E0282F 70%);
+}
+
+.cl-f1 { transform: translateZ(2.3em); }
+.cl-f6 { transform: rotateY(180deg) translateZ(2.3em); }
+.cl-f3 { transform: rotateY(90deg) translateZ(2.3em); }
+.cl-f4 { transform: rotateY(-90deg) translateZ(2.3em); }
+.cl-f2 { transform: rotateX(90deg) translateZ(2.3em); }
+.cl-f5 { transform: rotateX(-90deg) translateZ(2.3em); }
