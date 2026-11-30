@@ -19,6 +19,7 @@ import {
 } from './storage/save.js';
 import {
   nextPosition, previousPosition, skipPosition, nextLabel, trailStates, stageScale, STORY_EFFECTS,
+  lineParts, PART_GAP, QUIET_PART_SECONDS,
 } from './helpers/story.js';
 import { speak, stopSpeaking } from './voice.js';
 import {
@@ -122,15 +123,23 @@ export function openStory(words, returnTo) {
   get('story-voice').addEventListener('click', () => {
     setVoiceOn(!getVoiceOn());
     showSwitches();
-    if (getVoiceOn()) sayLine(); else quiet();
+    if (!get('story-cover').hidden) return; // the story has not started yet
+    if (getVoiceOn()) sayLine();
+    else {
+      const cutOff = lineOpen; // switched off in the middle of a line
+      quiet();
+      if (cutOff) showQuietly(currentLine());
+    }
   });
   showSwitches();
 
   // Read-aloud: while a line is said, the speaker's mouth moves (css/story.css)
   // and the music goes quieter, by about 70 percent.
   const currentLine = () => scenes[position.scene].lines[position.line];
+  let lineOpen = false; // a line is being said (or is about to be)
   function quiet() {
     stopSpeaking();
+    lineOpen = false;
     dialog.classList.remove('st-talking-pip', 'st-talking-sara', 'st-talking-kids');
     duckMusic(false);
   }
@@ -161,9 +170,37 @@ export function openStory(words, returnTo) {
     );
   }
 
+  // Part 64a: the parts of a line ("Nine!", then "Eight!"). Both wait, then
+  // showPart(i) shows a part's bubble and words, and plays its pop.
+  // The bubbles of the line on screen (not the ones already there):
+  const lineBubbles = () => get('story-scene').querySelectorAll(`.st-part[data-line="${position.line}"] .st-bubble`);
+  const lineWords = () => get('story-line').querySelectorAll('span');
+  function hideParts() {
+    dialog.dataset.says = '';
+    lineBubbles().forEach((bubble) => { bubble.hidden = true; });
+    lineWords().forEach((words) => words.classList.add('st-wait'));
+  }
+  function showPart(i) {
+    dialog.dataset.says = `${position.line}-${i}`; // which classmate's mouth moves (css/story.css)
+    lineBubbles().forEach((bubble) => { if (Number(bubble.dataset.part) === i) bubble.hidden = false; });
+    lineWords()[i]?.classList.remove('st-wait');
+    const effects = STORY_EFFECTS[`${scenes[position.scene].id}:${position.line}:${i}`];
+    if (effects) lineSounds.push(playStoryEffects(effects));
+  }
+  // Without the voice: the parts come one by one, then the line's "after".
+  function showQuietly(line) {
+    hideParts();
+    const parts = lineParts(line.text);
+    parts.forEach((_, i) => lineTimers.push(setTimeout(() => showPart(i), i * QUIET_PART_SECONDS * 1000)));
+    playAfter(line, 0.6 + (parts.length - 1) * QUIET_PART_SECONDS); // a moment after the words appear
+  }
+
   function sayLine() {
     const line = currentLine();
-    speak(line.who, line.say || line.text, {
+    hideParts();
+    lineOpen = true;
+    speak(line.who, lineParts(line.say || line.text), {
+      onPart: showPart,
       onStart: () => {
         dialog.classList.add(`st-talking-${line.who}`);
         duckMusic(true);
@@ -171,6 +208,7 @@ export function openStory(words, returnTo) {
       onEnd: () => {
         dialog.classList.remove(`st-talking-${line.who}`);
         duckMusic(false);
+        lineOpen = false;
         playAfter(line);
       },
     });
@@ -178,13 +216,13 @@ export function openStory(words, returnTo) {
   // "Hear this again" works even with read-aloud off: the child asked for it.
   get('story-again').addEventListener('click', () => {
     quiet();
+    stopLine();
     sayLine();
   });
 
   function render() {
     const scene = scenes[position.scene];
     const line = scene.lines[position.line];
-    dialog.dataset.line = position.line; // which classmates talk (css/story.css data-says)
 
     get('story-trail').innerHTML = trailStates(scene.step).map((s, i) => `
       <li class="story-step story-step--${s.state}" style="--c: var(--color-${s.colour})">
@@ -212,7 +250,14 @@ export function openStory(words, returnTo) {
     get('story-chip').dataset.step = scene.step;
     get('story-count').textContent = `Scene ${position.scene + 1} of ${scenes.length}`;
     const text = get('story-line');
-    text.textContent = line.text;
+    const parts = lineParts(line.text);
+    if (parts.length === 1) text.textContent = line.text;
+    else {
+      // One span per part, so each can wait for its turn (Part 64a).
+      text.replaceChildren(...parts.map((words, i) => Object.assign(document.createElement('span'), {
+        textContent: i ? PART_GAP + words : words,
+      })));
+    }
     text.classList.remove('story-line--in');
     void text.offsetWidth; // restarts the line's pop-in
     text.classList.add('story-line--in');
@@ -236,7 +281,7 @@ export function openStory(words, returnTo) {
     else {
       if (line.who === 'pip') playSound('hoot');
       else if (line.who === 'sara') playSound('sara');
-      playAfter(line, 0.6); // no voice: the yawn comes a moment after the words appear
+      showQuietly(line);
     }
   }
 

@@ -22,10 +22,24 @@ export function voiceScore({ name, lang }) {
   return score;
 }
 
-// Only English voices, the clearest first.
+// Part 64a (30 Nov 2026, Habiba: "sometimes it doesn't work, sometimes it is
+// late"): a voice that comes over the internet (localService false) is slow to
+// start and silent when the internet is weak, so voices stored on the computer
+// always come first, even when an internet voice sounds nicer.
+const isOnline = (v) => (v.localService === false ? 1 : 0);
+
+// Only English voices: those on the computer first, the clearest first.
 export function rankVoices(voices) {
-  return voices.filter((v) => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
+  return voices.filter((v) => /^en/i.test(v.lang))
+    .sort((a, b) => isOnline(a) - isOnline(b) || voiceScore(b) - voiceScore(a));
 }
+
+// How long to wait (ms): for the browser's list of voices; for a voice to start
+// before another one is tried (Chrome here needs 400 to 700); and between
+// stopping one line and starting the next.
+export const VOICES_WAIT = 1000;
+export const START_WAIT = 2000;
+export const CANCEL_WAIT = 60;
 
 // Known voice names on Windows, Mac, iPad, Chromebook and in Chrome (6 Nov 2026:
 // a Windows laptop here had only George, Hazel and Susan, and the first lists

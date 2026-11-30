@@ -56,3 +56,12 @@ test('a laptop with only George, Hazel and Susan (found on 6 Nov 2026): Pip is G
   assert.match(pickVoice(ranked, 'sara').name, /Hazel/);
   assert.match(pickVoice(ranked, 'kids').name, /Susan/);
 });
+
+test('a voice on the computer beats a nicer internet voice (which can be late or silent)', () => {
+  const ranked = rankVoices([
+    { name: 'Microsoft Ryan Online (Natural) - English (United Kingdom)', lang: 'en-GB', localService: false },
+    { name: 'Microsoft George - English (United Kingdom)', lang: 'en-GB', localService: true },
+  ]);
+  assert.match(ranked[0].name, /George/);
+  assert.equal(ranked.length, 2); // the internet voice is still there, as a spare
+});

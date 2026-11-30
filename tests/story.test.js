@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   nextPosition, previousPosition, skipPosition, nextLabel, trailStates, stageScale, STEPS, STORY_EFFECTS, EFFECT_NAMES,
+  lineParts,
 } from '../js/helpers/story.js';
 import { allStrings, longestSentence, MAX_SENTENCE_WORDS } from '../js/helpers/readability.js';
 import {
@@ -82,9 +83,10 @@ test('the story opens by itself once per browser (it is remembered as seen)', ()
 
 test('every scene sound effect belongs to a real line and is a known effect', () => {
   for (const [key, effects] of Object.entries(STORY_EFFECTS)) {
-    const [id, line] = key.split(':');
+    const [id, line, partOfLine] = key.split(':');
     const scene = scenes.find((s) => s.id === id);
     assert.ok(scene && scene.lines[Number(line)], `${key} is not a line`);
+    if (partOfLine) assert.ok(lineParts(scene.lines[Number(line)].text)[Number(partOfLine)], `${key} is not a part`);
     for (const [name, at] of effects) {
       assert.ok(EFFECT_NAMES.includes(name), `${key}: ${name}`);
       assert.ok(at >= 0 && at < 2, `${key}: ${name} at ${at}s`);
@@ -98,4 +100,15 @@ test('a line can say other words than it shows, and do a sound after (the yawn i
   assert.equal(yawn.after, 'yawn');
   assert.ok(EFFECT_NAMES.includes(yawn.after));
   for (const s of scenes) for (const line of s.lines) if (line.after) assert.ok(EFFECT_NAMES.includes(line.after), line.after);
+});
+
+// Part 64a (Habiba): each bubble comes when the voice says it.
+test('two classmates answer in two parts; the voice says as many parts as the screen shows', () => {
+  const collect = scenes.find((s) => s.id === 'collect').lines;
+  assert.deepEqual(lineParts(collect[1].text), ['Nine!', 'Eight!']);
+  assert.deepEqual(lineParts(collect[2].say), ['Ten!', 'Only three...']);
+  for (const s of scenes) {
+    for (const line of s.lines) assert.equal(lineParts(line.say || line.text).length, lineParts(line.text).length, line.text);
+  }
+  assert.equal(lineParts('Hmm... do my classmates sleep enough?').length, 1);
 });

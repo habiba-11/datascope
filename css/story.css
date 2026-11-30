@@ -222,6 +222,10 @@
   animation: st-popin 0.4s ease-out both;
 }
 
+/* Part 64a: a bubble, and its words in the dialog, wait for the voice. */
+.st-bubble[hidden] { display: none; }
+.story-line .st-wait { visibility: hidden; }
+
 .st-bubble::after {
   content: '';
   position: absolute;
@@ -596,25 +600,30 @@ html:has(dialog.story[open]) {
 }
 
 /* The classmates talk too (Habiba, 6 Nov 2026): while the class speaks, the
-   kids marked data-says for this line open and close their mouths. */
+   kid marked data-says for this part of the line ("1-0" = line 1, part 0)
+   opens and closes their mouth. */
 .st-kid-mouth-open { display: none; }
 
-.story.st-talking-kids[data-line='1'] [data-says='1'] .st-kid-mouth-open,
-.story.st-talking-kids[data-line='2'] [data-says='2'] .st-kid-mouth-open {
+.story.st-talking-kids[data-says='1-0'] [data-says='1-0'] .st-kid-mouth-open,
+.story.st-talking-kids[data-says='1-1'] [data-says='1-1'] .st-kid-mouth-open,
+.story.st-talking-kids[data-says='2-0'] [data-says='2-0'] .st-kid-mouth-open,
+.story.st-talking-kids[data-says='2-1'] [data-says='2-1'] .st-kid-mouth-open {
   display: inline;
   transform-box: fill-box;
   transform-origin: 50% 0%;
   animation: st-mouth 0.28s ease-in-out infinite;
 }
 
-.story.st-talking-kids[data-line='1'] [data-says='1'] .st-kid-mouth-closed,
-.story.st-talking-kids[data-line='2'] [data-says='2'] .st-kid-mouth-closed {
+.story.st-talking-kids[data-says='1-0'] [data-says='1-0'] .st-kid-mouth-closed,
+.story.st-talking-kids[data-says='1-1'] [data-says='1-1'] .st-kid-mouth-closed,
+.story.st-talking-kids[data-says='2-0'] [data-says='2-0'] .st-kid-mouth-closed,
+.story.st-talking-kids[data-says='2-1'] [data-says='2-1'] .st-kid-mouth-closed {
   display: none;
 }
 
 /* The sleepy one mumbles while talking, then yawns with a wide-open mouth. */
 .st-kid-yawn { transform-box: fill-box; transform-origin: 50% 30%; }
-.story.st-talking-kids[data-line='2'] [data-says='2'] .st-kid-yawn { animation: st-mouth 0.32s ease-in-out infinite; }
+.story.st-talking-kids[data-says='2-1'] [data-says='2-1'] .st-kid-yawn { animation: st-mouth 0.32s ease-in-out infinite; }
 .story.st-yawning .st-kid-yawn { animation: st-yawn 1.4s ease-in-out; }
 
 @keyframes st-yawn {

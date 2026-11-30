@@ -7,7 +7,7 @@
 // wider than the stage, so it reaches the edges of any window.
 // A part marked data-line="n" shows from line n on, and data-before="n" only
 // before line n (js/story.js), so things pop in as the story goes on.
-// data-says="n" marks the classmates who talk on line n (their mouths move).
+// data-says="n-p" marks who talks on part p of line n (their mouths move).
 // The motions are in css/story.css ("st-" names); reduced motion stops them.
 // Changed from v2, on purpose: no sun, birds, flowers or butterfly (Round 4);
 // no slow camera push-in and no film grain (Part 59 motion and speed rules);
@@ -64,8 +64,8 @@ const desks = () => svg(DESK_X.map((cx, i) => `
   <rect x="${cx - 62}" y="386" width="124" height="12" rx="2" fill="#A86F3B"/>
   ${i % 2 ? `<rect x="${cx + 14}" y="358" width="34" height="18" rx="3" fill="#fff" stroke="#9AA9B8" stroke-width="1.6" transform="rotate(-6 ${cx + 30} 367)"/>` : `<rect x="${cx - 46}" y="360" width="30" height="14" rx="5" fill="#FF7A6B" stroke="${NAVY}" stroke-width="2"/><path d="M${cx - 8} 372 L${cx + 14} 360" stroke="#FFC531" stroke-width="4" stroke-linecap="round"/>`}`).join(''));
 
-// A speech bubble over a classmate.
-const bubble = (i, width, text, delay = 0) => `<div class="st-bubble" style="left: ${DESK_X[i] - width / 2}px; top: 128px; width: ${width}px; animation-delay: ${delay}s">${text}</div>`;
+// A speech bubble over a classmate. It shows with part `n` of its line (js/story.js).
+const bubble = (i, width, text, n) => `<div class="st-bubble" data-part="${n}" style="left: ${DESK_X[i] - width / 2}px; top: 128px; width: ${width}px">${text}</div>`;
 
 // A card with a coloured top: a title and a big number.
 const numCard = (x, y, colour, title, value, delay = 0) => pop(`<g transform="translate(${x} ${y})">
@@ -148,12 +148,12 @@ const SCENES = {
   // answers become four DATA cards, and Pip comes in.
   collect: () => `
     ${sara('clip', 110, 0.85)}
-    ${kid(0, 'idle', '1')}${kid(1, 'idle', '1')}${kid(2, 'idle', '2')}
+    ${kid(0, 'idle', '1-0')}${kid(1, 'idle', '1-1')}${kid(2, 'idle', '2-0')}
     ${part('data-before="2"', kid(3, 'idle'))}
-    ${part('data-line="2"', kid(3, 'sleepy', '2'))}
+    ${part('data-line="2"', kid(3, 'sleepy', '2-1'))}
     ${desks()}
-    ${part('data-line="1" data-before="3"', bubble(0, 96, 'Nine!') + bubble(1, 104, 'Eight!', 0.4))}
-    ${part('data-line="2" data-before="3"', bubble(2, 90, 'Ten!') + bubble(3, 128, 'Only 3...', 0.4))}
+    ${part('data-line="1" data-before="3"', bubble(0, 96, 'Nine!', 0) + bubble(1, 104, 'Eight!', 1))}
+    ${part('data-line="2" data-before="3"', bubble(2, 90, 'Ten!', 0) + bubble(3, 128, 'Only 3...', 1))}
     ${part('data-line="3"', svg(`${pop(T(660, 108, 32, '#217A3B', 'DATA'))}${[9, 8, 10, 3].map((v, i) => pop(`<g transform="translate(${434 + i * 112} 128)">
       <rect x="3" y="6" width="92" height="96" rx="12" fill="${NAVY}" opacity=".16"/><rect width="92" height="96" rx="12" fill="#fff" stroke="${NAVY}" stroke-width="3.2"/>
       <rect width="92" height="26" rx="12" fill="${KIDS[i].shirt}" stroke="${NAVY}" stroke-width="3.2"/>${T(46, 64, 40, NAVY, v)}${T(46, 88, 15, '#4A6580', 'hours')}</g>`, i * 0.15)).join('')}`) + pip(300, 110))}`,
@@ -200,7 +200,7 @@ const SCENES = {
   conclude: () => `
     ${part('data-before="2"', sara('write', 110, 0.85))}
     ${part('data-line="2"', sara('cheer', 110, 0.85))}
-    ${part('data-line="2"', DESK_X.map((_, i) => kid(i, 'clap', '2')).join('') + desks())}
+    ${part('data-line="2"', DESK_X.map((_, i) => kid(i, 'clap', '2-0')).join('') + desks())}
     ${svg(pop(`<g transform="translate(424 70)">
       <rect x="4" y="8" width="448" height="124" rx="14" fill="${NAVY}" opacity=".18"/>
       <rect width="448" height="124" rx="14" fill="#fff" stroke="${NAVY}" stroke-width="3.4"/>

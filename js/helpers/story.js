@@ -64,8 +64,11 @@ export function trailStates(step) {
 export const STORY_EFFECTS = {
   'ask:1': [['pop', 0.5, 700]], // the thought bubble pops in
   'plan:0': [['ticks', 0.4], ['pop', 0.9, 640]], // Sara writes, the guess card pops in
-  'collect:1': [['pop', 0.3, 620], ['pop', 0.9, 740]], // "9 hours", "8 hours"
-  'collect:2': [['pop', 0.3, 860]], // "10 hours" (then the yawn: this line's "after")
+  // Part 64a: a third number = with that part of the line (see lineParts).
+  'collect:1:0': [['pop', 0, 620]], // "Nine!"
+  'collect:1:1': [['pop', 0, 740]], // "Eight!"
+  'collect:2:0': [['pop', 0, 860]], // "Ten!"
+  'collect:2:1': [['pop', 0, 520]], // "Only 3..." (then the yawn: this line's "after")
   'collect:3': [['ding', 0]],
   'graph:0': [['grow', 0.5]], // the bars grow
   'graph:1': [['pop', 0.1, 520]],
@@ -81,6 +84,17 @@ export const STORY_EFFECTS = {
   'mission:2': [['ding', 0]],
 };
 export const EFFECT_NAMES = ['pop', 'ticks', 'yawn', 'ding', 'grow', 'rattle', 'stamp', 'fanfare', 'clap', 'chime'];
+
+// Part 64a (30 Nov 2026, Habiba): a line where two classmates answer, "Nine!
+// ... Eight!", has two parts. Each part's bubble, words, pop and moving mouth
+// come when the voice starts that part. Other lines have one part.
+export const PART_GAP = ' ... ';
+export function lineParts(text) {
+  return text.split(PART_GAP);
+}
+
+// With read-aloud off, the parts come one after the other (seconds).
+export const QUIET_PART_SECONDS = 0.9;
 
 // How much to scale the stage so it fills the window, as big as fits, like the
 // approved design (Habiba, 6 Nov 2026: it must look like the design's screens).
