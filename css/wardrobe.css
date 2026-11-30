@@ -56,7 +56,7 @@
 
 .wd-stage {
   position: relative;
-  min-height: 470px;
+  min-height: 506px;
   border-radius: 22px;
   overflow: hidden;
   /* soft hills at the bottom, like the rest of the app */
@@ -107,7 +107,7 @@
 .wd-pip {
   position: absolute;
   left: 50%;
-  top: 118px;
+  top: 154px; /* a tall hat stays under the speech bubble */
   width: 210px;
   margin-left: -105px;
   z-index: 1;
@@ -119,7 +119,7 @@
 .wd-platform {
   position: absolute;
   left: 50%;
-  top: 340px;
+  top: 376px;
   width: 260px;
   height: 34px;
   margin-left: -130px;
@@ -142,7 +142,7 @@
 .wd-spark {
   position: absolute;
   left: 50%;
-  top: 230px;
+  top: 266px;
   pointer-events: none;
   z-index: 3;
   animation: wd-spark 0.8s ease-out both;
@@ -182,9 +182,14 @@
 }
 
 .wd-tab {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   flex: 1;
-  min-height: 48px;
+  min-height: 60px; /* room for the name and "1 new" under it */
+  padding: 4px 2px;
   border: 3px solid var(--color-navy);
   border-radius: 14px;
   background: var(--color-collect-light);
@@ -199,14 +204,15 @@
 .wd-tab[aria-selected="true"] {
   background: var(--color-plan);
   box-shadow: 0 3px 0 var(--color-navy);
+}
+
+.wd-tab[aria-selected="true"] .wd-tab-name {
   text-decoration: underline 3px;
   text-underline-offset: 4px;
 }
 
+/* "1 new" has its own line under the name (30 Nov 2026, Habiba: it covered the name). */
 .wd-dot {
-  position: absolute;
-  top: -10px;
-  right: -6px;
   padding: 0 6px;
   border: 2px solid var(--color-navy);
   border-radius: 999px;
@@ -276,7 +282,7 @@
 .wd-tick {
   position: absolute;
   top: -10px;
-  right: -10px;
+  right: -4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -291,8 +297,8 @@
 
 .wd-new {
   position: absolute;
-  top: -10px;
-  left: -6px;
+  top: -8px;
+  left: 2px; /* clear of the next card's tick */
   padding: 1px 7px;
   border: 3px solid var(--color-navy);
   border-radius: 10px;

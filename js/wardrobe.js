@@ -96,7 +96,7 @@ export async function openWardrobe({ wear = '' } = {}) {
   function drawTabs() {
     $('.wd-tabs').innerHTML = TABS.map((t) => {
       const fresh = items.filter((i) => i.slot === t.slot && isNew(i.id)).length;
-      return `<button type="button" class="wd-tab" role="tab" id="wd-tab-${t.slot}" aria-controls="wd-grid" aria-selected="${t.slot === tab}" tabindex="${t.slot === tab ? 0 : -1}" data-tab="${t.slot}">${t.tab}${fresh ? ` <span class="wd-dot">${fresh} new</span>` : ''}</button>`;
+      return `<button type="button" class="wd-tab" role="tab" id="wd-tab-${t.slot}" aria-controls="wd-grid" aria-selected="${t.slot === tab}" tabindex="${t.slot === tab ? 0 : -1}" data-tab="${t.slot}"><span class="wd-tab-name">${t.tab}</span>${fresh ? ` <span class="wd-dot">${fresh} new</span>` : ''}</button>`;
     }).join('');
     $('.wd-grid').setAttribute('aria-labelledby', `wd-tab-${tab}`);
   }
