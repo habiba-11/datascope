@@ -13,6 +13,7 @@
 // (The first run downloads the model, about 330 MB; it is not in the project.)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { KokoroTTS } from 'kokoro-js';
+import { Tensor } from '@huggingface/transformers'; // comes with kokoro-js
 import { Mp3Encoder } from '@breezystack/lamejs';
 import { lineParts } from '../js/helpers/story.js';
 
@@ -24,18 +25,66 @@ const RATE = 24000; // Kokoro's samples per second
 // he sounds the same on every device; the class keeps the browser's voice).
 // `pitch` above 1 makes a voice higher (younger); `speed` below 1 is slower;
 // `loud` is how loud the files are (0.15 = Sara's; Habiba: Pip "clear and loud").
-// Pip: American, clear, no rasp; Habiba chose Puck from four samples, "a bit slower".
+// Pip: American, clear, no rasp; Habiba chose Puck from four samples. Then
+// (Habiba: "he speaks like a robot") she chose sample D of four: `mix` blends
+// the voices (80% Puck, 20% Heart, Sara's voice, for a livelier tune), and
+// `bySentence` makes each sentence on its own, so a question sounds like one.
 // (A speech recogniser, Whisper, wrote down what it heard in Sara's files.)
 const CAST = {
   sara: { voice: 'af_heart', speed: 0.95, pitch: 1.05, loud: 0.15 },
-  pip: { voice: 'am_puck', speed: 0.88, pitch: 1, loud: 0.2 },
+  pip: { voice: 'am_puck', mix: { am_puck: 0.8, af_heart: 0.2 }, bySentence: true, speed: 0.93, pitch: 1, loud: 0.2 },
 };
+const SENTENCE_GAP = 0.45; // seconds of quiet between two sentences (bySentence)
 // Who to make now: the names after the command, or everyone in the cast.
 const ONLY = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CAST);
 // What the model reads: words in CAPITALS in lowercase, so none is spelled out.
 const readable = (text) => text.replace(/\b[A-Z]{2,}\b/g, (word) => word.toLowerCase());
 
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'fp32', device: 'cpu' });
+
+// A mixed voice: each voice is a list of numbers (its "style", in
+// node_modules/kokoro-js/voices/); the mix is their weighted average.
+const pack = (name) => new Float32Array(readFileSync(new URL(`node_modules/kokoro-js/voices/${name}.bin`, ROOT)).buffer.slice(0));
+function mixed(mix) {
+  const packs = Object.entries(mix).map(([name, weight]) => [pack(name), weight]);
+  return packs[0][0].map((_, i) => packs.reduce((sum, [values, weight]) => sum + weight * values[i], 0));
+}
+// kokoro-js has no mix option, so this copies its own step and gives the model
+// the mixed style (when `style` is set) instead of one voice's.
+let style = null;
+const ownStep = tts.generate_from_ids.bind(tts);
+tts.generate_from_ids = async (ids, options) => {
+  if (!style) return ownStep(ids, options);
+  const at = 256 * Math.min(Math.max(ids.dims.at(-1) - 2, 0), 509); // same choice as kokoro-js
+  const { waveform } = await tts.model({
+    input_ids: ids,
+    style: new Tensor('float32', style.slice(at, at + 256), [1, 256]),
+    speed: new Tensor('float32', [options.speed], [1]),
+  });
+  return { audio: waveform.data, sampling_rate: RATE };
+};
+
+// One sentence after the other, with a short quiet gap between.
+function joinWithGaps(sounds) {
+  const gap = Math.round(RATE * SENTENCE_GAP);
+  const out = new Float32Array(sounds.reduce((n, sound) => n + sound.length, 0) + gap * (sounds.length - 1));
+  let at = 0;
+  for (const sound of sounds) {
+    out.set(sound, at);
+    at += sound.length + gap;
+  }
+  return out;
+}
+
+// What a speaker says: the whole text, or (bySentence) each sentence on its own.
+async function speak(text, who) {
+  style = who.mix ? mixed(who.mix) : null;
+  if (!who.bySentence) return say(text, who);
+  const sentences = text.split(/(?<=[.!?])\s+/);
+  const sounds = [];
+  for (const sentence of sentences) sounds.push(await say(sentence, who));
+  return joinWithGaps(sounds);
+}
 
 // One voice saying one text, higher by `pitch` (read slower, then played faster).
 async function say(text, { voice, speed, pitch }) {
@@ -87,7 +136,7 @@ for (const scene of scenes) {
     for (const [p, text] of parts.entries()) {
       const id = `${scene.id}-${l}-${p}`;
       if (!ONLY.includes(line.who) && before[id] === text) { files[id] = text; continue; } // kept as it is
-      const data = mp3(level(await say(text, CAST[line.who]), CAST[line.who].loud));
+      const data = mp3(level(await speak(text, CAST[line.who]), CAST[line.who].loud));
       writeFileSync(new URL(`${id}.mp3`, OUT), data);
       files[id] = text;
       bytes += data.length;
