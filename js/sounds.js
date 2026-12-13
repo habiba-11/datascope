@@ -327,14 +327,17 @@ export function playRecording(at = 0) {
   }
   const source = c.createBufferSource();
   source.buffer = recording;
-  // 13 Dec 2026 (Habiba: "a bit faded and lower"): quieter (was 0.7), and a soft
-  // filter takes off the sharp top of each bang, so it sounds farther away.
+  // 13 Dec 2026 (Habiba: "a bit faded and lower", then "from far away, more"):
+  // far-off sound is quieter (was 0.7), loses its sharp top (only the low
+  // rumble passes the filter), and echoes in the open sky.
   const gain = c.createGain();
-  gain.gain.value = 0.4;
+  gain.gain.value = 0.3;
   const faded = c.createBiquadFilter();
   faded.type = 'lowpass';
-  faded.frequency.value = 2500;
-  source.connect(faded).connect(gain).connect(c.destination);
+  faded.frequency.value = 1200;
+  source.connect(faded).connect(gain);
+  gain.connect(c.destination);
+  gain.connect(echoInput(c)); // the same sky echo as the made-up fireworks
   source.start(c.currentTime + at);
 }
 
