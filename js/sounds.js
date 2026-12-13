@@ -243,6 +243,27 @@ function noiseBurst(c, out, t, seconds, volume, type, from, to, pan = 0) {
   return source;
 }
 
+// Far away (13 Dec 2026, Habiba: "the fireworks from far away, the boom too"):
+// a far bang loses its sharp crack (low-pass filter, only the rumble passes),
+// its deep boom is turned down too (low-shelf: 9 dB less below 180 Hz, a soft
+// thud), it is quiet, and it echoes in the open sky. Returns the node to send
+// the sound into. My journey's recording and the made-up far fireworks use it.
+function farAway(c, volume) {
+  const dull = c.createBiquadFilter();
+  dull.type = 'lowpass';
+  dull.frequency.value = 1200;
+  const softBoom = c.createBiquadFilter();
+  softBoom.type = 'lowshelf';
+  softBoom.frequency.value = 180;
+  softBoom.gain.value = -9;
+  const gain = c.createGain();
+  gain.gain.value = volume;
+  dull.connect(softBoom).connect(gain);
+  gain.connect(c.destination);
+  gain.connect(echoInput(c));
+  return dull;
+}
+
 export function playFirework(at = 0, far = false) {
   if (!getSoundOn()) return;
   const c = audioContext();
@@ -253,15 +274,19 @@ export function playFirework(at = 0, far = false) {
   }
   try {
     const t = c.currentTime + at;
-    // Everything goes through one soft "distance" filter: far away = duller and quieter.
+    // Everything goes through one "distance" step: far away = farAway() above.
     const out = c.createGain();
-    out.gain.value = far ? 0.45 : 0.8;
-    const distance = c.createBiquadFilter();
-    distance.type = 'lowpass';
-    distance.frequency.value = far ? 1800 : 5000;
-    out.connect(distance);
-    distance.connect(c.destination);
-    distance.connect(echoInput(c));
+    if (far) {
+      out.connect(farAway(c, 0.35));
+    } else {
+      out.gain.value = 0.8;
+      const distance = c.createBiquadFilter();
+      distance.type = 'lowpass';
+      distance.frequency.value = 5000;
+      out.connect(distance);
+      distance.connect(c.destination);
+      distance.connect(echoInput(c));
+    }
 
     // Launch: a soft low thump, then an airy hiss while the rocket climbs.
     const launch = c.createOscillator();
@@ -327,17 +352,9 @@ export function playRecording(at = 0) {
   }
   const source = c.createBufferSource();
   source.buffer = recording;
-  // 13 Dec 2026 (Habiba: "a bit faded and lower", then "from far away, more"):
-  // far-off sound is quieter (was 0.7), loses its sharp top (only the low
-  // rumble passes the filter), and echoes in the open sky.
-  const gain = c.createGain();
-  gain.gain.value = 0.3;
-  const faded = c.createBiquadFilter();
-  faded.type = 'lowpass';
-  faded.frequency.value = 1200;
-  source.connect(faded).connect(gain);
-  gain.connect(c.destination);
-  gain.connect(echoInput(c)); // the same sky echo as the made-up fireworks
+  // 13 Dec 2026 (Habiba: "a bit faded and lower", "from far away, more", then
+  // "the boom too"): far away, quieter than before (was 0.7), see farAway().
+  source.connect(farAway(c, 0.3));
   source.start(c.currentTime + at);
 }
 
