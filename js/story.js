@@ -44,11 +44,12 @@ export function openStory(words, returnTo) {
   const { scenes, buttons, speakers, start } = words;
   let position = { scene: 0, line: 0 };
   let shownScene = -1;
-  // The voice files of a line, one per part (Part 65): "ask-1-0"... Only Sara has
-  // them (Part 66, Habiba: Pip and the class keep the browser's voice).
+  // The voice files of a line, one per part (Part 65): "ask-1-0"... Sara has them
+  // (Part 66), and Pip too (13 Dec 2026, Habiba: his browser voice changed from
+  // device to device). The class keeps the browser's voice.
   const voiceIds = (s, l) => {
     const { who, text, say = text } = scenes[s].lines[l];
-    if (who !== 'sara') return [];
+    if (who !== 'sara' && who !== 'pip') return [];
     return lineParts(say).map((_, p) => `${scenes[s].id}-${l}-${p}`);
   };
   loadVoiceFiles(scenes.flatMap((scene, s) => scene.lines.flatMap((_, l) => voiceIds(s, l))));

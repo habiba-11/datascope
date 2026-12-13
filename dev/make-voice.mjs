@@ -8,7 +8,8 @@
 // Run again after changing a word in data/content/story.json
 // (tests/voice-files.test.js fails until you do):
 //   npm install --no-save kokoro-js @breezystack/lamejs
-//   node dev/make-voice.mjs
+//   node dev/make-voice.mjs          (everyone)
+//   node dev/make-voice.mjs pip      (only Pip's files; the others stay as they are)
 // (The first run downloads the model, about 330 MB; it is not in the project.)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { KokoroTTS } from 'kokoro-js';
@@ -19,12 +20,18 @@ const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('assets/voice/', ROOT);
 const RATE = 24000; // Kokoro's samples per second
 
-// Who speaks with which voice: only Sara (Part 66, Habiba: Pip and the class
-// keep the browser's voice). `pitch` above 1 makes a voice higher (younger).
-// (A speech recogniser, Whisper, wrote down what it heard in every file.)
+// Who speaks with which voice (Part 66: Sara; 13 Dec 2026, Habiba: Pip too, so
+// he sounds the same on every device; the class keeps the browser's voice).
+// `pitch` above 1 makes a voice higher (younger); `speed` below 1 is slower;
+// `loud` is how loud the files are (0.15 = Sara's; Habiba: Pip "clear and loud").
+// Pip: American, clear, no rasp; Habiba chose Puck from four samples, "a bit slower".
+// (A speech recogniser, Whisper, wrote down what it heard in Sara's files.)
 const CAST = {
-  sara: { voice: 'af_heart', speed: 0.95, pitch: 1.05 },
+  sara: { voice: 'af_heart', speed: 0.95, pitch: 1.05, loud: 0.15 },
+  pip: { voice: 'am_puck', speed: 0.88, pitch: 1, loud: 0.2 },
 };
+// Who to make now: the names after the command, or everyone in the cast.
+const ONLY = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CAST);
 // What the model reads: words in CAPITALS in lowercase, so none is spelled out.
 const readable = (text) => text.replace(/\b[A-Z]{2,}\b/g, (word) => word.toLowerCase());
 
@@ -50,12 +57,12 @@ function trim(samples) {
   return samples.slice(first, last);
 }
 
-// Every file equally loud, never clipped.
-function level(samples) {
+// Every file of a speaker equally loud (`loud`), never clipped.
+function level(samples, loud) {
   const spoken = samples.filter((v) => Math.abs(v) > 0.01);
   const rms = Math.sqrt(spoken.reduce((sum, v) => sum + v * v, 0) / spoken.length);
   const peak = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0);
-  const gain = Math.min(0.15 / rms, 0.95 / peak);
+  const gain = Math.min(loud / rms, 0.95 / peak);
   return samples.map((v) => v * gain);
 }
 
@@ -71,6 +78,7 @@ function mp3(samples) {
 mkdirSync(OUT, { recursive: true });
 const { scenes } = JSON.parse(readFileSync(new URL('data/content/story.json', ROOT), 'utf8'));
 const files = {};
+const before = JSON.parse(readFileSync(new URL('voice.json', OUT), 'utf8')).files;
 let bytes = 0;
 for (const scene of scenes) {
   for (const [l, line] of scene.lines.entries()) {
@@ -78,7 +86,8 @@ for (const scene of scenes) {
     const parts = lineParts(line.say || line.text);
     for (const [p, text] of parts.entries()) {
       const id = `${scene.id}-${l}-${p}`;
-      const data = mp3(level(await say(text, CAST[line.who])));
+      if (!ONLY.includes(line.who) && before[id] === text) { files[id] = text; continue; } // kept as it is
+      const data = mp3(level(await say(text, CAST[line.who]), CAST[line.who].loud));
       writeFileSync(new URL(`${id}.mp3`, OUT), data);
       files[id] = text;
       bytes += data.length;
