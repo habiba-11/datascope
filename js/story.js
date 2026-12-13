@@ -37,6 +37,8 @@ const TICK = '<svg width="20" height="20" viewBox="0 0 20 20" aria-label="done">
 // The design's read-aloud icon (a speech bubble with lines) and its "hear again" speaker.
 const VOICE_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5 H20 V16 H12 L7 20 V16 H4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 9.5 H16 M8 12.5 H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const AGAIN_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16 8 Q19 12 16 16 M18.5 5.5 Q23 12 18.5 18.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+// A back arrow (13 Dec 2026, Habiba: top left, in place of the "Back to my code" button).
+const BACK_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 H5 M11 5 L4 12 L11 19" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MUSIC_ICON ='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18 V6 L20 4 V16" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg>';
 
 // Opens the story. `returnTo`: where the focus goes when it closes.
@@ -61,6 +63,7 @@ export function openStory(words, returnTo) {
     <div class="story-stage" id="story-stage">
       <div class="st-place" id="story-place" aria-hidden="true"></div>
       <header class="story-top">
+        <button type="button" class="story-switch story-cover-back" id="story-cover-back" aria-label="${start.back}" title="${start.back}">${BACK_ICON}</button>
         <ol class="story-trail" id="story-trail" aria-label="The 5 steps"></ol>
         <div class="story-switches">
           <button type="button" class="story-switch" id="story-sound" aria-label="Sound effects">${SOUND_ICON}</button>
@@ -100,7 +103,6 @@ export function openStory(words, returnTo) {
           <p class="story-cover-sub">${start.sub}</p>
           <button type="button" class="btn btn-main story-start m-nudge" id="story-start">${start.button}</button>
           <p class="story-cover-note">${start.soundNote}</p>
-          <button type="button" class="btn btn-quiet story-cover-back" id="story-cover-back">${start.back}</button>
         </div>
       </div>
     </div>`;

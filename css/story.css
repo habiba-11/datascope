@@ -522,11 +522,14 @@
   font-size: 26px;
 }
 
-/* 13 Dec 2026 (Habiba): a quiet way back to the code box, below the main button. */
+/* 13 Dec 2026 (Habiba): the back arrow, top left, only on the cover (it takes
+   the child back to the code box). Once the story starts, the trail is there. */
 .story-cover-back {
-  min-height: 48px;
-  padding: 0 24px;
-  font-size: 18px;
+  color: var(--color-navy);
+}
+
+.story-stage:has(.story-cover[hidden]) .story-cover-back {
+  display: none;
 }
 
 .story-cover-note {
