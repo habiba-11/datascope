@@ -5,7 +5,7 @@
 // with reduced motion, and if GSAP is missing the page still works, just still.
 // The sounds still follow the sound toggle.
 import {
-  playSound, playFirework, loadRecording, playRecording,
+  playSound, playFirework, playCheer,
 } from './sounds.js';
 import { RISE_SECONDS } from './helpers/fireworks.js';
 import { launchFirework } from './fireworks.js';
@@ -186,20 +186,19 @@ export function fireworks({ bursts = 3 } = {}) {
   for (let b = 0; b < bursts; b++) rocket(b * BURST_GAP, false);
 }
 
-// The finale on My journey. Part 61b (Habiba, 11 Nov 2026): her fireworks
-// recording, repeated for as long as the page is open (she chose "repeat").
-// Each rocket launches RISE_SECONDS before its bang, so it bursts exactly on
-// it (bang times: assets/sounds/fireworks-bangs.json, from dev/firework-bangs.mjs).
-// The sound starts a moment after the show (lead), so even the first bang
-// has its rocket, and the first rocket rises at once. It rests while the tab is hidden. Reduced motion: the recording
-// once, no rockets. Without the file: the made-up far-off loop as before.
-export const LOOP_GAP_MS = 2200; // the old loop (only without the recording)
+// The finale on My journey: fireworks for as long as the page is open (Part
+// 61b, Habiba chose "repeat"), in the rhythm of her fireworks recording (bang
+// times: assets/sounds/fireworks-bangs.json, from dev/firework-bangs.mjs).
+// 13 Dec 2026 (Habiba: "I don't like the fireworks sound"): the recording is no
+// longer played. The class's cheer from the story (fanfare and claps,
+// sounds.js playCheer) plays once instead, and the rockets are silent. The
+// first rocket rises at once. It rests while the tab is hidden. Reduced
+// motion: the cheer, no rockets. Without the bang times: one rocket every 2.2 s.
+export const LOOP_GAP_MS = 2200; // only without the bang times
 const SHOW = new URL('../assets/sounds/fireworks-bangs.json', import.meta.url);
 // 16 Nov 2026 (Habiba: "a huge silent time between the loop and each firework"):
-// the recording is 6.02 s, but its last bang is at 4.16 s, so repeating it
-// every 6.02 s left about 2.3 s of quiet. Now the next show starts so that its
-// first bang comes this long after the last bang (the tail of the old one
-// still fades out underneath).
+// the recording is 6.02 s, but its last bang is at 4.16 s, so the next show
+// starts this long after the last bang.
 export const SHOW_GAP = 0.6;
 
 // How often the show repeats (seconds): from the first bang to the last, plus the gap.
@@ -208,36 +207,23 @@ export function showPeriod(bangs) {
 }
 
 // 16 Nov 2026 (Habiba: "the fireworks are delayed in the beginning"): the bang
-// times and the recording start loading as soon as My journey starts (with a
-// preload in its HTML), not after the rest of the page is built.
+// times start loading as soon as My journey starts, not after the page is built.
 let showLoading = null;
 export function prepareFireworks() {
-  showLoading = showLoading || (async () => {
-    try {
-      const show = await (await fetch(SHOW)).json();
-      // show.file is from the site's root; this file is in js/, one folder down.
-      return (await loadRecording(new URL(`../${show.file}`, import.meta.url))) ? show : null;
-    } catch {
-      return null;
-    }
-  })();
+  showLoading = showLoading || fetch(SHOW).then((r) => r.json()).catch(() => null);
   return showLoading;
 }
 
 export async function fireworksLoop() {
   const show = await prepareFireworks();
+  playCheer();
+  if (reduceMotion()) return () => {};
   if (!show) return madeUpLoop();
-  if (reduceMotion()) {
-    playRecording(0);
-    return () => {};
-  }
-  // The sound starts just late enough for the first rocket to launch at once
-  // (11 Nov 2026, Habiba: fireworks immediately): 0.6 - 0.44 = 0.16 s.
+  // Each rocket launches RISE_SECONDS before its bang time, so the first one
+  // rises at once (the times start a little after 0).
   const lead = Math.max(0, RISE_SECONDS - show.bangs[0]);
   const playShow = () => {
     if (document.hidden) return;
-    playRecording(lead);
-    // Each rocket launches RISE_SECONDS before its bang, so it bursts on it.
     for (const bang of show.bangs) rocket(lead + bang - RISE_SECONDS, true, false);
   };
   playShow();
@@ -245,16 +231,12 @@ export async function fireworksLoop() {
   return () => clearInterval(timer);
 }
 
-// Before Part 61b: one made-up firework about every 2.2 s, far off and quiet.
+// Without the bang times: one silent rocket about every 2.2 s.
 function madeUpLoop() {
-  if (reduceMotion()) {
-    playFirework(0, true);
-    return () => {};
-  }
   const timer = setInterval(() => {
-    if (!document.hidden) rocket(0, true);
+    if (!document.hidden) rocket(0, true, false);
   }, LOOP_GAP_MS);
-  rocket(0, true);
+  rocket(0, true, false);
   return () => clearInterval(timer);
 }
 

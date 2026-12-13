@@ -398,8 +398,11 @@ const TASK_HTML = {
       <p class="number-list">${content.mistake.numbers.join(', ')}</p>
       <p>She says: <strong>"The median is ${miaSays(content.mistake.numbers)}."</strong> Is she right?</p>
       <div class="choice-row" id="mistake-choices">
-        <button class="btn choice-btn" data-answer="yes" type="button">${iconHTML('check')} Mia is right</button>
-        <button class="btn choice-btn" data-answer="no" type="button">${iconHTML('cross')} Mia is wrong</button>
+        <!-- 13 Dec 2026 (Habiba: "so many ticks"): words only. A tick picture on a
+             choice looked like "right answer"; only the answer the child gets
+             right shows a green ✓. -->
+        <button class="btn choice-btn" data-answer="yes" type="button">Mia is right</button>
+        <button class="btn choice-btn" data-answer="no" type="button">Mia is wrong</button>
       </div>
       <p class="feedback" id="mistake-feedback" hidden></p>
       <div class="sort-box" id="sort-box" hidden>
