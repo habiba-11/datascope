@@ -169,7 +169,7 @@ let burstCount = 0;
 
 // One rocket, `delay` seconds from now, in the next zone; returns nothing.
 // `sound`: true = the old bang (playFirework); 'soft' = My journey's gentle
-// whistle, pomf and twinkles, on the side where it bursts (13 Dec 2026).
+// whistle and pomf, on the side where it bursts (13 Dec 2026).
 function rocket(delay, far, sound = true) {
   const zone = BURST_ZONES[burstCount % BURST_ZONES.length];
   const between = ([from, to]) => from + Math.random() * (to - from);
