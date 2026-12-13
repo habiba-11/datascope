@@ -404,7 +404,7 @@ async function newInvestigation() {
 
 async function init() {
   if (guardJourney()) return; // not finished yet: sent to the furthest open room
-  prepareFireworks(); // the bang times load while the page is built (16 Nov 2026)
+  prepareFireworks(); // the sound loads while the page is built (16 Nov 2026)
 
   const recipe = await loadRecipe(getSelectedScenarioId());
   const { cardTitle, icon: scenarioIcon } = await loadContent(recipe.id);
@@ -441,8 +441,8 @@ async function init() {
   });
   document.getElementById('journey').append(celebrationNode(journey, code), tabs);
   // Fireworks start as soon as My journey opens, for as long as the page is
-  // open (11 Nov 2026, Habiba: before, only when every step was done), with the
-  // story's cheer once (13 Dec 2026). With reduced motion: the cheer, no rockets. The whole journey done:
+  // open (11 Nov 2026, Habiba: before, only when every step was done). With
+  // reduced motion: the recording once, no rockets. The whole journey done:
   // confetti too (Part 43b).
   fireworksLoop();
   if (journey.phasesDone === STOPS.length) confetti();

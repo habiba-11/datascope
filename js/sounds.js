@@ -58,13 +58,6 @@ export const SOUNDS = {
   whoosh: { wave: 'sine', volume: 0.05, notes: [[300, 0, 0.06], [420, 0.04, 0.06], [560, 0.08, 0.06], [740, 0.12, 0.07], [960, 0.16, 0.1]] },
   // Every badge that lands in the backpack: a soft "pop" in.
   badgeLand: { wave: 'sine', volume: 0.15, notes: [[440, 0, 0.08], [880, 0.06, 0.2]] },
-  // The story's fanfare when the class says "Hooray!": four notes up, then sparkles.
-  fanfare: {
-    wave: 'triangle',
-    volume: 0.12,
-    notes: [[523, 0, 0.18], [659, 0.13, 0.18], [784, 0.26, 0.18], [1047, 0.39, 0.7],
-      ...Array.from({ length: 6 }, (_, i) => [1500 + i * 220, 0.55 + i * 0.07, 0.12, 0.05])],
-  },
 };
 
 // The browser may keep sound "asleep" on a page until the child taps it. Each
@@ -303,129 +296,46 @@ export function playFirework(at = 0, far = false) {
   }
 }
 
-// ---------- My journey's party (13 Dec 2026, Habiba) ----------
-// Habiba: "add cheering sounds and firework sounds that are not very loud and
-// nice, be creative"; then "no bling sounds and no Hooray: clapping hands and
-// a cheer like woooooo"). The fireworks recording of Part 61b is gone. Two parts:
-// - The cheer, once: a pretend class going "Woooo!" (assets/sounds/cheer.mp3,
-//   made by dev/make-cheer.mjs) and a round of applause from many hands.
-// - Each firework: a soft rising whistle and a gentle "pomf", on the rocket's side.
-// If the browser has not allowed sound on this page yet (no tap), the cheer
-// comes with the child's first tap; a firework before that is skipped.
-const CHEER_FILE = new URL('../assets/sounds/cheer.mp3', import.meta.url);
-let cheerLoading = null;
+// ---------- Part 61b (Habiba, 11 Nov 2026): her fireworks recording ----------
+// My journey's fireworks play a real recording (assets/sounds/fireworks.mp3).
+// It is loaded and decoded once; motion.js times each rocket to its bang
+// (the bang times: assets/sounds/fireworks-bangs.json, made by
+// dev/firework-bangs.mjs). The Sound switch still silences it.
+let recording = null;
 
-// Loads and unpacks the class's cheer once (it works before any tap).
-export function loadCheer() {
-  cheerLoading = cheerLoading || (async () => {
-    try {
-      const c = audioContext();
-      return c ? await c.decodeAudioData(await (await fetch(CHEER_FILE)).arrayBuffer()) : null;
-    } catch {
-      return null; // no file or no decoder: the applause still plays
-    }
-  })();
-  return cheerLoading;
+export async function loadRecording(url) {
+  const c = audioContext();
+  if (!c) return null;
+  try {
+    const bytes = await (await fetch(url)).arrayBuffer();
+    recording = await c.decodeAudioData(bytes);
+    return recording;
+  } catch {
+    return null; // no file or no decoder: the fireworks still show
+  }
 }
 
-export function playCheer() {
-  if (!getSoundOn()) return;
+// Plays the recording `at` seconds from now (once). Skipped, never late, if
+// sound is off or the browser has not allowed sound yet (no tap on this page).
+export function playRecording(at = 0) {
+  if (!recording || !getSoundOn()) return;
   const c = audioContext();
   if (!c) return;
-  if (c.state === 'running') {
-    cheerNow();
+  if (c.state !== 'running') {
+    c.resume().catch(() => {});
     return;
   }
-  c.resume().then(() => (c.state === 'running' ? cheerNow() : cheerOnTap())).catch(cheerOnTap);
-}
-
-async function cheerNow() {
-  const voices = await loadCheer();
-  if (!getSoundOn() || audio.state !== 'running') return;
-  if (voices) {
-    const source = audio.createBufferSource();
-    source.buffer = voices;
-    const gain = audio.createGain();
-    gain.gain.value = 0.45; // a happy class, not a loud one
-    source.connect(gain).connect(audio.destination);
-    source.start(audio.currentTime + 0.1);
-  }
-  playApplause(0, 3);
-}
-
-// The first tap wakes the sound (the listener near the top of this file);
-// the cheer follows a moment later.
-function cheerOnTap() {
-  globalThis.document?.addEventListener('pointerdown', () => {
-    setTimeout(() => { if (getSoundOn() && audioContext()?.state === 'running') cheerNow(); }, 60);
-  }, { once: true });
-}
-
-// Applause: many hands, each clap a tiny burst of noise at its own pitch and
-// place (left or right). Lots at first, then fewer and softer, for `seconds`.
-export function playApplause(at = 0, seconds = 2.4) {
-  if (!getSoundOn() || audio?.state !== 'running') return;
-  try {
-    const t = audio.currentTime + at;
-    for (let i = 0; i < 70; i++) {
-      const when = seconds * Math.random() ** 1.6; // more claps near the start
-      const fade = 1 - when / seconds;
-      const pitch = 1100 + Math.random() * 1600;
-      noiseBurst(audio, audio.destination, t + when, 0.05, 0.05 + 0.07 * fade, 'bandpass', pitch, pitch * 0.7, Math.random() * 1.4 - 0.7);
-    }
-  } catch {
-    // No sound support.
-  }
-}
-
-// One gentle firework (a whistle and a pomf, no bang): `at` seconds from now the rocket goes up, and it
-// bursts FIREWORK_RISE later. `pan`: -1 left to 1 right (where it bursts).
-export function playSoftFirework(at = 0, pan = 0) {
-  if (!getSoundOn()) return;
-  const c = audioContext();
-  if (!c || c.state !== 'running') return; // no tap yet: skipped, never late
-  try {
-    const t = c.currentTime + at;
-    const boom = t + FIREWORK_RISE;
-    const out = c.createGain();
-    out.gain.value = 0.6;
-    let node = out;
-    if (c.createStereoPanner) {
-      const panner = c.createStereoPanner();
-      panner.pan.value = pan * 0.8;
-      node = out.connect(panner);
-    }
-    node.connect(c.destination);
-    node.connect(echoInput(c)); // the open sky
-
-    // The whistle: a soft tone sliding up while the rocket climbs.
-    const whistle = c.createOscillator();
-    const whistleGain = c.createGain();
-    whistle.frequency.setValueAtTime(700, t);
-    whistle.frequency.exponentialRampToValueAtTime(1500, boom);
-    whistleGain.gain.setValueAtTime(0.0001, t);
-    whistleGain.gain.exponentialRampToValueAtTime(0.025, t + 0.15);
-    whistleGain.gain.exponentialRampToValueAtTime(0.0001, boom);
-    whistle.connect(whistleGain).connect(out);
-    whistle.start(t);
-    whistle.stop(boom + 0.05);
-
-    // The pomf: a soft, round puff (no bang).
-    noiseBurst(c, out, boom, 0.35, 0.14, 'lowpass', 700, 150);
-    const puff = c.createOscillator();
-    const puffGain = c.createGain();
-    puff.frequency.setValueAtTime(120, boom);
-    puff.frequency.exponentialRampToValueAtTime(55, boom + 0.3);
-    puffGain.gain.setValueAtTime(0.0001, boom);
-    puffGain.gain.exponentialRampToValueAtTime(0.12, boom + 0.01);
-    puffGain.gain.exponentialRampToValueAtTime(0.0001, boom + 0.35);
-    puff.connect(puffGain).connect(out);
-    puff.start(boom);
-    puff.stop(boom + 0.4);
-
-  } catch {
-    // No sound support: the fireworks still show.
-  }
+  const source = c.createBufferSource();
+  source.buffer = recording;
+  // 13 Dec 2026 (Habiba: "a bit faded and lower"): quieter (was 0.7), and a soft
+  // filter takes off the sharp top of each bang, so it sounds farther away.
+  const gain = c.createGain();
+  gain.gain.value = 0.4;
+  const faded = c.createBiquadFilter();
+  faded.type = 'lowpass';
+  faded.frequency.value = 2500;
+  source.connect(faded).connect(gain).connect(c.destination);
+  source.start(c.currentTime + at);
 }
 
 // Returns { stop() }: a sound whose picture goes away early (the stars of a

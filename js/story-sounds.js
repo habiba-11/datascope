@@ -21,8 +21,12 @@ const EFFECTS = {
   // The die rolls: the Chance Lab's own sound, in step with its motion (Part 66).
   roll: (at) => playTune({ ...SOUNDS.roll, notes: SOUNDS.roll.notes.map(([f, start, length]) => [f, at + start, length]) }),
   stamp: () => playSound('stamp'),
-  // The fanfare (its notes are in sounds.js; My journey's cheer uses it too).
-  fanfare: (at) => playTune({ ...SOUNDS.fanfare, notes: SOUNDS.fanfare.notes.map(([f, start, ...rest]) => [f, at + start, ...rest]) }),
+  fanfare: (at) => playTune({
+    wave: 'triangle',
+    volume: 0.12,
+    notes: [[523, at, 0.18], [659, at + 0.13, 0.18], [784, at + 0.26, 0.18], [1047, at + 0.39, 0.7],
+      ...Array.from({ length: 6 }, (_, i) => [1500 + i * 220, at + 0.55 + i * 0.07, 0.12, 0.05])],
+  }),
   clap: (at) => playClaps(at),
   chime: (at) => playTune({ wave: 'sine', volume: 0.1, notes: [523, 659, 784, 1047, 1318].map((f, i) => [f, at + i * 0.09, 0.3]) }),
 };
