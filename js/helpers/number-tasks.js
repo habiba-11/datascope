@@ -80,7 +80,7 @@ export function revealMessage(kind, guess, stats) {
   if (kind === 'category') {
     const top = stats.mode.join(' and ');
     return stats.mode.includes(guess)
-      ? `:check: Yes! Most kids picked ${top}. That is the mode.`
+      ? `Yes! Most kids picked ${top}. That is the mode.`
       : `Most kids picked ${top}, not ${guess}. That is the mode.`;
   }
 

@@ -250,6 +250,9 @@ const timesIn = (list, value) => list.filter((v) => v === value).length;
 
 // A multiple-choice question the child can retry: a wrong answer shows a
 // kind hint, the right answer shows the explanation and calls onCorrect().
+// 13 Dec 2026 (Habiba): the picked answer turns green if it is right, red if
+// it is wrong (css/tasks.css .is-right / .is-wrong); no extra ✓, and the
+// feedback has no pictures. The words "Yes!" / "Not quite" say it too.
 // `task` names it in the reasoning log (correct / after-hint / incorrect).
 function wireRetryChoices(container, feedback, { task, isCorrect, correctText, hintText, onCorrect }) {
   const buttons = container.querySelectorAll('.choice-btn');
@@ -260,7 +263,10 @@ function wireRetryChoices(container, feedback, { task, isCorrect, correctText, h
   // (Part 60e) shows it again without logging or cheering.
   function markSolved(btn, { quiet = false } = {}) {
     solved = true;
-    buttons.forEach((b) => b.classList.toggle('active', b === btn));
+    buttons.forEach((b) => {
+      b.classList.remove('is-wrong');
+      b.classList.toggle('is-right', b === btn);
+    });
     show(feedback, correctText);
     memory.solved[task] = true;
     if (!quiet) {
@@ -274,12 +280,10 @@ function wireRetryChoices(container, feedback, { task, isCorrect, correctText, h
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       if (solved) return;
-      buttons.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-
       if (isCorrect(btn.dataset.answer)) {
         markSolved(btn);
       } else {
+        buttons.forEach((b) => b.classList.toggle('is-wrong', b === btn));
         show(feedback, typeof hintText === 'function' ? hintText() : hintText);
         tracker.wrong();
         encourage(feedback);
@@ -398,11 +402,8 @@ const TASK_HTML = {
       <p class="number-list">${content.mistake.numbers.join(', ')}</p>
       <p>She says: <strong>"The median is ${miaSays(content.mistake.numbers)}."</strong> Is she right?</p>
       <div class="choice-row" id="mistake-choices">
-        <!-- 13 Dec 2026 (Habiba: "so many ticks"): words only. A tick picture on a
-             choice looked like "right answer"; only the answer the child gets
-             right shows a green ✓. -->
-        <button class="btn choice-btn" data-answer="yes" type="button">Mia is right</button>
-        <button class="btn choice-btn" data-answer="no" type="button">Mia is wrong</button>
+        <button class="btn choice-btn" data-answer="yes" type="button">${iconHTML('check')} Mia is right</button>
+        <button class="btn choice-btn" data-answer="no" type="button">${iconHTML('cross')} Mia is wrong</button>
       </div>
       <p class="feedback" id="mistake-feedback" hidden></p>
       <div class="sort-box" id="sort-box" hidden>
@@ -646,8 +647,8 @@ const TASK_SETUP = {
     wireRetryChoices(document.getElementById('mistake-choices'), document.getElementById('mistake-feedback'), {
       task: 'find-mias-mistake',
       isCorrect: (answer) => answer === (miaSays(numbers) === median(numbers) ? 'yes' : 'no'),
-      correctText: ':check: Right! Mia forgot to put the numbers in order first.',
-      hintText: ':cross: Not quite. What must we do first to find the median?',
+      correctText: 'Right! Mia forgot to put the numbers in order first.',
+      hintText: 'Not quite. What must we do first to find the median?',
       // Then the child sorts the cards themselves; the task is done once sorted.
       onCorrect: ({ quiet }) => {
         stage.mistake = 'sort';
@@ -684,8 +685,8 @@ const TASK_SETUP = {
     wireRetryChoices(document.getElementById('mode-choices'), document.getElementById('mode-feedback'), {
       task: 'real-life-mode',
       isCorrect: (answer) => asAnswer(answer) === theMode,
-      correctText: `:check: Yes! ${theMode} comes up ${timesIn(list, theMode)} times. That's more than any other. It is the mode.`,
-      hintText: ':cross: Not quite. Count how many times each one comes up.',
+      correctText: `Yes! ${theMode} comes up ${timesIn(list, theMode)} times. That's more than any other. It is the mode.`,
+      hintText: 'Not quite. Count how many times each one comes up.',
       onCorrect: () => {
         if (realLife.medianQuestion) document.getElementById('median-question').hidden = false;
         else markComplete(n);
@@ -710,13 +711,13 @@ const TASK_SETUP = {
     }, {
       pickCentre: (index, value, isCentre) => {
         if (isCentre) {
-          show(feedback, `:check: Yes! ${value} is in the centre: ${side} cards on each side. It is the median.`);
+          show(feedback, `Yes! ${value} is in the centre: ${side} cards on each side. It is the median.`);
           memory.texts.median = feedback.textContent;
           tracker.solved();
           cheer(feedback);
           markComplete(n);
         } else {
-          show(feedback, ':cross: Not quite. The centre has the same number of cards on each side. Count them!');
+          show(feedback, 'Not quite. The centre has the same number of cards on each side. Count them!');
           tracker.wrong();
           encourage(feedback);
         }
@@ -730,8 +731,8 @@ const TASK_SETUP = {
     wireRetryChoices(document.getElementById('why-choices'), document.getElementById('why-feedback'), {
       task: 'why-no-mean',
       isCorrect: (answer) => options[Number(answer)].correct,
-      correctText: ':check: Yes! We can only add up numbers. For words, we use the mode.',
-      hintText: ":cross: Not quite. Can you add 'Football' + 'Tag'?",
+      correctText: 'Yes! We can only add up numbers. For words, we use the mode.',
+      hintText: "Not quite. Can you add 'Football' + 'Tag'?",
       onCorrect: () => markComplete(n),
     });
   },
@@ -743,8 +744,8 @@ const TASK_SETUP = {
     wireRetryChoices(document.getElementById('range-choices'), document.getElementById('range-feedback'), {
       task: 'compare-range',
       isCorrect: (answer) => answer === wider,
-      correctText: `:check: Yes! ${wider}'s range is ${big}. ${narrower}'s range is only ${small}. The mean alone hides this!`,
-      hintText: ':cross: Not quite. Look at the range of each class.',
+      correctText: `Yes! ${wider}'s range is ${big}. ${narrower}'s range is only ${small}. The mean alone hides this!`,
+      hintText: 'Not quite. Look at the range of each class.',
       onCorrect: () => markComplete(n),
     });
   },

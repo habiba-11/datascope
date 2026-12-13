@@ -13,11 +13,11 @@ const sentence = ({ label, text }) => withoutIcons(`${label} ${text}`);
 test('Fix 1: 3 short rows that name the right letter, the WHEN words and the pushy words', () => {
   const rows = choiceExplanation({ goodFirst: false, whenWhy: 'everyone answers about the same night.', whenWords: 'last night', pushyWords: '"Isn\'t" and "bad"' });
   assert.equal(rows.length, 3);
-  assert.equal(rows[0].label, ':check: Yes! B is better.');
+  assert.equal(rows[0].label, 'Yes! B is better.');
   assert.equal(sentence(rows[1]), 'WHEN: "last night", so everyone answers about the same night.');
   assert.equal(sentence(rows[2]), 'Not pushy: A uses "Isn\'t" and "bad". They push you to one answer.');
-  assert.match(rows[1].label, /^:clock:/);
-  assert.match(rows[2].label, /^:scales:/);
+  assert.equal(rows[1].label, 'WHEN:'); // no pictures in the explanation (13 Dec 2026)
+  assert.equal(rows[2].label, 'Not pushy:');
 });
 
 test('Fix 1: every scenario\'s WHEN words are in the good question, and its pushy words in the other one', () => {

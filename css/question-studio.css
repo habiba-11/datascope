@@ -134,11 +134,12 @@
 }
 
 /* Right: green with a tick; not quite: greyed out (the words say it too). */
-.fixit-choice.correct { background: #E4F7E8; border-color: var(--color-btn-main-bg); }
-.fixit-choice.correct .fixit-letter { background: var(--color-btn-main-bg); color: #fff; }
-.fixit-choice.correct::after { content: '✓'; margin-left: auto; font-size: 26px; color: var(--color-btn-main-bg); }
-.fixit-choice.wrong { opacity: 0.55; }
-.fixit-choice.correct:disabled { opacity: 1; } /* the right answer stays bright */
+/* 13 Dec 2026 (Habiba): like every answer, green if right, red if wrong, no extra ✓
+   (the feedback says "Yes!" or "Not quite"). Both stay bright when they can no longer be tapped. */
+.fixit-choice.correct { background: var(--color-explore); }
+.fixit-choice.wrong { background: var(--color-ask); }
+.fixit-choice.correct:disabled,
+.fixit-choice.wrong:disabled { opacity: 1; }
 
 /* Fix 2: the box, ONE tip and the checklist on the left; a good example on the right. */
 .fixit-layout {

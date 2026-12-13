@@ -6,7 +6,8 @@ const PICKABLE = '.choice-btn, .certainty-btn, .scenario-card, .device-card';
 function sync(element) {
   // Choice cards that are radios (js/choices.js) say "checked" themselves.
   if (element.getAttribute('role') === 'radio') return;
-  const picked = element.classList.contains('active') || element.classList.contains('selected');
+  // is-right / is-wrong: an answer picked and marked green or red (13 Dec 2026).
+  const picked = ['active', 'selected', 'is-right', 'is-wrong'].some((name) => element.classList.contains(name));
   if (element.getAttribute('aria-pressed') !== String(picked)) {
     element.setAttribute('aria-pressed', String(picked));
   }

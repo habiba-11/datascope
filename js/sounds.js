@@ -303,12 +303,32 @@ export function playFirework(at = 0, far = false) {
   }
 }
 
-// ---------- The cheer (13 Dec 2026, Habiba) ----------
-// My journey's fireworks used to play a fireworks recording (Part 61b). Habiba:
-// "I want it like the cheering in the story": now they cheer like the class
-// after Sara's "Hooray!", the story's fanfare and claps (js/story-sounds.js
-// uses the same two). Played once. If the browser has not allowed sound on
-// this page yet (no tap), the cheer comes with the child's first tap.
+// ---------- My journey's party (13 Dec 2026, Habiba) ----------
+// Habiba: "add cheering sounds and firework sounds that are not very loud and
+// nice, be creative" (the fireworks recording of Part 61b is gone). Two parts:
+// - The cheer, once: the story's fanfare (softer), a pretend class shouting
+//   "Hooray! Yay! Woo-hoo!" (assets/sounds/cheer.mp3, made by dev/make-cheer.mjs)
+//   and a round of applause from many hands.
+// - Each firework: a soft rising whistle, a gentle "pomf" and a sprinkle of
+//   twinkles (notes that always sound nice together), on the rocket's side.
+// If the browser has not allowed sound on this page yet (no tap), the cheer
+// comes with the child's first tap; a firework before that is skipped.
+const CHEER_FILE = new URL('../assets/sounds/cheer.mp3', import.meta.url);
+let cheerLoading = null;
+
+// Loads and unpacks the class's cheer once (it works before any tap).
+export function loadCheer() {
+  cheerLoading = cheerLoading || (async () => {
+    try {
+      const c = audioContext();
+      return c ? await c.decodeAudioData(await (await fetch(CHEER_FILE)).arrayBuffer()) : null;
+    } catch {
+      return null; // no file or no decoder: the fanfare and applause still play
+    }
+  })();
+  return cheerLoading;
+}
+
 export function playCheer() {
   if (!getSoundOn()) return;
   const c = audioContext();
@@ -320,9 +340,19 @@ export function playCheer() {
   c.resume().then(() => (c.state === 'running' ? cheerNow() : cheerOnTap())).catch(cheerOnTap);
 }
 
-function cheerNow() {
-  playSound('fanfare');
-  playClaps(0.1);
+async function cheerNow() {
+  const voices = await loadCheer();
+  if (!getSoundOn() || audio.state !== 'running') return;
+  play({ ...SOUNDS.fanfare, volume: 0.07 }); // the story's fanfare, softer
+  if (voices) {
+    const source = audio.createBufferSource();
+    source.buffer = voices;
+    const gain = audio.createGain();
+    gain.gain.value = 0.45; // a happy class, not a loud one
+    source.connect(gain).connect(audio.destination);
+    source.start(audio.currentTime + 0.15);
+  }
+  playApplause(0.25);
 }
 
 // The first tap wakes the sound (the listener near the top of this file);
@@ -331,6 +361,89 @@ function cheerOnTap() {
   globalThis.document?.addEventListener('pointerdown', () => {
     setTimeout(() => { if (getSoundOn() && audioContext()?.state === 'running') cheerNow(); }, 60);
   }, { once: true });
+}
+
+// Applause: many hands, each clap a tiny burst of noise at its own pitch and
+// place (left or right). Lots at first, then fewer and softer, for `seconds`.
+export function playApplause(at = 0, seconds = 2.4) {
+  if (!getSoundOn() || audio?.state !== 'running') return;
+  try {
+    const t = audio.currentTime + at;
+    for (let i = 0; i < 70; i++) {
+      const when = seconds * Math.random() ** 1.6; // more claps near the start
+      const fade = 1 - when / seconds;
+      const pitch = 1100 + Math.random() * 1600;
+      noiseBurst(audio, audio.destination, t + when, 0.05, 0.05 + 0.07 * fade, 'bandpass', pitch, pitch * 0.7, Math.random() * 1.4 - 0.7);
+    }
+  } catch {
+    // No sound support.
+  }
+}
+
+// The twinkles' notes (a major pentatonic, high): any of them sound nice together.
+const TWINKLE_NOTES = [1568, 1760, 2093, 2349, 2637, 3136];
+
+// One gentle firework: `at` seconds from now the rocket goes up, and it
+// bursts FIREWORK_RISE later. `pan`: -1 left to 1 right (where it bursts).
+export function playSoftFirework(at = 0, pan = 0) {
+  if (!getSoundOn()) return;
+  const c = audioContext();
+  if (!c || c.state !== 'running') return; // no tap yet: skipped, never late
+  try {
+    const t = c.currentTime + at;
+    const boom = t + FIREWORK_RISE;
+    const out = c.createGain();
+    out.gain.value = 0.6;
+    let node = out;
+    if (c.createStereoPanner) {
+      const panner = c.createStereoPanner();
+      panner.pan.value = pan * 0.8;
+      node = out.connect(panner);
+    }
+    node.connect(c.destination);
+    node.connect(echoInput(c)); // the open sky
+
+    // The whistle: a soft tone sliding up while the rocket climbs.
+    const whistle = c.createOscillator();
+    const whistleGain = c.createGain();
+    whistle.frequency.setValueAtTime(700, t);
+    whistle.frequency.exponentialRampToValueAtTime(1500, boom);
+    whistleGain.gain.setValueAtTime(0.0001, t);
+    whistleGain.gain.exponentialRampToValueAtTime(0.025, t + 0.15);
+    whistleGain.gain.exponentialRampToValueAtTime(0.0001, boom);
+    whistle.connect(whistleGain).connect(out);
+    whistle.start(t);
+    whistle.stop(boom + 0.05);
+
+    // The pomf: a soft, round puff (no bang).
+    noiseBurst(c, out, boom, 0.35, 0.14, 'lowpass', 700, 150);
+    const puff = c.createOscillator();
+    const puffGain = c.createGain();
+    puff.frequency.setValueAtTime(120, boom);
+    puff.frequency.exponentialRampToValueAtTime(55, boom + 0.3);
+    puffGain.gain.setValueAtTime(0.0001, boom);
+    puffGain.gain.exponentialRampToValueAtTime(0.12, boom + 0.01);
+    puffGain.gain.exponentialRampToValueAtTime(0.0001, boom + 0.35);
+    puff.connect(puffGain).connect(out);
+    puff.start(boom);
+    puff.stop(boom + 0.4);
+
+    // The twinkles: 5 little bells as the sparks spread.
+    for (let i = 0; i < 5; i++) {
+      const when = boom + 0.12 + i * 0.09 + Math.random() * 0.05;
+      const bell = c.createOscillator();
+      const bellGain = c.createGain();
+      bell.frequency.value = TWINKLE_NOTES[Math.floor(Math.random() * TWINKLE_NOTES.length)];
+      bellGain.gain.setValueAtTime(0.0001, when);
+      bellGain.gain.exponentialRampToValueAtTime(0.03, when + 0.01);
+      bellGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.3);
+      bell.connect(bellGain).connect(out);
+      bell.start(when);
+      bell.stop(when + 0.35);
+    }
+  } catch {
+    // No sound support: the fireworks still show.
+  }
 }
 
 // Returns { stop() }: a sound whose picture goes away early (the stars of a

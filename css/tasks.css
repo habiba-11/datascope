@@ -24,6 +24,19 @@
   background: var(--accent, var(--color-explore));
 }
 
+/* An answer with a right and a wrong (13 Dec 2026, Habiba): the picked answer
+   turns green if it is right, red if it is wrong. No extra ✓: the feedback
+   under it says "Yes!" or "Not quite" in words. */
+.choice-btn.is-right {
+  background: var(--color-explore);
+  border-color: var(--color-navy);
+}
+
+.choice-btn.is-wrong {
+  background: var(--color-ask);
+  border-color: var(--color-navy);
+}
+
 /* The certainty scale (helpers/certainty.js): a kid gloss under each word ("50-50").
    Shared by Chance Lab and Evidence Board. */
 .certainty-gloss {
