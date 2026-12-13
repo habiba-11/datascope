@@ -475,7 +475,7 @@
 /* The goal (the outcome we track): a gold frame and a soft gold card, plus its star and words. */
 .outcome-card.goal {
   background: var(--color-plan-light);
-  box-shadow: 0 4px 0 var(--color-navy), 0 0 0 4px var(--color-gold);
+  box-shadow: 0 4px 0 var(--color-navy), 0 0 0 4px var(--color-gold), 0 4px 0 4px var(--color-gold); /* round the shadow too */
 }
 
 .outcome-name {

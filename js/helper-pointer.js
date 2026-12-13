@@ -57,10 +57,15 @@ function pointAt({ id, button }) {
     requestAnimationFrame(follow);
   };
   requestAnimationFrame(follow);
-  setTimeout(() => {
+  // It goes after a few seconds, or at once when the child taps the button
+  // (13 Dec 2026, Habiba: "Stuck?" stayed after pressing "Show me examples").
+  const hide = () => {
     pointer.remove();
     button.classList.remove('helper-glow');
-  }, SHOW_MS);
+    button.removeEventListener('click', hide);
+  };
+  button.addEventListener('click', hide);
+  setTimeout(hide, SHOW_MS);
 }
 
 // Points at these helpers now, and Pip says a line. `auto`: false when asked again.

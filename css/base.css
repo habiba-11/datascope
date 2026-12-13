@@ -440,7 +440,8 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 
 .likely-scale .certainty-btn.active {
   transform: translateY(-6px);
-  box-shadow: 0 10px 0 var(--color-navy), 0 0 0 4px #FFFFFF, 0 0 0 7px var(--color-navy);
+  /* the ring goes round the 10px shadow too (13 Dec 2026, same on every side) */
+  box-shadow: 0 10px 0 var(--color-navy), 0 0 0 4px #FFFFFF, 0 10px 0 4px #FFFFFF, 0 0 0 7px var(--color-navy), 0 10px 0 7px var(--color-navy);
 }
 
 @media (max-width: 860px) {
