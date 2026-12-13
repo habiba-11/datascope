@@ -3,7 +3,8 @@
     "title": "Meet Sara, a young investigator!",
     "sub": "Watch her story. Then it is YOUR turn.",
     "button": "Start the story",
-    "soundNote": "Sound is on. Use the buttons at the top to change it."
+    "soundNote": "Sound is on. Use the buttons at the top to change it.",
+    "back": "Back to my code"
   },
   "speakers": { "pip": "Pip", "sara": "Sara", "kids": "The class" },
   "buttons": {

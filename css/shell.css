@@ -322,16 +322,6 @@
   to { transform: scaleX(1); }
 }
 
-/* Read by screen readers, not shown on screen. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* Shown on every room while the teacher's "open all rooms" preview is on. */
 .preview-banner {
   margin: 0 24px 12px;

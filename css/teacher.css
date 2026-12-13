@@ -244,16 +244,6 @@ h2 {
   font-family: var(--font-heading);
 }
 
-/* Read by screen readers, not shown (e.g. the "Open" column heading). */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* On a tablet the claim column is left out (it is on the child's page), so
    the Open button always fits without scrolling sideways. */
 @media (max-width: 900px) {

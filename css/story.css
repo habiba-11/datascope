@@ -71,6 +71,7 @@
   inset: 0 0 auto;
   height: 64px; /* 11 Nov 2026: was 72; the trail sits higher, clear of the room */
   padding: 0 28px;
+  z-index: 11; /* 13 Dec 2026: above the cover (10), so the switches work there too */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -519,6 +520,13 @@
   min-height: 60px;
   padding: 0 36px;
   font-size: 26px;
+}
+
+/* 13 Dec 2026 (Habiba): a quiet way back to the code box, below the main button. */
+.story-cover-back {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 18px;
 }
 
 .story-cover-note {

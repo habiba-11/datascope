@@ -99,6 +99,7 @@ export function openStory(words, returnTo) {
           <p class="story-cover-sub">${start.sub}</p>
           <button type="button" class="btn btn-main story-start m-nudge" id="story-start">${start.button}</button>
           <p class="story-cover-note">${start.soundNote}</p>
+          <button type="button" class="btn btn-quiet story-cover-back" id="story-cover-back">${start.back}</button>
         </div>
       </div>
     </div>`;
@@ -325,6 +326,8 @@ export function openStory(words, returnTo) {
     soundsFor(scenes[0].lines[0], true);
     get('story-next').focus();
   });
+  // 13 Dec 2026 (Habiba): back to the start page, where the child types their code.
+  get('story-cover-back').addEventListener('click', close);
   get('story-next').addEventListener('click', () => {
     const next = nextPosition(scenes, position);
     if (next) goTo(next);

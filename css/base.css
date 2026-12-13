@@ -527,3 +527,15 @@ h2 .ds-icon,
   0% { transform: translateX(-110%); }
   40%, 100% { transform: translateX(110%); }
 }
+
+/* Read by screen readers, not shown on screen. (13 Dec 2026: moved here from
+   shell.css and teacher.css, because the start page loads neither, so the
+   Wardrobe's hidden "(wearing)" showed on screen.) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
