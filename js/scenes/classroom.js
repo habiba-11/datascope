@@ -44,10 +44,61 @@ function whiteboard() {
   <rect x="440" y="266" width="420" height="10" rx="3" fill="#B0BEC9" stroke="#8A9BAD" stroke-width="1.5"/>${pens}`;
 }
 
+// Part 78 (Habiba: the Data Hub looked bare): survey things where the card
+// does not hide them. On the window sill a vote box (an answer card going in),
+// a clipboard with ticks and a pencil cup; a tally chart pinned under the
+// window; a checklist hanging in the right margin. Only in the room, not the story.
+const TICK = (x, y) => `<path d="M${x} ${y} l3 3 l6 -6" fill="none" stroke="#2F8A4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+// n tally marks from (x, y): groups of 4 strokes with a 5th across them.
+function tally(n, x, y) {
+  let marks = '';
+  for (let i = 0; i < n; i++) {
+    const group = Math.floor(i / 5);
+    const left = x + group * 34;
+    if (i % 5 === 4) marks += `<path d="M${left - 3} ${y + 7} L${left + 22} ${y + 1}"/>`;
+    else marks += `<path d="M${left + (i % 5) * 6} ${y} V${y + 8}"/>`;
+  }
+  return `<g stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round">${marks}</g>`;
+}
+
+function surveyThings() {
+  const rows = [['#FF7A6B', 7], ['#38B6FF', 4], ['#4CC26B', 9]]
+    .map(([colour, n], i) => `<circle cx="44" cy="${302 + i * 13}" r="4.5" fill="${colour}" stroke="${NAVY}" stroke-width="1.4"/>${tally(n, 58, 298 + i * 13)}`).join('');
+  const checklist = [0, 1, 2].map((i) => `<rect x="-11" y="${-14 + i * 12}" width="8" height="8" rx="1.5" fill="#fff" stroke="${NAVY}" stroke-width="1.4"/>${i < 2 ? TICK(-10, -10 + i * 12) : ''}<path d="M1 ${-10 + i * 12} H12" stroke="#9AA8B6" stroke-width="2" stroke-linecap="round"/>`).join('');
+  return `
+  <g transform="translate(74 262)">
+    <rect x="8" y="-46" width="24" height="30" rx="2" fill="#fff" stroke="${NAVY}" stroke-width="1.6" transform="rotate(-8 20 -30)"/>
+    ${TICK(15, -36)}
+    <rect x="0" y="-30" width="42" height="30" rx="4" fill="#38B6FF" stroke="${NAVY}" stroke-width="2"/>
+    <rect x="8" y="-31" width="26" height="4" rx="2" fill="${NAVY}"/>
+    <circle cx="21" cy="-13" r="7" fill="#fff" stroke="${NAVY}" stroke-width="1.4"/>${TICK(17, -14)}</g>
+  <g transform="translate(132 262) rotate(-7)">
+    <rect x="0" y="-44" width="30" height="42" rx="4" fill="#C98B50" stroke="${NAVY}" stroke-width="1.8"/>
+    <rect x="4" y="-38" width="22" height="32" rx="2" fill="#fff"/>
+    <rect x="9" y="-47" width="12" height="7" rx="2" fill="#B0BEC9" stroke="${NAVY}" stroke-width="1.4"/>
+    ${TICK(7, -31)}${TICK(7, -21)}${TICK(7, -11)}
+    <path d="M17 -30 H23 M17 -20 H23 M17 -10 H23" stroke="#9AA8B6" stroke-width="2" stroke-linecap="round"/></g>
+  <g transform="translate(176 262)">
+    <path d="M3 -14 L6 -40 M10 -14 L12 -44 M16 -14 L19 -38" stroke-width="4" stroke-linecap="round" stroke="#FFC531"/>
+    <path d="M10 -14 L12 -44" stroke="#FF7A6B" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0 -18 H22 L20 0 H2Z" fill="#A596FF" stroke="${NAVY}" stroke-width="1.8" stroke-linejoin="round"/></g>
+  <g>
+    <rect x="26" y="286" width="130" height="48" rx="5" fill="#fff" stroke="${NAVY}" stroke-width="1.8"/>
+    <circle cx="36" cy="292" r="3.5" fill="#FF7A6B"/><circle cx="146" cy="292" r="3.5" fill="#FFC531"/>
+    ${rows}</g>
+  <g transform="translate(939 210)">
+    <circle cx="0" cy="-40" r="3" fill="#8C5B2D"/>
+    <path d="M0 -40 L-12 -24 M0 -40 L12 -24" stroke="#8C5B2D" stroke-width="1.6"/>
+    <rect x="-17" y="-26" width="34" height="46" rx="4" fill="#C98B50" stroke="${NAVY}" stroke-width="1.8"/>
+    <rect x="-13" y="-20" width="26" height="36" rx="2" fill="#fff"/>
+    ${checklist}</g>`;
+}
+
 // `area`: the edges to draw to (STAGE, or wider in the story).
 // `look` (Part 77): the wall and wainscot gradients; the Data Hub uses the
 // Collect blue ones, the story keeps the cream classroom.
-export function classroom(area = STAGE, look = { wall: 'ds-wall', wains: 'ds-wains' }) {
+export function classroom(area = STAGE, look = { wall: 'ds-wall', wains: 'ds-wains', survey: false }) {
   const { x0, x1, y0, y1 } = area;
   const width = x1 - x0;
   return `
@@ -57,5 +108,6 @@ export function classroom(area = STAGE, look = { wall: 'ds-wall', wains: 'ds-wai
   ${floor(372, 'ds-floor', area)}
   ${windowWithCurtains()}
   <path d="M60 262 L300 262 L690 520 L330 520Z" fill="url(#ds-beam)" opacity=".5"/>
-  ${whiteboard()}`;
+  ${whiteboard()}
+  ${look.survey ? surveyThings() : ''}`;
 }

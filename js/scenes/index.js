@@ -26,7 +26,7 @@ import { STAGE } from './parts.js';
 export const ROOM_SCENES = {
   collect: {
     // Part 77: the classroom in Collect blue (the story keeps the cream one).
-    draw: () => classroom(STAGE, { wall: 'ds-wall-sky', wains: 'ds-wains-sky' }),
+    draw: () => classroom(STAGE, { wall: 'ds-wall-sky', wains: 'ds-wains-sky', survey: true }),
     // Dust specks floating in the window's light.
     ambient: [
       { kind: 'dust', x: 22, y: 58, seconds: 9, delay: 0 },
