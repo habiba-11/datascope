@@ -4,13 +4,14 @@
 
 /* ---------- the devices: their box and the die are in css/die.css ---------- */
 
-/* Coin: 9 thin gold discs make the thick edge; owl on Heads, feather on Tails. */
+/* Coin: 9 thin gold discs make the thick edge; a big H on Heads, a T on Tails.
+   Part 76: flat at rest (like the die), so it sits in the middle of its box. */
 .cl-coin {
   position: relative;
   width: 5.6em;
   height: 5.6em;
   transform-style: preserve-3d;
-  transform: rotateX(-18deg);
+  transform: rotateX(0deg);
 }
 
 .cl-disc,
@@ -425,7 +426,6 @@
 .outcome-rows.show-all {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px 14px; /* Part 74: room for the tracked card's gold ring, so no card covers another */
-  padding: 4px; /* the ring stays inside the box at the sides too */
 }
 
 .outcome-rows .outcome-card.goal {
@@ -444,7 +444,13 @@
 
 /* "We are tracking: 6", big, above the cards (Part 72). */
 .many-goal {
-  margin-bottom: 10px;
+  margin-bottom: 18px; /* Part 76: clear of the tracked card's gold ring */
+}
+
+/* Part 76: the tracked card's gold ring (8px) never touches what is above or below. */
+.outcome-rows {
+  padding: 6px;
+  margin-bottom: 18px;
 }
 
 /* Close or not yet, in words AND an icon (Part 72). */

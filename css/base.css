@@ -394,7 +394,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 .likely-ends {
   display: flex;
   justify-content: space-between;
-  margin: 0 2px 8px;
+  margin: 0 2px 22px; /* Part 76: the bigger picked word does not cover these words */
   font-size: 18px;
   color: var(--color-muted-text);
 }

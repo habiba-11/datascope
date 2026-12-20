@@ -6,7 +6,6 @@
 // playDevice() moves a device to the real result, with its sound at the same time.
 import { needleAngle } from './helpers/chance.js';
 import { playSound } from './sounds.js';
-import { iconHTML } from './icon-text.js';
 
 export const SPINNER_COLOURS = { Red: '#FF7A6B', Blue: '#38B6FF', Green: '#4CC26B', Yellow: '#FFC531' };
 export const isSpinner = (device) => device.outcomes.every((o) => SPINNER_COLOURS[o]);
@@ -14,15 +13,18 @@ export const isSpinner = (device) => device.outcomes.every((o) => SPINNER_COLOUR
 // How long each motion takes (the sounds in sounds.js have the same timing).
 const MOTION_MS = { coin: 1300, dice: 1400, spinner: 2400 };
 
-const OWL = '<svg viewBox="0 0 100 100"><path d="M18 78C18 36 34 22 50 22s32 14 32 56c0 14-14 18-32 18S18 92 18 78z" fill="#C98A4B" stroke="#7A5A06" stroke-width="5"/><circle cx="38" cy="50" r="12" fill="#fff" stroke="#7A5A06" stroke-width="4"/><circle cx="62" cy="50" r="12" fill="#fff" stroke="#7A5A06" stroke-width="4"/><circle cx="40" cy="52" r="5" fill="#17324D"/><circle cx="60" cy="52" r="5" fill="#17324D"/><path d="M45 62l5 8 5-8z" fill="#FFC531" stroke="#7A5A06" stroke-width="3"/></svg>';
-const FEATHER = '<svg viewBox="0 0 100 100" fill="none" stroke="#7A5A06" stroke-width="5" stroke-linecap="round"><path d="M72 18C40 24 24 50 26 74c24-2 44-20 46-56z" fill="#F7C93E"/><path d="M26 74L66 30M44 58l-2-16M54 46l-2-14M36 66l-14 0"/></svg>';
+// Part 76 (Habiba): the coin's faces are a big H (Heads) and T (Tails), like
+// the die's numbers, so the face IS the name (the owl and feather were unclear).
+const coinLetter = (letter) => `<svg viewBox="0 0 100 100"><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="72" fill="#8A5A00" stroke="#FFF2B0" stroke-width="2" paint-order="stroke">${letter}</text></svg>`;
+const HEADS = coinLetter('H');
+const TAILS = coinLetter('T');
 
 // Which of the 9 spots on a die face have a pip.
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 // How to turn the cube so face n looks at the child.
 const DIE_TURN = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
 // The coin's resting tilt, so it looks like a thick coin, not a flat circle.
-const COIN_TILT = -18;
+const COIN_TILT = 0; // Part 76: flat at rest (was -18), so the coin looks centred
 
 const shadow = '<span class="cl-shadow"></span>';
 
@@ -30,8 +32,8 @@ function coinHTML() {
   // 9 thin discs make the coin's edge thick.
   const discs = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((z) => `<span class="cl-disc" style="transform: translateZ(${z * 0.1}em)"></span>`).join('');
   return `<span class="cl-dev">${shadow}<span class="cl-persp"><span class="cl-coin">${discs}
-    <span class="cl-face" style="transform: translateZ(0.5em)">${OWL}</span>
-    <span class="cl-face" style="transform: rotateX(180deg) translateZ(0.5em)">${FEATHER}</span></span></span></span>`;
+    <span class="cl-face" style="transform: translateZ(0.5em)">${HEADS}</span>
+    <span class="cl-face" style="transform: rotateX(180deg) translateZ(0.5em)">${TAILS}</span></span></span></span>`;
 }
 
 // Turns the cube so `n` looks at the child.
@@ -98,15 +100,15 @@ export function deviceHTML(device, { labels = false, start = 1, flat = false } =
   return spinnerHTML(device, labels);
 }
 
-// A small round token for one outcome: its colour (spinner), owl / feather icons (coin),
+// A small round token for one outcome: its colour (spinner), H / T on gold (coin),
 // or its number (dice). The name is always written next to it.
 export function tokenHTML(outcome) {
   const colour = SPINNER_COLOURS[outcome];
   let inside = '';
-  if (outcome === 'Heads') inside = iconHTML('owl'); // Part 54f: our icons
-  if (outcome === 'Tails') inside = iconHTML('feather');
+  const coin = outcome === 'Heads' || outcome === 'Tails';
+  if (coin) inside = outcome[0]; // Part 76: H / T, the same letters as on the coin
   if (/^[1-6]$/.test(outcome)) inside = outcome;
-  return `<span class="cl-token" style="--c: ${colour || '#FFFFFF'}" aria-hidden="true">${inside}</span>`;
+  return `<span class="cl-token" style="--c: ${colour || (coin ? '#FFD84A' : '#FFFFFF')}" aria-hidden="true">${inside}</span>`;
 }
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
