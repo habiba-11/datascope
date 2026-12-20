@@ -12,14 +12,24 @@ export function theoryText(weight, totalWeight) {
   return `${weight} in ${totalWeight} (about ${toPct(weight, totalWeight)}%)`;
 }
 
-// Theory as a child sees it, with no brackets (Prof's comment 7): "1 in 6, about 16.7%".
+// Theory as a child sees it, with no brackets (Prof's comment 7): "1 out of 6, about 16.7%".
+// Part 72 (20 Dec 2026, Habiba): "out of" (was "1 in 6"). The log keeps theoryText.
 export function theoryWords(weight, totalWeight) {
-  return `${weight} in ${totalWeight}, about ${toPct(weight, totalWeight)}%`;
+  return `${weight} out of ${totalWeight}, about ${toPct(weight, totalWeight)}%`;
 }
 
 // The same words from a theory saved in the log (My journey, older entries too).
 export function shownTheory(logged) {
-  return logged.replace(' (about ', ', about ').replace(')', '');
+  return logged.replace(/^(\d+) in (\d+)/, '$1 out of $2').replace(' (about ', ', about ').replace(')', '');
+}
+
+// "1 out of 6": how a child reads a chance or a count (Part 72).
+export const outOf = (part, whole) => `${part} out of ${whole}`;
+
+// Did the test come out close to the theory? Close = at most 5 percentage
+// points apart (Part 72: the "Close!" line under the two bars).
+export function isClose(didPct, shouldPct) {
+  return Math.abs(didPct - shouldPct) <= 5;
 }
 
 // One row per outcome: what should happen and what did happen, side by side.
@@ -33,12 +43,13 @@ export function outcomeRows(outcomes, weights, results, count) {
       shouldPct: toPct(weights[i], totalWeight),
       shouldText: theoryWords(weights[i], totalWeight),
       didPct: toPct(times, count),
-      didText: `${times} of ${count}, ${toPct(times, count)}%`,
+      didText: `${outOf(times, count)}, ${toPct(times, count)}%`,
       // The f12 cards: a BIG number and small words under it, no brackets.
       shouldBig: `${toPct(weights[i], totalWeight)}%`,
-      shouldSmall: `${weights[i]} in ${totalWeight}`,
+      shouldSmall: outOf(weights[i], totalWeight),
       didBig: `${toPct(times, count)}%`,
-      didSmall: `${times} of ${count} ${times === 1 ? 'time' : 'times'}`,
+      didSmall: outOf(times, count),
+      close: isClose(toPct(times, count), toPct(weights[i], totalWeight)),
     };
   });
 }

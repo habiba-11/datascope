@@ -5,7 +5,7 @@ import { chanceAnswers } from '../helpers/suggestions.js';
 import { finishPhase, isPhaseDone } from '../phase-progress.js';
 import { loadContent, loadSharedAnswers } from '../helpers/scenarios.js';
 import { getSelectedScenarioId, loadRoomState, saveRoomState } from '../storage/save.js';
-import { toPct, theoryText, theoryWords, outcomeRows, trialMessage } from '../helpers/chance.js';
+import { toPct, theoryText, theoryWords, outcomeRows, trialMessage, outOf } from '../helpers/chance.js';
 import { certaintyButtonsHTML } from '../helpers/certainty.js';
 import { pipSay } from '../pip.js';
 import { taskCardHTML, pipLineHTML, miniStepperHTML } from '../task-card.js';
@@ -21,17 +21,15 @@ import {
 const isDie = (device) => deviceKind(device) === 'dice';
 const drawDevice = (device, options = {}) => deviceHTML(device, { flat: true, ...options });
 const outcomeMark = (device, o) => (isDie(device) ? dieFaceHTML(Number(o)) : tokenHTML(o));
-// "2 dots = 2": the dots on the die are the number.
-const dotsLine = (n) => `Count the dots: ${n} ${n === '1' ? 'dot' : 'dots'} = ${n}.`;
 
 // `verb` is the device's own word for one go, used in the messages.
-// `sub` and `art` are for its picker card (f12 design, 4 Nov 2026).
+// `art` is for its picker card (f12 design, 4 Nov 2026; Part 72: no sub-line).
 // `lands` and `noun` (Part 71): "The dice lands on 2...", "See all the numbers".
 const DEVICES = {
-  coin: { label: 'Fair coin', sub: '2 sides', art: 'plan-light', verb: 'flips', ing: 'Flipping', lands: 'lands on', noun: 'sides', outcomes: ['Heads', 'Tails'], weights: [1, 1], target: 'Heads' },
-  dice: { label: 'Dice', sub: '6 sides: 1 to 6', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', lands: 'lands on', noun: 'numbers', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
-  spinner: { label: 'Fair spinner', sub: '4 equal parts', art: 'collect-light', verb: 'spins', ing: 'Spinning', lands: 'stops on', noun: 'colours', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [1, 1, 1, 1], target: 'Blue' },
-  unfairSpinner: { label: 'Unfair spinner', sub: 'one big part', art: 'ask-light', verb: 'spins', ing: 'Spinning', lands: 'stops on', noun: 'colours', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [4, 1, 1, 1], target: 'Red' },
+  coin: { label: 'Fair coin', art: 'plan-light', verb: 'flips', ing: 'Flipping', lands: 'lands on', noun: 'sides', outcomes: ['Heads', 'Tails'], weights: [1, 1], target: 'Heads' },
+  dice: { label: 'Dice', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', lands: 'lands on', noun: 'numbers', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
+  spinner: { label: 'Fair spinner', art: 'collect-light', verb: 'spins', ing: 'Spinning', lands: 'stops on', noun: 'colours', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [1, 1, 1, 1], target: 'Blue' },
+  unfairSpinner: { label: 'Unfair spinner', art: 'ask-light', verb: 'spins', ing: 'Spinning', lands: 'stops on', noun: 'colours', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [4, 1, 1, 1], target: 'Red' },
 };
 
 // Chance Lab in the 3-zone layout (UI guide): Explore tabs on the card, a
@@ -91,7 +89,6 @@ async function init() {
               <button class="device-card m-pop" style="--i: ${i}" data-key="${key}" type="button">
                 <span class="device-art cl-floaty" style="--art: var(--color-${d.art}); --float-delay: ${-i * 0.7}s" aria-hidden="true">${drawDevice(d, { start: 5 })}</span>
                 <span class="device-label">${d.label}</span>
-                <span class="device-sub">${d.sub}</span>
               </button>`).join('')}
           </div>
           <div class="outcomes-box" id="outcomes-box" hidden>
@@ -100,7 +97,6 @@ async function init() {
               <div class="outcomes-spinner cl-floaty" id="outcomes-spinner" aria-hidden="true"></div>
               <div class="outcome-chips" id="outcome-chips"></div>
             </div>
-            <p class="outcomes-note" id="outcomes-note" hidden></p>
           </div>
         </section>
 
@@ -155,11 +151,7 @@ async function init() {
                 <h2 class="panel-title">${iconLineHTML(':bulb: Why test many times?')}</h2>
                 <ul id="why-many-list"></ul>
               </div>
-              <div class="compare-head">
-                <h2 class="panel-title">Should happen vs. did happen</h2>
-                <span class="compare-key"><i class="key-should"></i>Should</span>
-                <span class="compare-key"><i class="key-did"></i>Did</span>
-              </div>
+              <p class="once-goal many-goal" id="many-goal"></p>
               <p class="compare-empty" id="compare-empty">Run a test to see what really happens.</p>
               <div class="outcome-rows" id="outcome-rows"></div>
               <p class="feedback" id="trial-feedback" hidden></p>
@@ -315,17 +307,12 @@ function setupDevicePicker() {
 // equally likely" is the hardest misconception to fix).
 function showOutcomes(device) {
   const spinner = isSpinner(device);
-  const total = device.weights.reduce((a, b) => a + b, 0);
   const picture = document.getElementById('outcomes-spinner');
   picture.innerHTML = spinner ? deviceHTML(device, { labels: true }) : '';
   picture.hidden = !spinner;
   document.getElementById('outcome-chips').innerHTML = device.outcomes
-    .map((o, i) => `<span class="outcome-chip">${outcomeMark(device, o)}${o}${spinner ? `<small>${device.weights[i]} of ${total} parts</small>` : ''}</span>`)
-    .join('');
-  // The die: say once, simply, how to read it.
-  const note = document.getElementById('outcomes-note');
-  note.hidden = !isDie(device);
-  note.textContent = 'A dice has 6 sides. Each side has 1 to 6 dots. Count the dots: that is the number.';
+    .map((o) => `<span class="outcome-chip">${outcomeMark(device, o)}${o}</span>`)
+    .join(''); // Part 72 (Habiba): no "4 of 7 parts" here, and no extra words for the die
 }
 
 // The device on both lab tables (Try once, Test many times), big; the
@@ -333,8 +320,11 @@ function showOutcomes(device) {
 function drawTrialDevice(device) {
   resetDevice();
   document.getElementById('once-device').innerHTML = drawDevice(device, { labels: true });
-  document.getElementById('once-goal').innerHTML = iconLineHTML(`:target: We are looking for: `)
+  // "We are looking for: 6" (Try once) and "We are tracking: 6" (Test many times).
+  const goal = (words) => iconLineHTML(`:target: ${words}: `)
     + `<span class="once-goal-mark">${outcomeMark(device, device.target)}<b>${device.target}</b></span>`; // our own words only
+  document.getElementById('once-goal').innerHTML = goal('We are looking for');
+  document.getElementById('many-goal').innerHTML = goal('We are tracking');
   document.getElementById('once-card').hidden = true;
   document.getElementById('once-empty').hidden = false;
   setSeeAll('once', false);
@@ -410,25 +400,29 @@ function runTrial(device) {
   return device.outcomes[device.outcomes.length - 1];
 }
 
-// One small card per outcome (f12, made compact 4 Nov 2026 so the cards fit
-// side by side): "Should 16.7%" over its striped bar, then "Did 20%" over its
-// solid bar (the outcome's colour), with the small words under each bar.
-// The goal's card has a gold frame AND "we track this".
+// One card per outcome. Part 72 (20 Dec 2026, Habiba chose "two bars, one
+// scale"): "Should happen" (the theory) and "Did happen" (your test) are two
+// long bars on the SAME 0 to 100% scale, one above the other, each with its
+// "out of" words, so the child sees at once how close they are. The goal's card
+// (the one we track: a gold frame AND "we track this") also says if it is close.
 function outcomeCardHTML(device, row, tested) {
   const name = /^[1-6]$/.test(row.name) ? `Rolling a ${row.name}` : row.name;
   const goal = row.name === device.target;
-  const tracked = goal ? '<span class="tracked">we track this</span>' : '';
-  const line = (word, pct, big, small, fillClass) => `
+  const tracked = goal ? `<span class="tracked">${iconLineHTML(':target: we track this')}</span>` : '';
+  const line = (word, gloss, pct, value, fillClass) => `
     <div class="bar-line">
-      <div class="bar-head"><span class="bar-word">${word}</span><span class="bar-value">${big}</span></div>
+      <div class="bar-head"><span class="bar-word">${word}<small>${gloss}</small></span><span class="bar-value">${value}</span></div>
       <div class="bar-track"><i class="bar-fill ${fillClass}" data-width="${pct}%"></i></div>
-      <span class="bar-small">${small}</span>
     </div>`;
+  const close = tested && goal ? `
+      <p class="close-line${row.close ? ' is-close' : ''}">${iconHTML(row.close ? 'check' : 'repeat')}<span>${row.close
+    ? `Close! ${row.didBig} and ${row.shouldBig}.`
+    : `Not close yet: ${row.didBig} and ${row.shouldBig}.`}</span></p>` : '';
   return `
     <div class="outcome-card${goal ? ' goal' : ''}" style="--c: ${SPINNER_COLOURS[row.name] || 'var(--color-explore)'}">
       <div class="outcome-name">${outcomeMark(device, row.name)}${name}${tracked}</div>
-      ${line('Should', row.shouldPct, row.shouldBig, row.shouldSmall, 'should')}
-      ${tested ? line('Did', row.didPct, row.didBig, row.didSmall, 'did') : line('Did', 0, '–', 'not tested yet', 'did')}
+      ${line(goal ? 'Should happen' : 'Should', 'the theory', row.shouldPct, row.shouldSmall, 'should')}
+      ${line(goal ? 'Did happen' : 'Did', 'your test', tested ? row.didPct : 0, tested ? row.didSmall : 'not tested yet', 'did')}${close}
     </div>`;
 }
 
@@ -450,11 +444,10 @@ function landedLine(device, outcome) {
   return `It ${device.lands === 'stops on' ? 'stopped' : 'landed'} on ${outcome}!`;
 }
 
-// "about 1 time in 6", "about 4 times in 7"
-function aboutWords(device, outcome) {
+// "1 out of 6", "4 out of 7" (Part 72, Habiba: was "about 1 time in 6")
+function chanceOf(device, outcome) {
   const weight = device.weights[device.outcomes.indexOf(outcome)];
-  const total = device.weights.reduce((a, b) => a + b, 0);
-  return `about ${weight} ${weight === 1 ? 'time' : 'times'} in ${total}`;
+  return outOf(weight, device.weights.reduce((a, b) => a + b, 0));
 }
 
 function showOnce(device, outcome) {
@@ -463,14 +456,13 @@ function showOnce(device, outcome) {
   // Our own words only (the outcomes are our own data).
   card.innerHTML = `
     <p class="once-landed">${outcomeMark(device, outcome)}<span>${landedLine(device, outcome)}</span></p>
-    ${isDie(device) ? `<p class="once-dots">${dotsLine(outcome)}</p>` : ''}
-    <p class="once-chance">The ${device.label.toLowerCase()} ${device.lands} ${outcome} ${aboutWords(device, outcome)}.</p>
+    <p class="once-chance">The chance of ${outcome}: ${chanceOf(device, outcome)}.</p>
     <p class="once-match${hit ? ' hit' : ''}">${iconHTML(hit ? 'check' : 'cross')}<span>${hit ? `Yes! That is ${device.target}!` : `Not ${device.target} this time.`}</span></p>`;
   card.hidden = false;
   document.getElementById('once-empty').hidden = true;
   // The landed one is marked in the "others" list too.
   document.getElementById('once-all').innerHTML = device.outcomes.map((o) => `
-    <li class="${o === outcome ? 'landed' : ''}">${outcomeMark(device, o)}<b>${o}</b><span>${aboutWords(device, o)}</span></li>`).join('');
+    <li class="${o === outcome ? 'landed' : ''}">${outcomeMark(device, o)}<b>${o}</b><span class="once-all-chance">${chanceOf(device, o)}</span></li>`).join('');
   document.getElementById('once-see-all').hidden = false;
 }
 

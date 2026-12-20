@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  toPct, theoryText, theoryWords, shownTheory, outcomeRows, trialMessage, needleAngle,
+  toPct, theoryText, theoryWords, shownTheory, outcomeRows, trialMessage, needleAngle, isClose, outOf,
 } from '../js/helpers/chance.js';
 import { longestSentence } from '../js/helpers/readability.js';
 
@@ -16,16 +16,24 @@ test('theory reads "1 in 6 (about 16.7%)"', () => {
 });
 
 test('a child sees theory with no brackets; older log entries are shown the same way', () => {
-  assert.equal(theoryWords(1, 6), '1 in 6, about 16.7%');
-  assert.equal(shownTheory('1 in 6 (about 16.7%)'), '1 in 6, about 16.7%');
-  assert.equal(shownTheory(theoryWords(4, 7)), '4 in 7, about 57.1%');
+  assert.equal(theoryWords(1, 6), '1 out of 6, about 16.7%');
+  assert.equal(shownTheory('1 in 6 (about 16.7%)'), '1 out of 6, about 16.7%');
+  assert.equal(shownTheory(theoryWords(4, 7)), '4 out of 7, about 57.1%');
+  assert.equal(outOf(9, 50), '9 out of 50');
+});
+
+test('"close" means at most 5 percentage points from the theory', () => {
+  assert.equal(isClose(18, 16.7), true);
+  assert.equal(isClose(21.7, 16.7), true);
+  assert.equal(isClose(30, 16.7), false);
+  assert.equal(isClose(10, 16.7), false);
 });
 
 test('each outcome has one row: should and did, and every number says what it is', () => {
   const results = new Map([['Red', 30], ['Blue', 20]]);
   assert.deepEqual(outcomeRows(['Red', 'Blue'], [4, 1], results, 50), [
-    { name: 'Red', shouldPct: 80, shouldText: '4 in 5, about 80%', didPct: 60, didText: '30 of 50, 60%', shouldBig: '80%', shouldSmall: '4 in 5', didBig: '60%', didSmall: '30 of 50 times' },
-    { name: 'Blue', shouldPct: 20, shouldText: '1 in 5, about 20%', didPct: 40, didText: '20 of 50, 40%', shouldBig: '20%', shouldSmall: '1 in 5', didBig: '40%', didSmall: '20 of 50 times' },
+    { name: 'Red', shouldPct: 80, shouldText: '4 out of 5, about 80%', didPct: 60, didText: '30 out of 50, 60%', shouldBig: '80%', shouldSmall: '4 out of 5', didBig: '60%', didSmall: '30 out of 50', close: false },
+    { name: 'Blue', shouldPct: 20, shouldText: '1 out of 5, about 20%', didPct: 40, didText: '20 out of 50, 40%', shouldBig: '20%', shouldSmall: '1 out of 5', didBig: '40%', didSmall: '20 out of 50', close: false },
   ]);
 });
 
@@ -41,7 +49,7 @@ test('what a child sees in Chance Lab has no brackets', () => {
   for (const text of texts) assert.doesNotMatch(text, /[()]/, text);
 });
 
-const base = { verb: 'spins', target: 'Red', theory: '4 in 7, about 57.1%' };
+const base = { verb: 'spins', target: 'Red', theory: '4 out of 7, about 57.1%' };
 
 test('a first small test suggests a bigger one', () => {
   const message = trialMessage({ ...base, count: 10, timesHit: 1, pct: 10, previous: null, gap: 0.47 });
