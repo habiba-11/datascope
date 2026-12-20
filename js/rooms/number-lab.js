@@ -362,8 +362,8 @@ const TASK_HTML = {
       <div class="revise-box" id="revise-box" hidden>
         <p><strong>Has the data changed your mind?</strong></p>
         <div class="choice-row">
-          <button class="btn choice-btn" id="keep-guess-btn" type="button">Keep my ${word}</button>
-          <button class="btn choice-btn" id="change-guess-btn" type="button">Change my ${word}</button>
+          <button class="btn choice-btn plain-choice" id="keep-guess-btn" type="button"><span>Keep my ${word}</span></button>
+          <button class="btn choice-btn plain-choice" id="change-guess-btn" type="button"><span>Change my ${word}</span></button>
         </div>
         <div class="revise-form" id="revise-form" hidden>
           <span>My new ${word}:</span>
@@ -763,10 +763,9 @@ function setupRevision(n, getOldGuess) {
   function finish(message, { quiet = false } = {}) {
     const kept = keepBtn.classList.contains('active');
     show(feedback, message);
-    // 16 Nov 2026 (Habiba): after "Keep", "Change" stays open, so the child can
-    // still change their mind. After a change, both are locked.
-    keepBtn.disabled = true;
-    changeBtn.disabled = !kept;
+    // Part 71 (20 Dec 2026, Habiba): there is no right answer here, so both
+    // buttons stay open: the child may pick either one at any time (each pick
+    // is logged as a new "revision"). Was: after a change, both were locked.
     form.hidden = true;
     stage.predict = 'decided';
     memory.predict.changing = false;
@@ -783,6 +782,8 @@ function setupRevision(n, getOldGuess) {
   };
 
   keepBtn.addEventListener('click', () => {
+    if (keepBtn.classList.contains('active')) return; // already kept
+    changeBtn.classList.remove('active');
     keepBtn.classList.add('active');
     logEvent('number-lab', 'revision', { about: recipe.question, scenarioId: recipe.id, changed: false, oldGuess: getOldGuess() });
     finish(kind === 'category'
@@ -793,7 +794,6 @@ function setupRevision(n, getOldGuess) {
   openChange = ({ quiet = false } = {}) => {
     keepBtn.classList.remove('active'); // after "Keep": the child changed their mind
     changeBtn.classList.add('active');
-    changeBtn.disabled = true;
     feedback.hidden = true;
     stage.predict = 'changing';
     memory.predict.changing = true;
@@ -805,7 +805,10 @@ function setupRevision(n, getOldGuess) {
     remember();
     form.querySelector('input, button').focus();
   };
-  changeBtn.addEventListener('click', () => openChange());
+  changeBtn.addEventListener('click', () => {
+    if (stage.predict === 'changing') return; // the form is already open
+    openChange();
+  });
   form.addEventListener('input', remember);
   form.addEventListener('click', remember);
 
