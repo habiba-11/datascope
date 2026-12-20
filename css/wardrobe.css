@@ -188,7 +188,8 @@
   justify-content: center;
   gap: 2px;
   flex: 1;
-  min-height: 60px; /* room for the name and "1 new" under it */
+  position: relative; /* for the asterisk in its corner */
+  min-height: 52px;
   padding: 4px 2px;
   border: 3px solid var(--color-navy);
   border-radius: 14px;
@@ -211,15 +212,29 @@
   text-underline-offset: 4px;
 }
 
-/* Something new on this tab: a small star under the name (Part 71, 20 Dec 2026,
-   UI/UX experts: a shape, not the words "1 new"). Screen readers still hear "new". */
+/* Something new on this tab: a small asterisk in the top-left corner, like an
+   item's "New!" (Part 72, Habiba). Screen readers still hear "1 new". */
 .wd-dot {
+  position: absolute;
+  top: -9px;
+  left: -6px;
   display: flex;
-  width: 20px;
-  height: 20px;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-navy);
+  border-radius: 50%;
+  background: var(--color-ask);
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
 }
 
-.wd-dot svg { width: 100%; height: 100%; }
+.wd-dot [aria-hidden] {
+  margin-top: 7px; /* an asterisk sits high in its line: this centres it */
+}
 
 .wd-grid {
   display: grid;
@@ -296,22 +311,25 @@
 
 .wd-tick svg { width: 18px; height: 18px; }
 
-/* New: a small star in the top-left corner, gently pulsing (Part 71: no word). */
+/* New! on the item (Part 72: the word is back, on items only). */
 .wd-new {
   position: absolute;
-  top: -10px;
-  left: -6px; /* clear of the tick at the right */
-  display: flex;
-  width: 30px;
-  height: 30px;
+  top: -8px;
+  left: 2px; /* clear of the next card's tick */
+  padding: 1px 7px;
+  border: 3px solid var(--color-navy);
+  border-radius: 10px;
+  background: var(--color-ask);
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  transform: rotate(-6deg);
   animation: wd-new 1.6s ease-in-out infinite;
 }
 
-.wd-new svg { width: 100%; height: 100%; }
-
 @keyframes wd-new {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(-6deg) scale(1.1); }
 }
 
 /* Locked: a dashed grey card, a soft silhouette, a lock AND the words in the label. */

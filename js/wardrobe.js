@@ -43,9 +43,9 @@ export function itemPicture(item) {
   return `<svg viewBox="${OUTFIT_VIEW[item.id]}" aria-hidden="true" focusable="false">${Object.values(OUTFIT_ART[item.id]).join('')}</svg>`;
 }
 
-// A small yellow star marks something new (Part 71, 20 Dec 2026, UI/UX experts:
-// a shape instead of the word "New", so the screen has less text).
-const NEW_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 L14.8 8.6 L21.4 9.3 L16.4 13.8 L17.8 20.3 L12 17 L6.2 20.3 L7.6 13.8 L2.6 9.3 L9.2 8.6Z" fill="#FFC531" stroke="#17324D" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+// Something new (Part 72, 20 Dec 2026, Habiba; changes Part 71's star): the
+// item says "New!"; its tab only gets a small asterisk in the corner, where
+// "New!" sits on an item (less text: the UI/UX experts' point).
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,7 +100,7 @@ export async function openWardrobe({ wear = '' } = {}) {
   function drawTabs() {
     $('.wd-tabs').innerHTML = TABS.map((t) => {
       const fresh = items.filter((i) => i.slot === t.slot && isNew(i.id)).length;
-      return `<button type="button" class="wd-tab" role="tab" id="wd-tab-${t.slot}" aria-controls="wd-grid" aria-selected="${t.slot === tab}" tabindex="${t.slot === tab ? 0 : -1}" data-tab="${t.slot}"><span class="wd-tab-name">${t.tab}</span>${fresh ? `<span class="wd-dot">${NEW_STAR}<span class="sr-only"> (${fresh} new)</span></span>` : ''}</button>`;
+      return `<button type="button" class="wd-tab" role="tab" id="wd-tab-${t.slot}" aria-controls="wd-grid" aria-selected="${t.slot === tab}" tabindex="${t.slot === tab ? 0 : -1}" data-tab="${t.slot}"><span class="wd-tab-name">${t.tab}</span>${fresh ? `<span class="wd-dot"><span aria-hidden="true">*</span><span class="sr-only"> (${fresh} new)</span></span>` : ''}</button>`;
     }).join('');
     $('.wd-grid').setAttribute('aria-labelledby', `wd-tab-${tab}`);
   }
@@ -112,7 +112,7 @@ export async function openWardrobe({ wear = '' } = {}) {
       const label = unlocked ? '' : ` aria-label="${item.name}, locked. ${item.hint.replace(/"/g, '&quot;')}"`;
       return `<button type="button" class="wd-card${unlocked ? '' : ' locked'}" data-id="${item.id}" aria-pressed="${on}"${label}>
         ${on ? `<span class="wd-tick">${TICK}<span class="sr-only"> (wearing)</span></span>` : ''}
-        ${unlocked && isNew(item.id) ? `<span class="wd-new">${NEW_STAR}<span class="sr-only"> (new)</span></span>` : ''}
+        ${unlocked && isNew(item.id) ? '<span class="wd-new">New!</span>' : ''}
         <span class="wd-preview">${itemPicture(item)}</span>
         ${unlocked ? '' : `<span class="wd-lock">${illustration('lock', { size: 30, animate: false })}</span>`}
         <span class="wd-name">${item.name}</span>
@@ -238,7 +238,7 @@ export async function openWardrobe({ wear = '' } = {}) {
     dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); }); // Esc
     drawAll();
     say(items.some((i) => isNew(i.id))
-      ? 'Something new is waiting for me! Look for the little star!'
+      ? 'Something new is waiting for me! Look for New!'
       : 'Hi! Pick something to dress me up. It is just for fun!');
     dialog.showModal();
     fitPreviews();
