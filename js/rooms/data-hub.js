@@ -184,7 +184,7 @@ function comparePanelsHTML(classes) {
 }
 
 // The tally: one bar per answer, in the same colour as its seats. Bars grow
-// in height (Round 5, 20 Dec 2026: scaleY also stretched the outline, so tall
+// in height (Part 71, 20 Dec 2026: scaleY also stretched the outline, so tall
 // bars had a thicker top than short ones). The column's size never changes.
 function renderTally(c, allKeys, scaleMax, where = '') {
   const tally = document.getElementById(`${c.p}-tally${where ? `-${where}` : ''}`);

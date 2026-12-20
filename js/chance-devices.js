@@ -37,7 +37,7 @@ function coinHTML() {
 // Turns the cube so `n` looks at the child.
 const dieTransform = (n) => `rotateX(${DIE_TURN[n][0]}deg) rotateY(${DIE_TURN[n][1]}deg)`;
 
-// `flat` (Round 5, 20 Dec 2026, UI/UX experts): the Chance Lab's die is not
+// `flat` (Part 71, 20 Dec 2026, UI/UX experts): the Chance Lab's die is not
 // tilted, so at rest only ONE face (one number) looks at the child. Tilted, it
 // showed three numbers at once and it was unclear which one was rolled.
 // The story keeps the tilted die.
@@ -46,7 +46,7 @@ function dieHTML(start = 1, flat = false) {
   return `<span class="cl-dev">${shadow}<span class="cl-persp"><span class="cl-dtilt${flat ? ' cl-flat' : ''}"><span class="cl-cube" style="transform: ${dieTransform(start)}">${[1, 2, 3, 4, 5, 6].map(face).join('')}</span></span></span></span>`;
 }
 
-// One small, flat die face with its dots (Round 5): shown next to its number
+// One small, flat die face with its dots (Part 71): shown next to its number
 // ("[dots] 3"), so a child sees that the number of dots IS the number.
 export function dieFaceHTML(n) {
   const dots = Array.from({ length: 9 }, (_, i) => (PIPS[n].includes(i) ? `<i${n === 1 ? ' class="red"' : ''}></i>` : '<span></span>')).join('');

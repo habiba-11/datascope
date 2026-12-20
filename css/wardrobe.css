@@ -211,7 +211,7 @@
   text-underline-offset: 4px;
 }
 
-/* Something new on this tab: a small star under the name (Round 5, 20 Dec 2026,
+/* Something new on this tab: a small star under the name (Part 71, 20 Dec 2026,
    UI/UX experts: a shape, not the words "1 new"). Screen readers still hear "new". */
 .wd-dot {
   display: flex;
@@ -250,7 +250,7 @@
 
 .wd-card:active { transform: translateY(2px); }
 
-/* Every picture gets the same box, centred in the card (Round 5: the frames are
+/* Every picture gets the same box, centred in the card (Part 71: the frames are
    fitted to each drawing in js/wardrobe.js, so small things are centred too). */
 .wd-preview {
   display: flex;
@@ -296,7 +296,7 @@
 
 .wd-tick svg { width: 18px; height: 18px; }
 
-/* New: a small star in the top-left corner, gently pulsing (Round 5: no word). */
+/* New: a small star in the top-left corner, gently pulsing (Part 71: no word). */
 .wd-new {
   position: absolute;
   top: -10px;

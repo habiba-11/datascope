@@ -43,7 +43,7 @@ export function itemPicture(item) {
   return `<svg viewBox="${OUTFIT_VIEW[item.id]}" aria-hidden="true" focusable="false">${Object.values(OUTFIT_ART[item.id]).join('')}</svg>`;
 }
 
-// A small yellow star marks something new (Round 5, 20 Dec 2026, UI/UX experts:
+// A small yellow star marks something new (Part 71, 20 Dec 2026, UI/UX experts:
 // a shape instead of the word "New", so the screen has less text).
 const NEW_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 L14.8 8.6 L21.4 9.3 L16.4 13.8 L17.8 20.3 L12 17 L6.2 20.3 L7.6 13.8 L2.6 9.3 L9.2 8.6Z" fill="#FFC531" stroke="#17324D" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 
@@ -121,7 +121,7 @@ export async function openWardrobe({ wear = '' } = {}) {
     fitPreviews();
   }
 
-  // Round 5 (20 Dec 2026, UI/UX experts): centre every picture in its card.
+  // Part 71 (20 Dec 2026, UI/UX experts): centre every picture in its card.
   // All items of one slot shared one frame (viewBox), so a small item sat
   // off-centre. Now each picture's frame fits its own drawing, plus a little
   // room for the outline. Only works once the pop-up is open (a hidden SVG has no size).

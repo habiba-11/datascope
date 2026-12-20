@@ -23,7 +23,7 @@ const CROWDED_LABELS = 7;
 const CHART_FONT = { size: 18, weight: 'bold', family: 'Nunito, sans-serif' };
 const CHART_TEXT_COLOUR = '#17324D';
 // One outline for every bar, slice and dot, the same as the app's cards
-// (--border-width in css/theme.css). Round 5 (20 Dec 2026, UI/UX experts):
+// (--border-width in css/theme.css). Part 71 (20 Dec 2026, UI/UX experts):
 // the outlines were 2 or 3 px, and the bars had none along the bottom.
 export const CHART_OUTLINE = 3;
 const LINE_COLOUR = '#0E7CC7'; // darker than the bars' blue, so the line stands out on white

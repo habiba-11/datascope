@@ -37,7 +37,7 @@ export const EVENT_TYPES = [
   'wardrobe-opened', // Part 58b: Pip's Wardrobe was opened (room 'wardrobe'; just for fun, NOT reasoning data)
   'outfit-changed', // Part 58b: one slot of Pip's outfit changed (slot, itemId; null = taken off; NOT reasoning data)
   'still-to-find-seen', // Part 64c: before a new investigation, what is not found yet was shown (badges, things; NOT reasoning data)
-  // Round 5 (UI/UX expert focus group, 20 Dec 2026): new events only, no field renamed.
+  // Part 71 (UI/UX expert focus group, 20 Dec 2026): new events only, no field renamed.
   'try-once', // Chance Lab "Try once": one single go before the many tests (device, outcome: the one we track, landed, tryNumber)
   'outcomes-explored', // Chance Lab: the child chose to see the other outcomes (device, step: 'once' or 'many')
 ];

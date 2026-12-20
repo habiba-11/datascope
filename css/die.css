@@ -35,7 +35,7 @@
   transform: rotateX(-24deg) rotateY(-30deg);
 }
 
-/* Round 5 (Chance Lab): no tilt, so only the face with the result shows. */
+/* Part 71 (Chance Lab): no tilt, so only the face with the result shows. */
 .cl-dtilt.cl-flat {
   transform: none;
 }

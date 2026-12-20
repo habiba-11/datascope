@@ -16,7 +16,7 @@ import {
   deviceHTML, tokenHTML, dieFaceHTML, playDevice, resetDevice, isSpinner, deviceKind, SPINNER_COLOURS,
 } from '../chance-devices.js';
 
-// Round 5 (20 Dec 2026, UI/UX experts): the die is flat in this room (one face
+// Part 71 (20 Dec 2026, UI/UX experts): the die is flat in this room (one face
 // shows), and a die's outcomes show their dots next to the number.
 const isDie = (device) => deviceKind(device) === 'dice';
 const drawDevice = (device, options = {}) => deviceHTML(device, { flat: true, ...options });
@@ -26,7 +26,7 @@ const dotsLine = (n) => `Count the dots: ${n} ${n === '1' ? 'dot' : 'dots'} = ${
 
 // `verb` is the device's own word for one go, used in the messages.
 // `sub` and `art` are for its picker card (f12 design, 4 Nov 2026).
-// `lands` and `noun` (Round 5): "The dice lands on 2...", "See all the numbers".
+// `lands` and `noun` (Part 71): "The dice lands on 2...", "See all the numbers".
 const DEVICES = {
   coin: { label: 'Fair coin', sub: '2 sides', art: 'plan-light', verb: 'flips', ing: 'Flipping', lands: 'lands on', noun: 'sides', outcomes: ['Heads', 'Tails'], weights: [1, 1], target: 'Heads' },
   dice: { label: 'Dice', sub: '6 sides: 1 to 6', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', lands: 'lands on', noun: 'numbers', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
@@ -36,7 +36,7 @@ const DEVICES = {
 
 // Chance Lab in the 3-zone layout (UI guide): Explore tabs on the card, a
 // mini stepper, and ONE primary button that says what it does ("Spin 500 times").
-// Round 5 (20 Dec 2026, UI/UX experts): the old "Test it" step is now two steps.
+// Part 71 (20 Dec 2026, UI/UX experts): the old "Test it" step is now two steps.
 // "Try once" shows only where it landed (the others only if the child asks).
 // "Test many times" says first WHY we test many times, and then shows only the
 // outcome we track (the others again only if the child asks).
@@ -348,7 +348,7 @@ function drawTrialDevice(device) {
   document.getElementById('trial-feedback').hidden = true;
   const none = new Map(device.outcomes.map((o) => [o, 0]));
   const rows = document.getElementById('outcome-rows');
-  // Only the goal's card shows at first (Round 5). "See all" puts every card
+  // Only the goal's card shows at first (Part 71). "See all" puts every card
   // side by side: 3 across for the die (2 rows), 2 across for the others.
   rows.style.setProperty('--cols', device.outcomes.length > 4 ? 3 : 2);
   rows.innerHTML = outcomeRows(device.outcomes, device.weights, none, 1)
@@ -439,7 +439,7 @@ function growBars() {
   }));
 }
 
-// ---------- Round 5 (20 Dec 2026, UI/UX experts): "Try once" ----------
+// ---------- Part 71 (20 Dec 2026, UI/UX experts): "Try once" ----------
 // One go, and only what it landed on: a big result, its chance in words, and
 // whether it is the one we are looking for. The other outcomes only appear if
 // the child taps "What about the others?".
@@ -486,7 +486,7 @@ function setupOnce() {
       onceTries += 1;
       lastOnce = outcome;
       showOnce(device, outcome);
-      // New event (Round 5): one single try, before the many tests.
+      // New event (Part 71): one single try, before the many tests.
       logEvent('chance-lab', 'try-once', { device: device.label, outcome: device.target, landed: outcome, tryNumber: onceTries });
       markComplete(3);
       refreshPrimary();
@@ -495,7 +495,7 @@ function setupOnce() {
   });
 }
 
-// ---------- Round 5: "Test many times" says why first ----------
+// ---------- Part 71: "Test many times" says why first ----------
 // Three short lines in the device's own words ("One roll is just luck.").
 function showWhyMany(device) {
   const one = runWord(device).toLowerCase(); // roll, flip, spin
@@ -507,7 +507,7 @@ function showWhyMany(device) {
   ].map((line) => `<li>${iconLineHTML(line)}</li>`).join('');
 }
 
-// ---------- Round 5: the others only when the child asks ----------
+// ---------- Part 71: the others only when the child asks ----------
 // `which`: 'once' (the list of all outcomes) or 'many' (all the outcome cards).
 function setSeeAll(which, open) {
   const button = document.getElementById(`${which}-see-all`);
@@ -527,7 +527,7 @@ function setupSeeAll() {
     document.getElementById(`${which}-see-all`).addEventListener('click', (event) => {
       const open = event.currentTarget.getAttribute('aria-expanded') !== 'true';
       setSeeAll(which, open);
-      // New event (Round 5): the child chose to look at the other outcomes.
+      // New event (Part 71): the child chose to look at the other outcomes.
       if (open) logEvent('chance-lab', 'outcomes-explored', { device: selectedDevice.label, step: which });
     });
   });
@@ -603,7 +603,7 @@ function setupTrials() {
 function showRun(device, run) {
   const { count, recent, lastOutcome } = run;
   const results = new Map(Object.entries(run.results));
-  // Round 5: after many goes, say how many were done (not the last one, which
+  // Part 71: after many goes, say how many were done (not the last one, which
   // made it look like one go again). "Try once" explains the dots.
   document.getElementById('trial-result').textContent = `${count} ${device.verb} done!`;
   // For 10, 50 and 500 trials one decimal place is always exact, so these add up to 100%.
@@ -617,7 +617,7 @@ function showRun(device, run) {
   const feedback = document.getElementById('trial-feedback');
   setIconLine(feedback, run.message);
   feedback.hidden = false;
-  // Round 5: the other outcomes stay as the child left them (closed at first).
+  // Part 71: the other outcomes stay as the child left them (closed at first).
   const seeAll = document.getElementById('many-see-all');
   seeAll.hidden = false;
   setSeeAll('many', seeAll.getAttribute('aria-expanded') === 'true');
@@ -630,7 +630,7 @@ function remember() {
   if (restoring) return;
   const deviceKey = Object.keys(DEVICES).find((key) => DEVICES[key] === selectedDevice) || null;
   saveRoomState('chance-lab', scenarioId, {
-    v: 2, // Round 5: 4 steps (before: 3, the test was step 3)
+    v: 2, // Part 71: 4 steps (before: 3, the test was step 3)
     onceTries,
     lastOnce,
     task: currentTask,
@@ -648,7 +648,7 @@ function remember() {
 
 function restore(saved) {
   if (!saved.deviceKey) return;
-  // Saved before Round 5: the test (step 3) is now step 4, and it counts as tried once.
+  // Saved before Part 71: the test (step 3) is now step 4, and it counts as tried once.
   if (!saved.v) {
     saved.done = { ...saved.done, 4: Boolean(saved.done?.[3]) };
     if (saved.task === 3) saved.task = 4;
