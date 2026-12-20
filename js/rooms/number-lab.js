@@ -362,8 +362,8 @@ const TASK_HTML = {
       <div class="revise-box" id="revise-box" hidden>
         <p><strong>Has the data changed your mind?</strong></p>
         <div class="choice-row">
-          <button class="btn choice-btn plain-choice" id="keep-guess-btn" type="button"><span>Keep my ${word}</span></button>
-          <button class="btn choice-btn plain-choice" id="change-guess-btn" type="button"><span>Change my ${word}</span></button>
+          <button class="btn choice-btn" id="keep-guess-btn" type="button">Keep my ${word}</button>
+          <button class="btn choice-btn" id="change-guess-btn" type="button">Change my ${word}</button>
         </div>
         <div class="revise-form" id="revise-form" hidden>
           <span>My new ${word}:</span>

@@ -199,26 +199,12 @@
   font-size: 14px; /* the device's size */
 }
 
-/* Chosen (a radio choice card): it lifts and turns soft green, with a ✓ badge. */
+/* Chosen (a radio choice card; Part 73): it lifts and turns yellow, no ✓. */
 .device-card.selected {
-  background: var(--color-explore-light);
+  background: var(--color-picked);
   transform: translateY(-4px);
 }
 
-.device-card.selected::after {
-  top: 8px;
-  right: 8px;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--color-btn-main-bg);
-  color: #FFFFFF;
-  border: var(--border-width) solid var(--color-navy);
-  font-size: 18px;
-}
 
 .outcomes-box {
   margin-top: 14px;
@@ -372,7 +358,7 @@
 }
 
 .size-dial.selected {
-  background: var(--color-explore);
+  background: var(--color-picked);
   transform: translateY(3px);
   box-shadow: 0 2px 0 var(--color-navy);
 }
@@ -383,7 +369,7 @@
 }
 
 .bar-fill.should {
-  background: repeating-linear-gradient(135deg, var(--color-collect-light) 0 6px, #FFFFFF 6px 12px);
+  background: repeating-linear-gradient(135deg, var(--color-theory) 0 6px, #BFE6FF 6px 12px);
 }
 
 /* The last results as small tokens, popping in one after another (Part 72:
@@ -492,7 +478,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  line-height: 1.2;
   margin: 0;
   font-family: var(--font-heading);
   font-size: 22px;
@@ -502,7 +489,11 @@
 .once-goal-mark {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 3px 12px 3px 4px;
+  border: 2px solid var(--color-navy);
+  border-radius: 999px;
+  background: var(--color-plan-light);
 }
 
 /* The one result: big words, then two short lines. */
@@ -668,8 +659,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  margin-bottom: 4px;
+  gap: 6px 10px;
+  margin-bottom: 6px;
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: 20px;
@@ -677,14 +668,57 @@
 }
 
 .tracked {
-  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px 2px 6px;
   background: var(--color-card-bg);
   border: 2px solid var(--color-navy);
   border-radius: 999px;
   font-family: var(--font-body);
   font-size: 15px;
+  line-height: 1.3;
   white-space: nowrap;
 }
+
+/* The words of each bar in its own colour (Part 73). */
+.bar-line.should .bar-word,
+.bar-line.should .bar-value,
+.should-text {
+  color: var(--color-theory-text);
+}
+
+.bar-line.did .bar-word,
+.bar-line.did .bar-value,
+.did-text {
+  color: var(--color-test-text);
+}
+
+/* The bar, and its % at its right end. */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-row .bar-track {
+  flex: 1;
+}
+
+.bar-pct {
+  min-width: 72px;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: var(--color-card-bg);
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.bar-line.should .bar-pct { color: var(--color-theory-text); }
+.bar-line.did .bar-pct { color: var(--color-test-text); }
 
 /* Part 72: "Should happen / the theory" on the left, "1 out of 6" on the
    right, the long bar under them; the same for "Did happen / your test".
@@ -737,7 +771,7 @@
 }
 
 .bar-fill.did {
-  background: var(--c);
+  background: var(--color-test);
   border-right: var(--border-width) solid var(--color-navy);
 }
 

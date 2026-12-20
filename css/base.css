@@ -207,16 +207,14 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   color: var(--color-text);
 }
 
+/* A pick with no right or wrong answer (Part 73, Habiba: no ✓ and no green,
+   which mean "right answer"): yellow (--color-picked) AND pressed down, so
+   colour is never the only signal (CLAUDE.md). Right / wrong answers use
+   .is-right / .is-wrong (css/tasks.css) instead. */
 .certainty-btn.active {
-  background: var(--color-explore);
-}
-
-/* Colour is never the only signal (CLAUDE.md): anything chosen also gets a ✓.
-   .active / .selected are the classes the rooms already add when a child picks something. */
-.choice-btn.active::before,
-.certainty-btn.active::before {
-  content: '✓ ';
-  font-weight: 800;
+  background: var(--color-picked);
+  box-shadow: var(--shadow-button-active);
+  transform: translateY(4px);
 }
 
 .scenario-card.selected,
@@ -224,22 +222,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   position: relative;
 }
 
-.scenario-card.selected::after,
-.device-card.selected::after {
-  content: '✓';
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: white;
-  border: 2px solid var(--color-navy);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-}
+/* The old ✓ badge on a chosen card is gone (Part 73); the card lifts and turns yellow. */
 
 .hint-btn {
   background: white;
@@ -439,6 +422,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 .likely-scale .certainty-btn:nth-child(5) { background: #B9E8C6; }
 
 .likely-scale .certainty-btn.active {
+  background: var(--color-picked); /* Part 73: the one "picked" colour */
   transform: translateY(-6px);
   /* the ring goes round the 10px shadow too (13 Dec 2026, same on every side) */
   box-shadow: 0 10px 0 var(--color-navy), 0 0 0 4px #FFFFFF, 0 10px 0 4px #FFFFFF, 0 0 0 7px var(--color-navy), 0 10px 0 7px var(--color-navy);

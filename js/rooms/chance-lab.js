@@ -409,20 +409,25 @@ function outcomeCardHTML(device, row, tested) {
   const name = /^[1-6]$/.test(row.name) ? `Rolling a ${row.name}` : row.name;
   const goal = row.name === device.target;
   const tracked = goal ? `<span class="tracked">${iconLineHTML(':target: we track this')}</span>` : '';
-  const line = (word, gloss, pct, value, fillClass) => `
-    <div class="bar-line">
+  // Part 73 (Habiba): each bar has its OWN colour, and its words and its %
+  // have that colour too: the theory blue, your test green. The % sits at the
+  // end of its own bar, so it is clear which bar it belongs to.
+  const line = (word, gloss, pct, value, kind, shown) => `
+    <div class="bar-line ${kind}">
       <div class="bar-head"><span class="bar-word">${word}<small>${gloss}</small></span><span class="bar-value">${value}</span></div>
-      <div class="bar-track"><i class="bar-fill ${fillClass}" data-width="${pct}%"></i></div>
+      <div class="bar-row">
+        <div class="bar-track"><i class="bar-fill ${kind}" data-width="${pct}%"></i></div>
+        <span class="bar-pct">${shown ? `${pct}%` : '–'}</span>
+      </div>
     </div>`;
   const close = tested && goal ? `
-      <p class="close-line${row.close ? ' is-close' : ''}">${iconHTML(row.close ? 'check' : 'repeat')}<span>${row.close
-    ? `Close! ${row.didBig} and ${row.shouldBig}.`
-    : `Not close yet: ${row.didBig} and ${row.shouldBig}.`}</span></p>` : '';
+      <p class="close-line${row.close ? ' is-close' : ''}">${iconHTML(row.close ? 'check' : 'repeat')}<span>${row.close ? 'Close!' : 'Not close yet.'}
+        Your test: <b class="did-text">${row.didBig}</b>. The theory: <b class="should-text">${row.shouldBig}</b>.</span></p>` : '';
   return `
-    <div class="outcome-card${goal ? ' goal' : ''}" style="--c: ${SPINNER_COLOURS[row.name] || 'var(--color-explore)'}">
-      <div class="outcome-name">${outcomeMark(device, row.name)}${name}${tracked}</div>
-      ${line(goal ? 'Should happen' : 'Should', 'the theory', row.shouldPct, row.shouldSmall, 'should')}
-      ${line(goal ? 'Did happen' : 'Did', 'your test', tested ? row.didPct : 0, tested ? row.didSmall : 'not tested yet', 'did')}${close}
+    <div class="outcome-card${goal ? ' goal' : ''}">
+      <div class="outcome-name">${outcomeMark(device, row.name)}<span>${name}</span>${tracked}</div>
+      ${line(goal ? 'Should happen' : 'Should', 'the theory', row.shouldPct, row.shouldSmall, 'should', true)}
+      ${line(goal ? 'Did happen' : 'Did', 'your test', tested ? row.didPct : 0, tested ? row.didSmall : 'not tested yet', 'did', tested)}${close}
     </div>`;
 }
 

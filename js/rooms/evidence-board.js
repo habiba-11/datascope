@@ -112,6 +112,10 @@ async function init() {
 
             <section class="task" data-task="2" hidden>
               ${wordsNote ? wordsNoteHTML(wordsNote) : ''}
+              <!-- Part 73 (Habiba): say that more than one proof may be picked. -->
+              <p class="pick-note">${iconLineHTML(evidenceChips.length > 1
+    ? ':tap: Tap one or more. You can pick as many as you like.'
+    : ':tap: Tap it to use it as your proof.')}</p>
               <div class="evidence-grid" id="evidence-grid">
                 ${evidenceChips.map((c, i) => `<button class="btn choice-btn evidence-chip m-pop" style="--i: ${i}" data-id="${c.id}" type="button">${c.label}</button>`).join('')}
               </div>

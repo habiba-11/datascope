@@ -40,16 +40,12 @@
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
-/* Chosen: it lifts a little and turns a soft yellow; the ✓ badge is in base.css. */
+/* Chosen (Part 73): it lifts a little and turns yellow, no ✓. */
 .scenario-card.selected {
-  background: var(--color-plan-light);
+  background: var(--color-picked);
   transform: translateY(-4px);
 }
 
-.scenario-card.selected::after {
-  background: var(--color-btn-main-bg);
-  color: #FFFFFF;
-}
 
 .scenario-emoji {
   font-size: 32px;

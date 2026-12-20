@@ -60,17 +60,12 @@
   border-radius: 10px;
 }
 
-/* The graph drawn now: navy, pressed down, its name underlined. */
+/* The graph drawn now (Part 73, Habiba; was navy and underlined): the one
+   "picked" look of the app, yellow and pressed down. */
 .kind-tab.selected {
-  background: var(--color-navy);
-  color: var(--color-card-bg);
+  background: var(--color-picked);
   box-shadow: none;
   transform: translateY(3px);
-}
-
-.kind-tab.selected span {
-  text-decoration: underline 3px;
-  text-underline-offset: 4px;
 }
 
 .kind-tab:focus-visible {

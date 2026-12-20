@@ -42,6 +42,18 @@
   --font-size-base: 18px;
   --font-size-h1: 32px;
 
+  /* A pick with no right or wrong answer (Part 73, 20 Dec 2026, Habiba): ONE
+     colour everywhere, yellow, never green (green = right answer). The
+     picked button is also pressed down, so colour is not the only signal. */
+  --color-picked: #FFC531;
+
+  /* Chance Lab (Part 73): the theory is blue, your test is green, on the
+     bars AND on their numbers. The dark ones are for text (good contrast). */
+  --color-theory: #38B6FF;
+  --color-theory-text: #0B5C99;
+  --color-test: #4CC26B;
+  --color-test-text: #1C6E35;
+
   /* shapes */
   --border-width: 3px;
   --radius-card: 26px;

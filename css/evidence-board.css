@@ -84,6 +84,13 @@
 }
 
 /* The clue tray: the numbers that can be proof. */
+/* "Tap one or more." above the proof chips (Part 73). */
+.pick-note {
+  margin: 0 0 var(--space-2);
+  font-size: 19px;
+  font-weight: 700;
+}
+
 .evidence-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));

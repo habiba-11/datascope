@@ -20,27 +20,12 @@
   color: var(--color-text);
 }
 
+/* Picked (no right or wrong answer; Part 73, Habiba): yellow and pressed down,
+   no ✓, no underline. One look for every such pick in the app. */
 .choice-btn.active {
-  background: var(--accent, var(--color-explore));
-}
-
-/* A plain choice with no right answer (Part 71, 20 Dec 2026, Habiba; the
-   Part 48 rule): the picked one is navy, pressed down and underlined, never
-   green and never a ✓ (those mean "right answer"). */
-.choice-btn.plain-choice.active {
-  background: var(--color-navy);
-  color: var(--color-card-bg);
-  box-shadow: none;
-  transform: translateY(3px);
-}
-
-.choice-btn.plain-choice.active span {
-  text-decoration: underline 3px;
-  text-underline-offset: 4px;
-}
-
-.choice-btn.plain-choice.active::before {
-  content: none;
+  background: var(--color-picked);
+  box-shadow: var(--shadow-button-active);
+  transform: translateY(4px);
 }
 
 /* An answer with a right and a wrong (13 Dec 2026, Habiba): the picked answer
