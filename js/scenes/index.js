@@ -136,5 +136,6 @@ export function mountScene(room) {
 
   // Big Pip gets the left column beside the card (wide screens, css/scenes.css).
   if (plan.cast !== false) html.classList.add('has-cast');
+  html.dataset.scene = room; // Part 75: room-only touches in css/scenes.css (the Conclude rug under Pip)
   return true;
 }

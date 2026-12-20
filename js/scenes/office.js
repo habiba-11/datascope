@@ -29,7 +29,7 @@ function evidenceCard() {
       <rect x="-44" y="-15" width="88" height="30" rx="8" fill="#fff" stroke="${RED}" stroke-width="3"/>
       <text y="6" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="700" font-size="16" fill="${RED}">Checked!</text>
     </g>
-    <g transform="translate(18 132)">
+    <g transform="translate(234 58)">
       <path d="M-4 10 L-10 34 L0 28 L6 36 L8 12Z" fill="${RED}" stroke="${NAVY}" stroke-width="1.6"/>
       <circle r="13" fill="${GOLD}" stroke="${NAVY}" stroke-width="2.4"/>
       <circle r="6" fill="#FFE27A"/>
@@ -77,8 +77,6 @@ export function office() {
   <g stroke="${NAVY}" stroke-opacity=".12" stroke-width="2">${Array.from({ length: 10 }, (_, i) => `<path d="M${48 + i * 96} 286 V364"/>`).join('')}</g>
   <rect y="266" width="960" height="7" fill="#fff" opacity=".8"/>
   ${floor(378)}
-  <ellipse cx="140" cy="520" rx="150" ry="34" fill="${PURPLE}" opacity=".9"/>
-  <ellipse cx="140" cy="520" rx="128" ry="25" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".7"/>
   ${evidenceCard()}
   ${shelf(14, 352, 220, `${TROPHY}${medal(104, '#38B6FF')}${medal(140, '#4CC26B')}${STAMP}`)}
   ${flag()}`;

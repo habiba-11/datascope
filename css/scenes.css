@@ -120,5 +120,23 @@
     margin-left: max(290px, calc(50% - 355px));
     margin-right: auto;
   }
+
+  /* Part 75 (Habiba): on the Evidence Board, Pip stands in the middle of a
+     purple rug. It belongs to Pip's column (not the stretched background),
+     so Pip is centred on it on every screen size. */
+  .has-cast[data-scene='conclude'] .pip-stand::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: 34px;
+    width: 226px;
+    height: 40px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: #A596FF;
+    border: 3px dashed rgba(255, 255, 255, 0.75);
+    box-shadow: 0 0 0 12px #A596FF; /* the purple edge outside the dashed line */
+  }
 }
 
