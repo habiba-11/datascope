@@ -402,7 +402,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 .likely-scale {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 14px; /* Part 75: room for the bigger picked button */
   margin: 0 0 12px;
 }
 
@@ -422,8 +422,11 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 .likely-scale .certainty-btn:nth-child(5) { background: #B9E8C6; }
 
 .likely-scale .certainty-btn.active {
-  background: var(--color-picked); /* Part 73: the one "picked" colour */
-  transform: translateY(-6px);
+  /* Part 75 (Habiba): the scale keeps each word's own colour (no yellow);
+     the pick grows a little, lifts and gets the ring. */
+  position: relative;
+  z-index: 1;
+  transform: translateY(-6px) scale(1.08);
   /* the ring goes round the 10px shadow too (13 Dec 2026, same on every side) */
   box-shadow: 0 10px 0 var(--color-navy), 0 0 0 4px #FFFFFF, 0 10px 0 4px #FFFFFF, 0 0 0 7px var(--color-navy), 0 10px 0 7px var(--color-navy);
 }
