@@ -395,6 +395,12 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 - `9c01f61` **How likely / How sure scale: no yellow.** Each word keeps its own soft colour; the picked one grows (`scale(1.08)`), lifts and has the navy ring (gap 14px). The rest of Part 73's yellow "picked" look stays.
 - `8672a03` **Evidence Board rug:** now a `::before` on Pip's column (css/scenes.css, `html[data-scene='conclude']`; index.js sets `data-scene`), so Pip stands in its middle on every screen; the rug in the background SVG is gone. The rosette moved to the card's right edge (it covered line 3).
 
+**Part 76 (21 Dec 2026, Habiba; nothing pushed yet):**
+- `1c8655d` **Chance Lab:** the coin is flat at rest (`COIN_TILT = 0`), so it looks centred, and shows a big **H / T** (the owl and feather were unclear); the small tokens show H / T on gold. More room above / below the tracked card (`.many-goal` 18px, `.outcome-rows` padding 6px + margin 18px). The ruler words ("won't happen / will happen") have 22px below them, so the bigger picked word does not cover them.
+
+**Part 77 (21 Dec 2026, Habiba; nothing pushed yet):**
+- `99d78e8` **Every room in its step colour** (like the Conclude room): Question Studio coral wall and wainscot, Data Hub classroom blue (`classroom(STAGE, look)`; the story keeps the cream classroom), Graph Lab greener mint, Number Lab leaf green, Chance Lab tent green and white stripes, Evidence Board purple. **A rug under Pip in every room**, in the room's colour (`--rug` per `html[data-scene]`, css/scenes.css). The old gradients `wall-blue`, `wall-warm`, `wall-tent` and `panel` are no longer used by any room.
+
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 
 **Decision (Habiba, 10 Nov 2026):** Sara appears only in the story (scenes 1 to 6). Pip is the main character from the Mission scene on, on the start page and in every room.
