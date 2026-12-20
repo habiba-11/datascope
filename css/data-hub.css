@@ -125,18 +125,22 @@
   border-bottom: 4px solid var(--color-navy);
 }
 
-/* Full height, scaled down to its share (scaleY): only a transform moves. */
+/* The bar stands on the axis and grows in height (js/rooms/data-hub.js sets it),
+   so its outline is always the same 3px (--border-width), like the charts. */
 .tally-bar {
   position: absolute;
-  inset: 0 4px;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 0;
   background: var(--bar);
-  border: 3px solid var(--color-navy);
+  border: var(--border-width) solid var(--color-navy);
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
-  transform: scaleY(0);
-  transform-origin: 50% 100%;
-  transition: transform var(--duration-medium) var(--ease-spring);
+  transition: height var(--duration-medium) var(--ease-spring);
 }
+
+.tally-bar.empty { visibility: hidden; }
 
 /* The count rides on top of its bar (moved with translateY). */
 .tally-count {

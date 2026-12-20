@@ -118,7 +118,7 @@ function renderCharts(o) {
     canvas.setAttribute('aria-label', `${title}: ${labels.map((l, i) => `${l} ${data[i] ?? 'no data'}`).join(', ')}`);
     return new Chart(canvas, {
       type: 'bar',
-      data: { labels, datasets: [{ data, backgroundColor: colour, borderColor: '#17324D', borderWidth: 2 }] },
+      data: { labels, datasets: [{ data, backgroundColor: colour, borderColor: '#17324D', borderWidth: 3, borderSkipped: false }] },
       options: {
         animation: false,
         layout: { padding: { top: 24 } },

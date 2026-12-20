@@ -22,6 +22,10 @@ const CROWDED_LABELS = 7;
 // Prof's comment 2: all chart text is large, bold and dark.
 const CHART_FONT = { size: 18, weight: 'bold', family: 'Nunito, sans-serif' };
 const CHART_TEXT_COLOUR = '#17324D';
+// One outline for every bar, slice and dot, the same as the app's cards
+// (--border-width in css/theme.css). Round 5 (20 Dec 2026, UI/UX experts):
+// the outlines were 2 or 3 px, and the bars had none along the bottom.
+export const CHART_OUTLINE = 3;
 const LINE_COLOUR = '#0E7CC7'; // darker than the bars' blue, so the line stands out on white
 const LINE_FILL = 'rgba(56, 182, 255, 0.18)';
 // f13 (4 Nov 2026): number answers are blue, and the ONE tallest bar or point is
@@ -283,7 +287,7 @@ function makePieConfig(labels, data, recipe) {
         data: shown.map((i) => data[i]),
         backgroundColor: shown.map((_, i) => PIE_PALETTE[i % PIE_PALETTE.length]),
         borderColor: CHART_TEXT_COLOUR,
-        borderWidth: 2,
+        borderWidth: CHART_OUTLINE,
         radius: '72%', // leaves room for the counts around the pie
         hoverBorderWidth: 5,
         values: shown.map((i) => labels[i]), // the real answers, for the tap-to-read helper
@@ -374,7 +378,7 @@ export function makeChartConfig(type, labels, data, recipe, yMax) {
           data: toDotPoints(labels, data),
           backgroundColor: '#38B6FF',
           pointBorderColor: '#17324D',
-          pointBorderWidth: 2,
+          pointBorderWidth: CHART_OUTLINE,
           pointRadius: dotRadius,
         }],
       },
@@ -462,9 +466,10 @@ export function makeChartConfig(type, labels, data, recipe, yMax) {
         data,
         backgroundColor: colors,
         borderColor: CHART_TEXT_COLOUR,
-        borderWidth: 2,
+        borderWidth: CHART_OUTLINE,
+        borderSkipped: false, // the outline goes all the way round, the bottom too
         hoverBorderWidth: 5,
-        borderRadius: 8,
+        borderRadius: { topLeft: 8, topRight: 8 }, // rounded top, flat on the axis
         values: labels, // the real answers, for the tap-to-read helper
       }],
     },

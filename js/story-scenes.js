@@ -93,7 +93,7 @@ function graph() {
   const bars = BARS.map(([hours, kids, colour], i) => {
     const x = BAR_X(i);
     const h = kids * PX_PER_KID;
-    return `<g transform="translate(${x} ${222 - h})"><rect class="st-bar" style="animation-delay: ${0.3 + i * 0.12}s" width="52" height="${h}" rx="6" fill="${colour}" stroke="${NAVY}" stroke-width="2.6"/></g>
+    return `<g transform="translate(${x} ${222 - h})"><rect class="st-bar" style="animation-delay: ${0.3 + i * 0.12}s" width="52" height="${h}" rx="6" fill="${colour}" stroke="${NAVY}" stroke-width="3"/></g>
       ${T(x + 26, 214 - h, 16, NAVY, `${kids} ${kids === 1 ? 'kid' : 'kids'}`, 'middle', "'Nunito', sans-serif")}
       ${T(x + 26, 248, 16, NAVY, `${hours} hours`, 'middle', "'Nunito', sans-serif")}`;
   }).join('');

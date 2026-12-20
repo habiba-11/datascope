@@ -184,7 +184,8 @@ function comparePanelsHTML(classes) {
 }
 
 // The tally: one bar per answer, in the same colour as its seats. Bars grow
-// with scaleY (transform only), so the layout never jumps.
+// in height (Round 5, 20 Dec 2026: scaleY also stretched the outline, so tall
+// bars had a thicker top than short ones). The column's size never changes.
 function renderTally(c, allKeys, scaleMax, where = '') {
   const tally = document.getElementById(`${c.p}-tally${where ? `-${where}` : ''}`);
   const counts = countAnswers(c.keys, c.answers);
@@ -208,7 +209,9 @@ function renderTally(c, allKeys, scaleMax, where = '') {
     const key = c.keys.find((k) => String(k) === col.dataset.key);
     const count = counts.get(key);
     const share = count / scaleMax;
-    col.querySelector('.tally-bar').style.transform = `scaleY(${share})`;
+    const bar = col.querySelector('.tally-bar');
+    bar.style.height = `${share * BAR_HEIGHT}px`;
+    bar.classList.toggle('empty', count === 0); // no lonely outline for zero
     const label = col.querySelector('.tally-count');
     label.textContent = tallyWords(key, count, c.recipe, c.plain).count;
     label.style.transform = `translateY(${-share * BAR_HEIGHT}px)`;
