@@ -35,6 +35,11 @@
   transform: rotateX(-24deg) rotateY(-30deg);
 }
 
+/* Round 5 (Chance Lab): no tilt, so only the face with the result shows. */
+.cl-dtilt.cl-flat {
+  transform: none;
+}
+
 .cl-cube {
   display: block;
   position: relative;
@@ -67,6 +72,29 @@
 .cl-pips i.red {
   background: radial-gradient(circle at 35% 30%, #FF9A9E, #E0282F 70%);
 }
+
+/* A small flat die face next to its number (dieFaceHTML in js/chance-devices.js). */
+.cl-face-mini {
+  flex-shrink: 0;
+  display: inline-grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  background: #FFFFFF;
+  border: var(--border-width) solid var(--color-navy);
+  border-radius: 8px;
+}
+
+.cl-face-mini i {
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--color-navy);
+}
+
+.cl-face-mini i.red { background: #E0282F; }
 
 .cl-f1 { transform: translateZ(2.3em); }
 .cl-f6 { transform: rotateY(180deg) translateZ(2.3em); }

@@ -13,14 +13,22 @@ import { setupActionBar } from '../action-bar.js';
 import { wireChoiceCards } from '../choices.js';
 import { setIconLine } from '../icon-text.js';
 import {
-  deviceHTML, tokenHTML, playDevice, resetDevice, isSpinner, SPINNER_COLOURS,
+  deviceHTML, tokenHTML, dieFaceHTML, playDevice, resetDevice, isSpinner, deviceKind, SPINNER_COLOURS,
 } from '../chance-devices.js';
+
+// Round 5 (20 Dec 2026, UI/UX experts): the die is flat in this room (one face
+// shows), and a die's outcomes show their dots next to the number.
+const isDie = (device) => deviceKind(device) === 'dice';
+const drawDevice = (device, options = {}) => deviceHTML(device, { flat: true, ...options });
+const outcomeMark = (device, o) => (isDie(device) ? dieFaceHTML(Number(o)) : tokenHTML(o));
+// "2 dots = 2": the dots on the die are the number.
+const dotsLine = (n) => `Count the dots: ${n} ${n === '1' ? 'dot' : 'dots'} = ${n}.`;
 
 // `verb` is the device's own word for one go, used in the messages.
 // `sub` and `art` are for its picker card (f12 design, 4 Nov 2026).
 const DEVICES = {
   coin: { label: 'Fair coin', sub: '2 sides', art: 'plan-light', verb: 'flips', ing: 'Flipping', outcomes: ['Heads', 'Tails'], weights: [1, 1], target: 'Heads' },
-  dice: { label: 'Dice', sub: '6 sides', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
+  dice: { label: 'Dice', sub: '6 sides: 1 to 6', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
   spinner: { label: 'Fair spinner', sub: '4 equal parts', art: 'collect-light', verb: 'spins', ing: 'Spinning', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [1, 1, 1, 1], target: 'Blue' },
   unfairSpinner: { label: 'Unfair spinner', sub: 'one big part', art: 'ask-light', verb: 'spins', ing: 'Spinning', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [4, 1, 1, 1], target: 'Red' },
 };
@@ -73,7 +81,7 @@ async function init() {
           <div class="device-grid" id="device-grid" aria-label="Chance games">
             ${Object.entries(DEVICES).map(([key, d], i) => `
               <button class="device-card m-pop" style="--i: ${i}" data-key="${key}" type="button">
-                <span class="device-art cl-floaty" style="--art: var(--color-${d.art}); --float-delay: ${-i * 0.7}s" aria-hidden="true">${deviceHTML(d)}</span>
+                <span class="device-art cl-floaty" style="--art: var(--color-${d.art}); --float-delay: ${-i * 0.7}s" aria-hidden="true">${drawDevice(d, { start: 5 })}</span>
                 <span class="device-label">${d.label}</span>
                 <span class="device-sub">${d.sub}</span>
               </button>`).join('')}
@@ -84,6 +92,7 @@ async function init() {
               <div class="outcomes-spinner cl-floaty" id="outcomes-spinner" aria-hidden="true"></div>
               <div class="outcome-chips" id="outcome-chips"></div>
             </div>
+            <p class="outcomes-note" id="outcomes-note" hidden></p>
           </div>
         </section>
 
@@ -109,6 +118,7 @@ async function init() {
             <div class="lab-table">
               <div class="trial-device cl-floaty" id="trial-device" aria-hidden="true"></div>
               <p class="trial-result" id="trial-result" aria-live="polite"></p>
+              <p class="trial-dots" id="trial-dots" hidden></p>
               <div class="size-dials" id="size-dials" aria-label="How many times">
                 ${RUN_SIZES.map((n) => `<button class="size-dial" data-value="${n}" type="button">${n}<small>times</small></button>`).join('')}
               </div>
@@ -156,7 +166,7 @@ function showTask(n) {
   if (n === 2 && selectedDevice) {
     // The device again (spinners with their slice names), so the child can see
     // the slice sizes while deciding.
-    document.getElementById('predict-art').innerHTML = deviceHTML(selectedDevice, { labels: true });
+    document.getElementById('predict-art').innerHTML = drawDevice(selectedDevice, { labels: true, start: 5 });
     question = `How likely is it that the ${selectedDevice.label.toLowerCase()} lands on ${selectedDevice.target}?`;
   }
   setIconLine(document.querySelector('.task-question'), question);
@@ -256,15 +266,20 @@ function showOutcomes(device) {
   picture.innerHTML = spinner ? deviceHTML(device, { labels: true }) : '';
   picture.hidden = !spinner;
   document.getElementById('outcome-chips').innerHTML = device.outcomes
-    .map((o, i) => `<span class="outcome-chip">${tokenHTML(o)}${o}${spinner ? `<small>${device.weights[i]} of ${total} parts</small>` : ''}</span>`)
+    .map((o, i) => `<span class="outcome-chip">${outcomeMark(device, o)}${o}${spinner ? `<small>${device.weights[i]} of ${total} parts</small>` : ''}</span>`)
     .join('');
+  // The die: say once, simply, how to read it.
+  const note = document.getElementById('outcomes-note');
+  note.hidden = !isDie(device);
+  note.textContent = 'A dice has 6 sides. Each side has 1 to 6 dots. Count the dots: that is the number.';
 }
 
 // The device in Task 3, big, on the lab table; the "did" bars start empty.
 function drawTrialDevice(device) {
   resetDevice();
-  document.getElementById('trial-device').innerHTML = deviceHTML(device, { labels: true });
+  document.getElementById('trial-device').innerHTML = drawDevice(device, { labels: true });
   document.getElementById('trial-result').textContent = 'Ready? Press the green button!';
+  document.getElementById('trial-dots').hidden = true;
   document.getElementById('recent').innerHTML = '';
   document.getElementById('compare-empty').hidden = false;
   document.getElementById('trial-feedback').hidden = true;
@@ -348,7 +363,7 @@ function outcomeCardHTML(device, row, tested) {
     </div>`;
   return `
     <div class="outcome-card${goal ? ' goal' : ''}" style="--c: ${SPINNER_COLOURS[row.name] || 'var(--color-explore)'}">
-      <div class="outcome-name">${tokenHTML(row.name)}${name}${tracked}</div>
+      <div class="outcome-name">${outcomeMark(device, row.name)}${name}${tracked}</div>
       ${line('Should', row.shouldPct, row.shouldBig, row.shouldSmall, 'should')}
       ${tested ? line('Did', row.didPct, row.didBig, row.didSmall, 'did') : line('Did', 0, '–', 'not tested yet', 'did')}
     </div>`;
@@ -431,7 +446,10 @@ function setupTrials() {
 function showRun(device, run) {
   const { count, recent, lastOutcome } = run;
   const results = new Map(Object.entries(run.results));
-  document.getElementById('trial-result').textContent = /^[1-6]$/.test(lastOutcome) ? `You rolled a ${lastOutcome}!` : `${lastOutcome}!`;
+  document.getElementById('trial-result').textContent = isDie(device) ? `You rolled a ${lastOutcome}!` : `${lastOutcome}!`;
+  const dots = document.getElementById('trial-dots');
+  dots.hidden = !isDie(device);
+  dots.textContent = isDie(device) ? dotsLine(lastOutcome) : '';
   // For 10, 50 and 500 trials one decimal place is always exact, so these add up to 100%.
   document.getElementById('outcome-rows').innerHTML = outcomeRows(device.outcomes, device.weights, results, count)
     .map((row) => outcomeCardHTML(device, row, true)).join('');

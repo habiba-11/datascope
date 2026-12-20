@@ -270,6 +270,13 @@
   font-size: 21px;
 }
 
+/* The die only: how to read it, in one short line. */
+.outcomes-note {
+  margin: 10px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
 .outcome-chip small {
   font-family: var(--font-body);
   font-weight: 700;
@@ -350,6 +357,14 @@
   font-weight: 800;
   font-size: 30px;
   line-height: 1.15;
+  text-align: center;
+}
+
+/* "Count the dots: 2 dots = 2." under the die's result. */
+.trial-dots {
+  margin: -6px 0 0;
+  font-size: 19px;
+  font-weight: 700;
   text-align: center;
 }
 

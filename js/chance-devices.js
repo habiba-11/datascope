@@ -37,9 +37,20 @@ function coinHTML() {
 // Turns the cube so `n` looks at the child.
 const dieTransform = (n) => `rotateX(${DIE_TURN[n][0]}deg) rotateY(${DIE_TURN[n][1]}deg)`;
 
-function dieHTML(start = 1) {
+// `flat` (Round 5, 20 Dec 2026, UI/UX experts): the Chance Lab's die is not
+// tilted, so at rest only ONE face (one number) looks at the child. Tilted, it
+// showed three numbers at once and it was unclear which one was rolled.
+// The story keeps the tilted die.
+function dieHTML(start = 1, flat = false) {
   const face = (n) => `<span class="cl-pips cl-f${n}">${Array.from({ length: 9 }, (_, i) => (PIPS[n].includes(i) ? `<i${n === 1 ? ' class="red"' : ''}></i>` : '<span></span>')).join('')}</span>`;
-  return `<span class="cl-dev">${shadow}<span class="cl-persp"><span class="cl-dtilt"><span class="cl-cube" style="transform: ${dieTransform(start)}">${[1, 2, 3, 4, 5, 6].map(face).join('')}</span></span></span></span>`;
+  return `<span class="cl-dev">${shadow}<span class="cl-persp"><span class="cl-dtilt${flat ? ' cl-flat' : ''}"><span class="cl-cube" style="transform: ${dieTransform(start)}">${[1, 2, 3, 4, 5, 6].map(face).join('')}</span></span></span></span>`;
+}
+
+// One small, flat die face with its dots (Round 5): shown next to its number
+// ("[dots] 3"), so a child sees that the number of dots IS the number.
+export function dieFaceHTML(n) {
+  const dots = Array.from({ length: 9 }, (_, i) => (PIPS[n].includes(i) ? `<i${n === 1 ? ' class="red"' : ''}></i>` : '<span></span>')).join('');
+  return `<span class="cl-face-mini" aria-hidden="true">${dots}</span>`;
 }
 
 // Pie slices from the top, clockwise (needleAngle in helpers/chance.js uses the
@@ -79,11 +90,11 @@ export function deviceKind(device) {
 }
 
 // The drawing for a device. Always decorative: the words say the same.
-// `start`: the number a die shows first.
-export function deviceHTML(device, { labels = false, start = 1 } = {}) {
+// `start`: the number a die shows first. `flat`: the die shows one face only.
+export function deviceHTML(device, { labels = false, start = 1, flat = false } = {}) {
   const kind = deviceKind(device);
   if (kind === 'coin') return coinHTML();
-  if (kind === 'dice') return dieHTML(start);
+  if (kind === 'dice') return dieHTML(start, flat);
   return spinnerHTML(device, labels);
 }
 
