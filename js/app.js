@@ -21,8 +21,9 @@ import { settingsMenuHTML, setupSettingsMenu, showSyncStatus } from './settings-
 
 // `icon` is a line icon from icons.js (step bar).
 const STEPS = [
-  { id: 'ask', label: 'Ask', icon: 'question', color: 'ask', href: 'question-studio.html' },
-  { id: 'plan', label: 'Plan', icon: 'map', color: 'plan', href: 'question-studio.html' },
+  // Part 80: Ask and Plan share one room; the # says which screen to open.
+  { id: 'ask', label: 'Ask', icon: 'question', color: 'ask', href: 'question-studio.html#ask' },
+  { id: 'plan', label: 'Plan', icon: 'map', color: 'plan', href: 'question-studio.html#plan' },
   { id: 'collect', label: 'Collect', icon: 'clipboard', color: 'collect', href: 'data-hub.html' },
   { id: 'explore', label: 'Explore', icon: 'bars', color: 'explore', href: 'graph-lab.html' },
   { id: 'conclude', label: 'Conclude', icon: 'flag', color: 'conclude', href: 'evidence-board.html' },

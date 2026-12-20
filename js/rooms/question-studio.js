@@ -168,7 +168,21 @@ async function init() {
   const saved = hasChosenScenario() ? loadRoomState('question-studio', getSelectedScenarioId()) : null;
   if (saved) restore(saved);
   restoring = false;
-  showStep(saved ? saved.step : 0);
+  showStep(stepForLink(saved ? saved.step : 0));
+  // A step-bar tap on this same page only changes the # (no new page).
+  window.addEventListener('hashchange', () => showStep(stepForLink(step)));
+}
+
+// Part 80 (Habiba: tapping Plan opened the Ask screens): the step bar links
+// to question-studio.html#plan or #ask. #plan opens the Predict screen once a
+// question is chosen; #ask opens the Ask screens (where the child was, or the
+// first one if they were on Predict). No # (Back from the Data Hub): where
+// the child was.
+const PREDICT_STEP = STEPS.findIndex((s) => s.phase === 'plan');
+function stepForLink(where) {
+  if (location.hash === '#plan') return selectedScenario ? PREDICT_STEP : where;
+  if (location.hash === '#ask') return where >= PREDICT_STEP ? 0 : where;
+  return where;
 }
 
 function showStep(n) {
