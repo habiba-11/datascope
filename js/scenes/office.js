@@ -3,8 +3,8 @@
 // panel and the plant were the same as in Question Studio. Now it is the room
 // where an investigation ENDS: a framed Evidence Card with a red "Checked!"
 // stamp (like the child's own card), a trophy shelf (a cup, two medals, a
-// rubber stamp), a purple rug, and a purple flag (the Conclude step's icon),
-// on purple walls. A still picture; a few dust specks move.
+// rubber stamp) and a purple banner, on purple walls (the rug is under Pip,
+// css/scenes.css). A still picture; a few dust specks move.
 import { floor, shelf } from './parts.js';
 
 const NAVY = '#17324D';
@@ -58,16 +58,20 @@ const STAMP = `<g transform="translate(188 0)">
   <rect x="-6" y="-30" width="12" height="18" fill="#C99443" stroke="${NAVY}" stroke-width="2"/>
   <ellipse cy="-36" rx="14" ry="9" fill="${PURPLE}" stroke="${NAVY}" stroke-width="2.4"/></g>`;
 
-// A tall purple banner (the Conclude colour) with a white flag, hanging from a
-// gold rod in the narrow right margin, beside the task card.
-function flag() {
+// A tall purple banner (the Conclude colour), hanging from a gold rod in the
+// narrow right margin. Part 78 (Habiba: the flag and star were unclear): a
+// magnifier (we looked for evidence) and a big tick (we proved it).
+function banner() {
   return `<g transform="translate(938 200)">
     <rect x="-20" y="-6" width="40" height="8" rx="4" fill="${GOLD}" stroke="${NAVY}" stroke-width="2"/>
     <path d="M-15 2 H15 V150 L0 136 L-15 150Z" fill="${PURPLE}" stroke="${NAVY}" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M-9 10 V128 M9 10 V128" stroke="#fff" stroke-width="1.6" opacity=".5"/>
-    <g transform="translate(-6 44)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M0 0 V30"/><path d="M0 2 H14 L10 8 L14 14 H0" fill="#fff"/></g>
-    <path d="M0 92 L2 97 L7 97 L3 100 L5 105 L0 102 L-5 105 L-3 100 L-7 97 L-2 97Z" fill="${GOLD}"/></g>`;
+    <g transform="translate(0 36)">
+      <circle r="12" fill="#fff" stroke="${NAVY}" stroke-width="2"/>
+      <circle cx="-2" cy="-2" r="5" fill="#D3EEFF" stroke="${NAVY}" stroke-width="2.2"/>
+      <path d="M2 2 L7 7" stroke="${NAVY}" stroke-width="3" stroke-linecap="round"/></g>
+    <g transform="translate(0 86)">
+      <circle r="12" fill="${GOLD}" stroke="${NAVY}" stroke-width="2"/>
+      <path d="M-6 0 L-2 5 L7 -5" fill="none" stroke="${NAVY}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
 }
 
 export function office() {
@@ -79,5 +83,5 @@ export function office() {
   ${floor(378)}
   ${evidenceCard()}
   ${shelf(14, 352, 220, `${TROPHY}${medal(104, '#38B6FF')}${medal(140, '#4CC26B')}${STAMP}`)}
-  ${flag()}`;
+  ${banner()}`;
 }

@@ -78,11 +78,18 @@
   margin-bottom: 18px;
 }
 
-.fixit label {
+.fixit label,
+.bonus-write label {
   display: block;
   font-family: var(--font-heading);
   font-weight: 600;
   margin-bottom: 4px;
+}
+
+/* Part 78: the bonus question's label sits ABOVE its box, with room for the
+   box's blue focus ring (7px), which covered the label's ":" before. */
+.bonus-write label {
+  margin-bottom: 12px;
 }
 
 .fixit-input {

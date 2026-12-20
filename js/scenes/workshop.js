@@ -36,12 +36,26 @@ function blocks() {
     <rect width="22" height="26" rx="4" fill="${STEP_COLOURS[i % 5]}" stroke="${NAVY}" stroke-width="2"/>${dots((i % 3) + 1)}</g>`).join('');
 }
 
+// Part 78 (Habiba): a real abacus, a wooden frame with 3 metal rods across
+// and beads ON the rods (the beads hung in the air before). Some beads are
+// pushed to the left, as if a child is counting.
 function abacus() {
-  const rods = STEP_COLOURS.map((colour, i) => {
-    const beads = Array.from({ length: i % 2 ? 6 : 4 }, (_, j) => `<circle cx="${14 + i * 40}" cy="${-12 - j * 4.5}" r="5" fill="${colour}" stroke="${NAVY}" stroke-width="1.4"/>`).join('');
-    return `<path d="M${14 + i * 40} -34 V-6" stroke="#8C5B2D" stroke-width="3"/>${beads}`;
+  const rods = [0, 1, 2].map((row) => {
+    const y = -24 + row * 7.5;
+    const colour = STEP_COLOURS[row];
+    const counted = [3, 5, 2][row]; // beads pushed left
+    const bead = (x) => `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="3.4" fill="${colour}" stroke="${NAVY}" stroke-width="1.2"/>`;
+    const left = Array.from({ length: counted }, (_, j) => bead(16 + j * 11)).join('');
+    const right = Array.from({ length: 8 - counted }, (_, j) => bead(186 - j * 11)).join('');
+    return `<path d="M10 ${y} H192" stroke="#7D8B99" stroke-width="1.8"/>${left}${right}`;
   }).join('');
-  return `<g transform="translate(20 0)"><rect y="-34" width="200" height="6" rx="3" fill="#8C5B2D"/>${rods}</g>`;
+  return `<g transform="translate(20 0)">
+    <rect x="0" y="-30" width="202" height="26" rx="3" fill="#FFF7E6" opacity=".55"/>
+    ${rods}
+    <rect x="0" y="-33" width="202" height="5" rx="3" fill="#8C5B2D" stroke="${NAVY}" stroke-width="1.4"/>
+    <rect x="0" y="-5" width="202" height="5" rx="3" fill="#8C5B2D" stroke="${NAVY}" stroke-width="1.4"/>
+    <rect x="-2" y="-35" width="8" height="35" rx="3" fill="#A86F3A" stroke="${NAVY}" stroke-width="1.4"/>
+    <rect x="196" y="-35" width="8" height="35" rx="3" fill="#A86F3A" stroke="${NAVY}" stroke-width="1.4"/></g>`;
 }
 
 export function workshop() {

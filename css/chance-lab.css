@@ -497,11 +497,29 @@
 .once-goal-mark {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 12px 3px 4px;
+  gap: 10px;
+  padding: 6px 18px 6px 8px; /* Part 78: roomier, so the die face is not squeezed */
   border: 2px solid var(--color-navy);
   border-radius: 999px;
   background: var(--color-plan-light);
+}
+
+/* Part 78: a bigger die face (and coin / colour token) inside the pill. */
+.once-goal-mark .cl-face-mini {
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+}
+
+.once-goal-mark .cl-face-mini i {
+  width: 7px;
+  height: 7px;
+}
+
+.once-goal-mark .cl-token {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
 }
 
 /* The one result: big words, then two short lines. */

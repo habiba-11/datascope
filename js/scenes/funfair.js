@@ -1,7 +1,7 @@
 // Part 59e: the Chance Lab's place, a funfair tent (our own SVG, after
 // docs/design/datascope-rooms-ui.html): striped canvas, a scalloped edge,
-// bunting, a prize shelf with balls and dice, and a striped pole. A still
-// picture; only the small flag on the pole waves (see `ambient` in index.js).
+// a prize shelf with balls and dice, and a striped pole (Part 78: the bunting
+// is gone, it ran behind the step bar). A still picture; only the small flag on the pole waves (see `ambient` in index.js).
 import { floor, STEP_COLOURS } from './parts.js';
 
 const NAVY = '#17324D';
@@ -17,12 +17,6 @@ function canvas() {
   for (let x = 0; x < 960; x += 80) scallops += ` Q${x + 40} 372 ${x + 80} 330`;
   return `${stripes}<rect width="960" height="330" fill="url(#ds-shade)" opacity=".35"/>
     <path d="${scallops} V320 H0Z" fill="#FFC531" stroke="${NAVY}" stroke-width="2.4"/>`;
-}
-
-// A string of little flags across the tent.
-function bunting() {
-  const flags = Array.from({ length: 16 }, (_, i) => `<path transform="translate(${20 + i * 60} ${Math.round(150 + Math.sin(i * 0.9) * 10)})" d="M-14 0 L14 0 L0 28Z" fill="${STEP_COLOURS[i % 5]}" stroke="${NAVY}" stroke-width="2"/>`).join('');
-  return `<path d="M0 150 Q480 194 960 150" stroke="${NAVY}" stroke-width="2" fill="none" opacity=".5"/>${flags}`;
 }
 
 // Prizes: five balls on the top shelf, four dice below.
@@ -44,7 +38,6 @@ export function funfair() {
   <rect width="960" height="600" fill="url(#ds-wall-tent-green)"/>
   ${canvas()}
   ${floor(372, 'ds-floor-sand')}
-  ${bunting()}
   ${prizeShelf()}
   ${pole()}`;
 }
