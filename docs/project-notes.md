@@ -386,6 +386,11 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 - `c6c3c18` **My journey fireworks sound:** heard only for the first 3.5 s (`FIREWORKS_SOUND_SECONDS`, fades out over the last second); the rockets go on silently; the background music is not touched.
 - **CLAUDE.md is out of date here:** its Round 4 line "a plain choice is a navy, pressed, underlined tab" is now "yellow, pressed, no ✓" (Habiba, 20 Dec 2026).
 
+**Part 74 (20 Dec 2026, Habiba; nothing pushed yet):**
+- `6385676` **Conclude background (js/scenes/office.js):** it looked like the Ask room, so it is now its own purple room: a framed "My Evidence Card" (3 numbered lines, a red "Checked!" stamp, a rosette), a trophy shelf (cup, 2 medals, a stamp), a purple wainscot and rug, and a purple banner with a flag and star in the right margin.
+- `864f33b` **Chance Lab "See all":** a bigger gap (22px rows) and 4px padding, so the tracked card's gold ring no longer covers the cards below.
+- `864f33b` **"Why test many times?" box removed** from step 4; its ideas are now the chance "About this room" bullets (data/content/phases.json): "One try is just luck. Many tries tell more." / "More tries come closer to "should happen"." / "Compare "should happen" with "did happen"." ("Guess, then test many times." was dropped: the guess is step 2.)
+
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 
 **Decision (Habiba, 10 Nov 2026):** Sara appears only in the story (scenes 1 to 6). Pip is the main character from the Mission scene on, on the start page and in every room.
