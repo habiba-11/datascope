@@ -63,7 +63,7 @@ export const ROOM_SCENES = {
   },
   conclude: {
     draw: office,
-    // Dust over the desk.
+    // Dust over the trophy shelf.
     ambient: [
       { kind: 'dust', x: 8, y: 46, seconds: 10, delay: 0 },
       { kind: 'dust', x: 14, y: 50, seconds: 12, delay: -4 },
