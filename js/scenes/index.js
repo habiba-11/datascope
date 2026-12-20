@@ -49,7 +49,7 @@ export const ROOM_SCENES = {
   graph: {
     draw: lab,
     // Not 'point' (the mockup): big Pip stands in front of her and hid the stick.
-    // Dust in the light from the window.
+    // Dust over the bar chart poster (Part 79).
     ambient: [
       { kind: 'dust', x: 8, y: 44, seconds: 10, delay: 0 },
       { kind: 'dust', x: 14, y: 48, seconds: 12, delay: -4 },

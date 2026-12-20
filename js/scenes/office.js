@@ -59,11 +59,11 @@ const STAMP = `<g transform="translate(188 0)">
   <ellipse cy="-36" rx="14" ry="9" fill="${PURPLE}" stroke="${NAVY}" stroke-width="2.4"/></g>`;
 
 // A tall purple banner (the Conclude colour), hanging from a gold rod in the
-// narrow right margin. Part 78 (Habiba: the flag and star were unclear): a
+// narrow right margin (Part 79: slimmer, in the middle of the gap between the card and the window edge). Part 78 (Habiba: the flag and star were unclear): a
 // magnifier (we looked for evidence) and a big tick (we proved it).
 function banner() {
-  return `<g transform="translate(938 200)">
-    <rect x="-20" y="-6" width="40" height="8" rx="4" fill="${GOLD}" stroke="${NAVY}" stroke-width="2"/>
+  return `<g transform="translate(939 200) scale(.8)">
+    <rect x="-17" y="-6" width="34" height="8" rx="4" fill="${GOLD}" stroke="${NAVY}" stroke-width="2"/>
     <path d="M-15 2 H15 V150 L0 136 L-15 150Z" fill="${PURPLE}" stroke="${NAVY}" stroke-width="2.4" stroke-linejoin="round"/>
     <g transform="translate(0 36)">
       <circle r="12" fill="#fff" stroke="${NAVY}" stroke-width="2"/>

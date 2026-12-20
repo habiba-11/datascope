@@ -46,25 +46,24 @@ function whiteboard() {
 
 // Part 78 (Habiba: the Data Hub looked bare): survey things where the card
 // does not hide them. On the window sill a vote box (an answer card going in),
-// a clipboard with ticks and a pencil cup; a tally chart pinned under the
-// window; a checklist hanging in the right margin. Only in the room, not the story.
+// a clipboard with ticks and a pencil cup; vote jars under the window (Part 79);
+// a checklist hanging in the right margin. Only in the room, not the story.
 const TICK = (x, y) => `<path d="M${x} ${y} l3 3 l6 -6" fill="none" stroke="#2F8A4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-// n tally marks from (x, y): groups of 4 strokes with a 5th across them.
-function tally(n, x, y) {
-  let marks = '';
-  for (let i = 0; i < n; i++) {
-    const group = Math.floor(i / 5);
-    const left = x + group * 34;
-    if (i % 5 === 4) marks += `<path d="M${left - 3} ${y + 7} L${left + 22} ${y + 1}"/>`;
-    else marks += `<path d="M${left + (i % 5) * 6} ${y} V${y + 8}"/>`;
-  }
-  return `<g stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round">${marks}</g>`;
+// Three glass vote jars on a little wall shelf, filled to different levels
+// with balls in the jar's colour: each ball is one answer (Part 79, Habiba
+// did not like the tally chart here).
+function voteJars() {
+  return [['#FF7A6B', 6], ['#38B6FF', 9], ['#4CC26B', 4]].map(([colour, n], i) => {
+    const x = 32 + i * 58;
+    const balls = Array.from({ length: n }, (_, k) => `<circle cx="${x + 10 + (k % 3) * 10}" cy="${330 - Math.floor(k / 3) * 9}" r="4.6" fill="${colour}" stroke="${NAVY}" stroke-width="1.2"/>`).join('');
+    return `<rect x="${x}" y="294" width="40" height="42" rx="9" fill="#F4FBFF" fill-opacity=".7" stroke="${NAVY}" stroke-width="2"/>${balls}
+    <path d="M${x + 7} 302 V326" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <rect x="${x + 4}" y="287" width="32" height="9" rx="3" fill="${colour}" stroke="${NAVY}" stroke-width="1.8"/>`;
+  }).join('') + `<rect x="22" y="336" width="190" height="8" rx="3" fill="url(#ds-wood-top)" stroke="#8C5B2D" stroke-width="1.4"/>`;
 }
 
 function surveyThings() {
-  const rows = [['#FF7A6B', 7], ['#38B6FF', 4], ['#4CC26B', 9]]
-    .map(([colour, n], i) => `<circle cx="44" cy="${302 + i * 13}" r="4.5" fill="${colour}" stroke="${NAVY}" stroke-width="1.4"/>${tally(n, 58, 298 + i * 13)}`).join('');
   const checklist = [0, 1, 2].map((i) => `<rect x="-11" y="${-14 + i * 12}" width="8" height="8" rx="1.5" fill="#fff" stroke="${NAVY}" stroke-width="1.4"/>${i < 2 ? TICK(-10, -10 + i * 12) : ''}<path d="M1 ${-10 + i * 12} H12" stroke="#9AA8B6" stroke-width="2" stroke-linecap="round"/>`).join('');
   return `
   <g transform="translate(74 262)">
@@ -83,11 +82,8 @@ function surveyThings() {
     <path d="M3 -14 L6 -40 M10 -14 L12 -44 M16 -14 L19 -38" stroke-width="4" stroke-linecap="round" stroke="#FFC531"/>
     <path d="M10 -14 L12 -44" stroke="#FF7A6B" stroke-width="4" stroke-linecap="round"/>
     <path d="M0 -18 H22 L20 0 H2Z" fill="#A596FF" stroke="${NAVY}" stroke-width="1.8" stroke-linejoin="round"/></g>
-  <g>
-    <rect x="26" y="286" width="130" height="48" rx="5" fill="#fff" stroke="${NAVY}" stroke-width="1.8"/>
-    <circle cx="36" cy="292" r="3.5" fill="#FF7A6B"/><circle cx="146" cy="292" r="3.5" fill="#FFC531"/>
-    ${rows}</g>
-  <g transform="translate(939 210)">
+  ${voteJars()}
+  <g transform="translate(939 210) scale(.85)">
     <circle cx="0" cy="-40" r="3" fill="#8C5B2D"/>
     <path d="M0 -40 L-12 -24 M0 -40 L12 -24" stroke="#8C5B2D" stroke-width="1.6"/>
     <rect x="-17" y="-26" width="34" height="46" rx="4" fill="#C98B50" stroke="${NAVY}" stroke-width="1.8"/>

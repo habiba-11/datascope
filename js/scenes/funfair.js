@@ -1,5 +1,5 @@
 // Part 59e: the Chance Lab's place, a funfair tent (our own SVG, after
-// docs/design/datascope-rooms-ui.html): striped canvas, a scalloped edge,
+// docs/design/datascope-rooms-ui.html): striped canvas (down to the floor),
 // a prize shelf with balls and dice, and a striped pole (Part 78: the bunting
 // is gone, it ran behind the step bar). A still picture; only the small flag on the pole waves (see `ambient` in index.js).
 import { floor, STEP_COLOURS } from './parts.js';
@@ -11,12 +11,10 @@ function canvas() {
   const stripes = Array.from({ length: 12 }, (_, i) => {
     const left = i * 80;
     const far = (x) => Math.round(480 + (x - 480) * 0.75);
-    return `<path d="M${left} 0 H${left + 80} L${far(left + 80)} 330 H${far(left)}Z" fill="${i % 2 ? '#4CC26B' : '#F2FBEF'}"/>`;
+    return `<path d="M${left} 0 H${left + 80} L${far(left + 80)} 372 H${far(left)}Z" fill="${i % 2 ? '#4CC26B' : '#F2FBEF'}"/>`;
   }).join('');
-  let scallops = 'M0 330';
-  for (let x = 0; x < 960; x += 80) scallops += ` Q${x + 40} 372 ${x + 80} 330`;
-  return `${stripes}<rect width="960" height="330" fill="url(#ds-shade)" opacity=".35"/>
-    <path d="${scallops} V320 H0Z" fill="#FFC531" stroke="${NAVY}" stroke-width="2.4"/>`;
+  // Part 79 (Habiba): no yellow scalloped edge; the stripes go down to the floor.
+  return `${stripes}<rect width="960" height="372" fill="url(#ds-shade)" opacity=".35"/>`;
 }
 
 // Prizes: five balls on the top shelf, four dice below.
