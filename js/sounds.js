@@ -342,7 +342,8 @@ export async function loadRecording(url) {
 
 // Plays the recording `at` seconds from now (once). Skipped, never late, if
 // sound is off or the browser has not allowed sound yet (no tap on this page).
-export function playRecording(at = 0) {
+// `seconds` (Part 73): stop after this long, with a soft fade at the end.
+export function playRecording(at = 0, { seconds = 0 } = {}) {
   if (!recording || !getSoundOn()) return;
   const c = audioContext();
   if (!c) return;
@@ -354,8 +355,19 @@ export function playRecording(at = 0) {
   source.buffer = recording;
   // 13 Dec 2026 (Habiba: "a bit faded and lower", "from far away, more", then
   // "the boom too"): far away, quieter than before (was 0.7), see farAway().
-  source.connect(farAway(c, 0.3));
-  source.start(c.currentTime + at);
+  const start = c.currentTime + at;
+  if (!seconds) {
+    source.connect(farAway(c, 0.3));
+    source.start(start);
+    return;
+  }
+  const fade = c.createGain();
+  source.connect(fade);
+  fade.connect(farAway(c, 0.3));
+  fade.gain.setValueAtTime(1, start + Math.max(0, seconds - 1));
+  fade.gain.linearRampToValueAtTime(0, start + seconds); // fades out over the last second
+  source.start(start);
+  source.stop(start + seconds);
 }
 
 // Returns { stop() }: a sound whose picture goes away early (the stars of a

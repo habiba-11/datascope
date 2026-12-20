@@ -202,6 +202,11 @@ const SHOW = new URL('../assets/sounds/fireworks-bangs.json', import.meta.url);
 // still fades out underneath).
 export const SHOW_GAP = 0.6;
 
+// Part 73 (20 Dec 2026, Habiba): the fireworks are HEARD only for the first
+// few seconds, then the sound fades out; the rockets go on without sound, and
+// the background music is not touched.
+export const FIREWORKS_SOUND_SECONDS = 3.5;
+
 // How often the show repeats (seconds): from the first bang to the last, plus the gap.
 export function showPeriod(bangs) {
   return bangs[bangs.length - 1] - bangs[0] + SHOW_GAP;
@@ -228,15 +233,17 @@ export async function fireworksLoop() {
   const show = await prepareFireworks();
   if (!show) return madeUpLoop();
   if (reduceMotion()) {
-    playRecording(0);
+    playRecording(0, { seconds: FIREWORKS_SOUND_SECONDS });
     return () => {};
   }
   // The sound starts just late enough for the first rocket to launch at once
   // (11 Nov 2026, Habiba: fireworks immediately): 0.6 - 0.44 = 0.16 s.
   const lead = Math.max(0, RISE_SECONDS - show.bangs[0]);
+  let first = true;
   const playShow = () => {
     if (document.hidden) return;
-    playRecording(lead);
+    if (first) playRecording(lead, { seconds: FIREWORKS_SOUND_SECONDS }); // only the first show is heard
+    first = false;
     // Each rocket launches RISE_SECONDS before its bang, so it bursts on it.
     for (const bang of show.bangs) rocket(lead + bang - RISE_SECONDS, true, false);
   };
@@ -246,13 +253,16 @@ export async function fireworksLoop() {
 }
 
 // Before Part 61b: one made-up firework about every 2.2 s, far off and quiet.
+// Part 73: heard only for the first few seconds, like the recording.
 function madeUpLoop() {
   if (reduceMotion()) {
     playFirework(0, true);
     return () => {};
   }
+  const started = performance.now();
   const timer = setInterval(() => {
-    if (!document.hidden) rocket(0, true);
+    const heard = performance.now() - started < FIREWORKS_SOUND_SECONDS * 1000;
+    if (!document.hidden) rocket(0, true, heard);
   }, LOOP_GAP_MS);
   rocket(0, true);
   return () => clearInterval(timer);
