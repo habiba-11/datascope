@@ -11,7 +11,7 @@ import { pipSay } from '../pip.js';
 import { taskCardHTML, pipLineHTML, miniStepperHTML } from '../task-card.js';
 import { setupActionBar } from '../action-bar.js';
 import { wireChoiceCards } from '../choices.js';
-import { setIconLine } from '../icon-text.js';
+import { setIconLine, iconLineHTML, iconHTML } from '../icon-text.js';
 import {
   deviceHTML, tokenHTML, dieFaceHTML, playDevice, resetDevice, isSpinner, deviceKind, SPINNER_COLOURS,
 } from '../chance-devices.js';
@@ -26,20 +26,28 @@ const dotsLine = (n) => `Count the dots: ${n} ${n === '1' ? 'dot' : 'dots'} = ${
 
 // `verb` is the device's own word for one go, used in the messages.
 // `sub` and `art` are for its picker card (f12 design, 4 Nov 2026).
+// `lands` and `noun` (Round 5): "The dice lands on 2...", "See all the numbers".
 const DEVICES = {
-  coin: { label: 'Fair coin', sub: '2 sides', art: 'plan-light', verb: 'flips', ing: 'Flipping', outcomes: ['Heads', 'Tails'], weights: [1, 1], target: 'Heads' },
-  dice: { label: 'Dice', sub: '6 sides: 1 to 6', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
-  spinner: { label: 'Fair spinner', sub: '4 equal parts', art: 'collect-light', verb: 'spins', ing: 'Spinning', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [1, 1, 1, 1], target: 'Blue' },
-  unfairSpinner: { label: 'Unfair spinner', sub: 'one big part', art: 'ask-light', verb: 'spins', ing: 'Spinning', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [4, 1, 1, 1], target: 'Red' },
+  coin: { label: 'Fair coin', sub: '2 sides', art: 'plan-light', verb: 'flips', ing: 'Flipping', lands: 'lands on', noun: 'sides', outcomes: ['Heads', 'Tails'], weights: [1, 1], target: 'Heads' },
+  dice: { label: 'Dice', sub: '6 sides: 1 to 6', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', lands: 'lands on', noun: 'numbers', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
+  spinner: { label: 'Fair spinner', sub: '4 equal parts', art: 'collect-light', verb: 'spins', ing: 'Spinning', lands: 'stops on', noun: 'colours', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [1, 1, 1, 1], target: 'Blue' },
+  unfairSpinner: { label: 'Unfair spinner', sub: 'one big part', art: 'ask-light', verb: 'spins', ing: 'Spinning', lands: 'stops on', noun: 'colours', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [4, 1, 1, 1], target: 'Red' },
 };
 
 // Chance Lab in the 3-zone layout (UI guide): Explore tabs on the card, a
 // mini stepper, and ONE primary button that says what it does ("Spin 500 times").
-const STEP_LABELS = ['Pick a game', 'How likely?', 'Test it'];
+// Round 5 (20 Dec 2026, UI/UX experts): the old "Test it" step is now two steps.
+// "Try once" shows only where it landed (the others only if the child asks).
+// "Test many times" says first WHY we test many times, and then shows only the
+// outcome we track (the others again only if the child asks).
+const STEP_LABELS = ['Pick a game', 'How likely?', 'Try once', 'Test many times'];
 const RUN_SIZES = [10, 50, 500];
+const SIZE_CAPTIONS = { 10: '10 times: a quick look.', 50: '50 times: a better look.', 500: '500 times: the best look!' };
 const RECENT_SHOWN = 12; // the last results, as small tokens
 
-const taskComplete = { 1: false, 2: false, 3: false };
+const taskComplete = { 1: false, 2: false, 3: false, 4: false };
+let onceTries = 0; // how many single tries in "Try once"
+let lastOnce = null; // the last single try's outcome (shown again after a page change)
 let currentTask = 1;
 let bar = null;
 let hint = null; // the "why" answers: they follow the device the child picked
@@ -116,25 +124,47 @@ async function init() {
         <section class="task" data-task="3" hidden>
           <div class="test-layout">
             <div class="lab-table">
+              <div class="trial-device cl-floaty" id="once-device" aria-hidden="true"></div>
+              <button class="btn btn-main run-btn" id="once-btn" type="button"></button>
+            </div>
+            <div class="once-side">
+              <p class="once-goal" id="once-goal"></p>
+              <p class="compare-empty" id="once-empty">Press the green button. Where will it land?</p>
+              <div class="once-card" id="once-card" aria-live="polite" hidden></div>
+              <button class="btn see-all-btn" id="once-see-all" type="button" aria-expanded="false" aria-controls="once-all" hidden></button>
+              <ul class="once-all" id="once-all" hidden></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="task" data-task="4" hidden>
+          <div class="test-layout">
+            <div class="lab-table">
               <div class="trial-device cl-floaty" id="trial-device" aria-hidden="true"></div>
               <p class="trial-result" id="trial-result" aria-live="polite"></p>
-              <p class="trial-dots" id="trial-dots" hidden></p>
-              <div class="size-dials" id="size-dials" aria-label="How many times">
+              <p class="size-question" id="size-question">How many times?</p>
+              <div class="size-dials" id="size-dials" role="group" aria-labelledby="size-question">
                 ${RUN_SIZES.map((n) => `<button class="size-dial" data-value="${n}" type="button">${n}<small>times</small></button>`).join('')}
               </div>
+              <p class="size-caption" id="size-caption"></p>
               <!-- The run button sits under the device (Habiba, 4 Nov 2026), not in the bottom bar. -->
               <button class="btn btn-main run-btn" id="run-btn" type="button"></button>
             </div>
             <div>
+              <div class="why-many">
+                <h2 class="panel-title">${iconLineHTML(':bulb: Why test many times?')}</h2>
+                <ul id="why-many-list"></ul>
+              </div>
               <div class="compare-head">
                 <h2 class="panel-title">Should happen vs. did happen</h2>
                 <span class="compare-key"><i class="key-should"></i>Should</span>
                 <span class="compare-key"><i class="key-did"></i>Did</span>
               </div>
-              <div class="recent" id="recent"></div>
               <p class="compare-empty" id="compare-empty">Run a test to see what really happens.</p>
               <div class="outcome-rows" id="outcome-rows"></div>
               <p class="feedback" id="trial-feedback" hidden></p>
+              <button class="btn see-all-btn" id="many-see-all" type="button" aria-expanded="false" aria-controls="outcome-rows" hidden></button>
+              <div class="recent" id="recent" hidden></div>
             </div>
           </div>
         </section>`,
@@ -144,7 +174,9 @@ async function init() {
   bar = setupActionBar({ back: null, primary: { label: '' } });
   setupDevicePicker();
   setupPredict();
+  setupOnce();
   setupTrials();
+  setupSeeAll();
   // Part 60e: back in this room? The same step, with the answers still there.
   const saved = loadRoomState('chance-lab', scenarioId);
   if (saved) restore(saved);
@@ -152,7 +184,13 @@ async function init() {
   showTask(saved ? saved.task : 1);
 }
 
-const TASK_QUESTIONS = [':die: Pick a chance game', '', ':repeat: Test it many times'];
+const TASK_QUESTIONS = [':die: Pick a chance game', '', '', ':repeat: Test it many times'];
+const PIP_LINES = [
+  null, // the story
+  'Guess first. Then test it!',
+  'Try it once. Where will it land?',
+  'Pick how many times. Then press the green button!',
+];
 
 function showTask(n) {
   document.querySelectorAll('.task').forEach((el) => {
@@ -169,8 +207,10 @@ function showTask(n) {
     document.getElementById('predict-art').innerHTML = drawDevice(selectedDevice, { labels: true, start: 5 });
     question = `How likely is it that the ${selectedDevice.label.toLowerCase()} lands on ${selectedDevice.target}?`;
   }
+  if (n === 3 && selectedDevice) question = `:tap: ${runWord(selectedDevice)} it once. What do you get?`;
+  if (n === 4 && selectedDevice) showWhyMany(selectedDevice);
   setIconLine(document.querySelector('.task-question'), question);
-  pipSay([story, 'Guess first. Then test it many times!', 'Compare what should happen with what did happen.'][n - 1]);
+  pipSay(PIP_LINES[n - 1] || story);
   bar.setBack(n === 1 ? { label: 'Number Lab', href: 'number-lab.html' } : { label: 'Back', onClick: () => showTask(n - 1) });
   bar.setHint(n === 2 ? hint.button : null);
   refreshPrimary();
@@ -188,6 +228,12 @@ function refreshRunButton() {
   setIconLine(button, running ? `:clock: ${selectedDevice.ing}...` : `:play: ${runWord(selectedDevice)} ${runSize} times`);
   button.disabled = running;
   button.classList.toggle('m-nudge', !running && !tested);
+  // "Try once": "Roll once", then "Roll again".
+  const once = document.getElementById('once-btn');
+  setIconLine(once, running ? `:clock: ${selectedDevice.ing}...` : `:play: ${runWord(selectedDevice)} ${onceTries ? 'again' : 'once'}`);
+  once.disabled = running;
+  once.classList.toggle('m-nudge', !running && !onceTries);
+  document.getElementById('size-caption').textContent = SIZE_CAPTIONS[runSize];
 }
 
 // The ONE primary button: what it says depends on the step and what is done.
@@ -203,10 +249,14 @@ function refreshPrimary() {
   } else if (currentTask === 2) {
     if (!rating) bar.setPrimary({ label: '', enabled: false, whyDisabled: ':tap: Pick how likely' });
     else if (!reasonGiven) bar.setPrimary({ label: '', enabled: false, whyDisabled: ':pencil: Say why first' });
-    else bar.setPrimary({ label: 'Next: Test it →', ready: true, onClick: () => showTask(3) });
+    else bar.setPrimary({ label: 'Next: Try once →', ready: true, onClick: () => showTask(3) });
+  } else if (currentTask === 3) {
+    bar.setPrimary(onceTries && !running
+      ? { label: 'Next: Test many times →', ready: true, onClick: () => showTask(4) }
+      : { label: '', enabled: false, whyDisabled: running ? `:clock: ${selectedDevice.ing}...` : ':tap: Try it once first' });
   } else if (running || !tested) {
     bar.setPrimary({ label: '', enabled: false, whyDisabled: running ? `:clock: ${selectedDevice.ing}...` : ':tap: Test it first' });
-  } else if (isPhaseDone('chance') && taskComplete[3]) {
+  } else if (isPhaseDone('chance') && taskComplete[4]) {
     bar.setPrimary({ label: ':flag: Next: Evidence Board →', ready: true, onClick: () => { location.href = 'evidence-board.html'; } });
   } else {
     bar.setPrimary({ label: ":check: I'm done testing", ready: true, onClick: () => finishPhase('chance', withYourWork()).then(refreshPrimary) });
@@ -245,6 +295,10 @@ function setupDevicePicker() {
     selectedDevice = DEVICES[card.dataset.key];
     previousRun = null;
     lastRun = null;
+    onceTries = 0;
+    lastOnce = null;
+    taskComplete[3] = false;
+    taskComplete[4] = false;
     chanceFacts.runSizes = []; // a new device starts a new experiment
     chanceFacts.pct500 = null;
 
@@ -274,19 +328,28 @@ function showOutcomes(device) {
   note.textContent = 'A dice has 6 sides. Each side has 1 to 6 dots. Count the dots: that is the number.';
 }
 
-// The device in Task 3, big, on the lab table; the "did" bars start empty.
+// The device on both lab tables (Try once, Test many times), big; the
+// "did" bars start empty and every "see the others" list starts closed.
 function drawTrialDevice(device) {
   resetDevice();
+  document.getElementById('once-device').innerHTML = drawDevice(device, { labels: true });
+  document.getElementById('once-goal').innerHTML = iconLineHTML(`:target: We are looking for: `)
+    + `<span class="once-goal-mark">${outcomeMark(device, device.target)}<b>${device.target}</b></span>`; // our own words only
+  document.getElementById('once-card').hidden = true;
+  document.getElementById('once-empty').hidden = false;
+  setSeeAll('once', false);
+  document.getElementById('once-see-all').hidden = true;
+  setSeeAll('many', false);
+  document.getElementById('many-see-all').hidden = true;
   document.getElementById('trial-device').innerHTML = drawDevice(device, { labels: true });
-  document.getElementById('trial-result').textContent = 'Ready? Press the green button!';
-  document.getElementById('trial-dots').hidden = true;
+  document.getElementById('trial-result').textContent = '';
   document.getElementById('recent').innerHTML = '';
   document.getElementById('compare-empty').hidden = false;
   document.getElementById('trial-feedback').hidden = true;
   const none = new Map(device.outcomes.map((o) => [o, 0]));
   const rows = document.getElementById('outcome-rows');
-  // The cards sit side by side, so every outcome (and the goal) is in view
-  // without scrolling: 3 across for the die (2 rows), 2 across for the others.
+  // Only the goal's card shows at first (Round 5). "See all" puts every card
+  // side by side: 3 across for the die (2 rows), 2 across for the others.
   rows.style.setProperty('--cols', device.outcomes.length > 4 ? 3 : 2);
   rows.innerHTML = outcomeRows(device.outcomes, device.weights, none, 1)
     .map((row) => outcomeCardHTML(device, row, false)).join('');
@@ -376,6 +439,100 @@ function growBars() {
   }));
 }
 
+// ---------- Round 5 (20 Dec 2026, UI/UX experts): "Try once" ----------
+// One go, and only what it landed on: a big result, its chance in words, and
+// whether it is the one we are looking for. The other outcomes only appear if
+// the child taps "What about the others?".
+
+// "You rolled a 2!", "It landed on Heads!", "It stopped on Red!"
+function landedLine(device, outcome) {
+  if (isDie(device)) return `You rolled a ${outcome}!`;
+  return `It ${device.lands === 'stops on' ? 'stopped' : 'landed'} on ${outcome}!`;
+}
+
+// "about 1 time in 6", "about 4 times in 7"
+function aboutWords(device, outcome) {
+  const weight = device.weights[device.outcomes.indexOf(outcome)];
+  const total = device.weights.reduce((a, b) => a + b, 0);
+  return `about ${weight} ${weight === 1 ? 'time' : 'times'} in ${total}`;
+}
+
+function showOnce(device, outcome) {
+  const hit = outcome === device.target;
+  const card = document.getElementById('once-card');
+  // Our own words only (the outcomes are our own data).
+  card.innerHTML = `
+    <p class="once-landed">${outcomeMark(device, outcome)}<span>${landedLine(device, outcome)}</span></p>
+    ${isDie(device) ? `<p class="once-dots">${dotsLine(outcome)}</p>` : ''}
+    <p class="once-chance">The ${device.label.toLowerCase()} ${device.lands} ${outcome} ${aboutWords(device, outcome)}.</p>
+    <p class="once-match${hit ? ' hit' : ''}">${iconHTML(hit ? 'check' : 'cross')}<span>${hit ? `Yes! That is ${device.target}!` : `Not ${device.target} this time.`}</span></p>`;
+  card.hidden = false;
+  document.getElementById('once-empty').hidden = true;
+  // The landed one is marked in the "others" list too.
+  document.getElementById('once-all').innerHTML = device.outcomes.map((o) => `
+    <li class="${o === outcome ? 'landed' : ''}">${outcomeMark(device, o)}<b>${o}</b><span>${aboutWords(device, o)}</span></li>`).join('');
+  document.getElementById('once-see-all').hidden = false;
+}
+
+function setupOnce() {
+  document.getElementById('once-btn').addEventListener('click', () => {
+    if (running) return;
+    const device = selectedDevice;
+    const outcome = runTrial(device);
+    running = true;
+    refreshPrimary();
+    playDevice(document.getElementById('once-device'), device, outcome).then(() => {
+      running = false;
+      onceTries += 1;
+      lastOnce = outcome;
+      showOnce(device, outcome);
+      // New event (Round 5): one single try, before the many tests.
+      logEvent('chance-lab', 'try-once', { device: device.label, outcome: device.target, landed: outcome, tryNumber: onceTries });
+      markComplete(3);
+      refreshPrimary();
+      remember();
+    });
+  });
+}
+
+// ---------- Round 5: "Test many times" says why first ----------
+// Three short lines in the device's own words ("One roll is just luck.").
+function showWhyMany(device) {
+  const one = runWord(device).toLowerCase(); // roll, flip, spin
+  const many = device.verb; // rolls, flips, spins
+  document.getElementById('why-many-list').innerHTML = [
+    `:die: One ${one} is just luck.`,
+    `:repeat: Many ${many} show what usually happens.`,
+    `:target: More ${many} = closer to "should happen".`,
+  ].map((line) => `<li>${iconLineHTML(line)}</li>`).join('');
+}
+
+// ---------- Round 5: the others only when the child asks ----------
+// `which`: 'once' (the list of all outcomes) or 'many' (all the outcome cards).
+function setSeeAll(which, open) {
+  const button = document.getElementById(`${which}-see-all`);
+  button.setAttribute('aria-expanded', String(open));
+  if (which === 'once') {
+    document.getElementById('once-all').hidden = !open;
+    setIconLine(button, open ? ':magnifier: Hide the others' : ':magnifier: What about the others?');
+  } else {
+    document.getElementById('outcome-rows').classList.toggle('show-all', open);
+    document.getElementById('recent').hidden = !open || !lastRun;
+    setIconLine(button, open ? `:magnifier: Show only ${selectedDevice?.target ?? ''}` : `:magnifier: See all the ${selectedDevice?.noun ?? ''}`);
+  }
+}
+
+function setupSeeAll() {
+  ['once', 'many'].forEach((which) => {
+    document.getElementById(`${which}-see-all`).addEventListener('click', (event) => {
+      const open = event.currentTarget.getAttribute('aria-expanded') !== 'true';
+      setSeeAll(which, open);
+      // New event (Round 5): the child chose to look at the other outcomes.
+      if (open) logEvent('chance-lab', 'outcomes-explored', { device: selectedDevice.label, step: which });
+    });
+  });
+}
+
 // What the run button does (set up in setupTrials).
 let runTrials = () => {};
 
@@ -434,7 +591,7 @@ function setupTrials() {
       chanceFacts.runSizes.push(count);
       if (count === 500) chanceFacts.pct500 = experimentPct;
 
-      markComplete(3);
+      markComplete(4);
       refreshPrimary();
       remember();
     });
@@ -446,10 +603,9 @@ function setupTrials() {
 function showRun(device, run) {
   const { count, recent, lastOutcome } = run;
   const results = new Map(Object.entries(run.results));
-  document.getElementById('trial-result').textContent = isDie(device) ? `You rolled a ${lastOutcome}!` : `${lastOutcome}!`;
-  const dots = document.getElementById('trial-dots');
-  dots.hidden = !isDie(device);
-  dots.textContent = isDie(device) ? dotsLine(lastOutcome) : '';
+  // Round 5: after many goes, say how many were done (not the last one, which
+  // made it look like one go again). "Try once" explains the dots.
+  document.getElementById('trial-result').textContent = `${count} ${device.verb} done!`;
   // For 10, 50 and 500 trials one decimal place is always exact, so these add up to 100%.
   document.getElementById('outcome-rows').innerHTML = outcomeRows(device.outcomes, device.weights, results, count)
     .map((row) => outcomeCardHTML(device, row, true)).join('');
@@ -461,6 +617,10 @@ function showRun(device, run) {
   const feedback = document.getElementById('trial-feedback');
   setIconLine(feedback, run.message);
   feedback.hidden = false;
+  // Round 5: the other outcomes stay as the child left them (closed at first).
+  const seeAll = document.getElementById('many-see-all');
+  seeAll.hidden = false;
+  setSeeAll('many', seeAll.getAttribute('aria-expanded') === 'true');
 }
 
 // ---------- Part 60e (Habiba, 11 Nov 2026): the room remembers ----------
@@ -470,6 +630,9 @@ function remember() {
   if (restoring) return;
   const deviceKey = Object.keys(DEVICES).find((key) => DEVICES[key] === selectedDevice) || null;
   saveRoomState('chance-lab', scenarioId, {
+    v: 2, // Round 5: 4 steps (before: 3, the test was step 3)
+    onceTries,
+    lastOnce,
     task: currentTask,
     done: { ...taskComplete },
     deviceKey,
@@ -485,6 +648,12 @@ function remember() {
 
 function restore(saved) {
   if (!saved.deviceKey) return;
+  // Saved before Round 5: the test (step 3) is now step 4, and it counts as tried once.
+  if (!saved.v) {
+    saved.done = { ...saved.done, 4: Boolean(saved.done?.[3]) };
+    if (saved.task === 3) saved.task = 4;
+    if (saved.lastRun) saved.onceTries = 1;
+  }
   // Choosing the card the normal way builds the outcomes, the hint and the lab table.
   document.querySelector(`.device-card[data-key="${saved.deviceKey}"]`).click();
   hint.restoreTapped(saved.reasonTapped);
@@ -499,6 +668,9 @@ function restore(saved) {
   Object.assign(taskComplete, saved.done);
   Object.assign(chanceFacts, saved.facts);
   previousRun = saved.previousRun || null;
+  onceTries = saved.onceTries || 0;
+  lastOnce = saved.lastOnce || null;
+  if (lastOnce) showOnce(selectedDevice, lastOnce);
   document.querySelector(`.size-dial[data-value="${saved.runSize || 10}"]`).click();
   if (saved.lastRun) {
     lastRun = saved.lastRun;

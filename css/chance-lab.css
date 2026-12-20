@@ -360,14 +360,6 @@
   text-align: center;
 }
 
-/* "Count the dots: 2 dots = 2." under the die's result. */
-.trial-dots {
-  margin: -6px 0 0;
-  font-size: 19px;
-  font-weight: 700;
-  text-align: center;
-}
-
 .size-dials {
   display: flex;
   gap: 10px;
@@ -475,6 +467,185 @@
   display: grid;
   grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
   gap: 10px;
+}
+
+/* Round 5 (20 Dec 2026, UI/UX experts): at first only the goal's card shows,
+   on its own; "See all" (js/rooms/chance-lab.js) shows every card again. */
+.outcome-rows:not(.show-all) {
+  grid-template-columns: minmax(0, 360px);
+}
+
+.outcome-rows:not(.show-all) .outcome-card:not(.goal) {
+  display: none;
+}
+
+/* ---------- Round 5: Try once ---------- */
+.once-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.once-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.once-goal-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The one result: big words, then two short lines. */
+.once-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 14px 18px;
+  background: var(--color-card-bg);
+  border: var(--border-width) solid var(--color-navy);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--color-navy);
+  animation: m-pop var(--duration-medium) var(--ease-spring) both;
+}
+
+.once-card p {
+  margin: 0;
+}
+
+.once-landed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.once-landed .cl-token,
+.once-landed .cl-face-mini {
+  transform: scale(1.3);
+}
+
+.once-dots,
+.once-chance {
+  margin-top: 8px !important;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Is it the one we look for? An icon AND words, never colour alone. */
+.once-match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px !important;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--color-bg);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.once-match.hit {
+  background: var(--color-explore-light);
+}
+
+/* "What about the others?" and "See all the numbers": a quiet button. */
+.see-all-btn {
+  min-height: 48px;
+  padding: 6px 16px;
+  font-size: 18px;
+}
+
+.once-all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.once-all li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--color-card-bg);
+  border: var(--border-width) solid var(--color-navy);
+  border-radius: 14px;
+  font-size: 18px;
+}
+
+.once-all li b {
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+
+.once-all li span {
+  margin-left: auto;
+  color: var(--color-muted-text);
+  font-weight: 700;
+}
+
+/* The one it landed on: a gold frame, so it is easy to find (the big card
+   above already says it in words). */
+.once-all li.landed {
+  box-shadow: 0 0 0 3px var(--color-gold);
+}
+
+/* ---------- Round 5: Test many times ---------- */
+.why-many {
+  margin-bottom: 14px;
+  padding: 10px 16px;
+  background: var(--color-plan-light);
+  border: var(--border-width) solid var(--color-navy);
+  border-radius: 20px;
+}
+
+.why-many ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.why-many li + li {
+  margin-top: 4px;
+}
+
+/* Test many times: a smaller device, so the choice and the button fit on a laptop screen. */
+#trial-device {
+  font-size: 16px;
+}
+
+.trial-result:empty {
+  display: none;
+}
+
+.size-question {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.size-caption {
+  min-height: 26px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
 }
 
 /* One small card per outcome: Should (striped) above Did (solid, the outcome's colour). */
