@@ -147,10 +147,6 @@ async function init() {
               <button class="btn btn-main run-btn" id="run-btn" type="button"></button>
             </div>
             <div>
-              <div class="why-many">
-                <h2 class="panel-title">${iconLineHTML(':bulb: Why test many times?')}</h2>
-                <ul id="why-many-list"></ul>
-              </div>
               <p class="once-goal many-goal" id="many-goal"></p>
               <p class="compare-empty" id="compare-empty">Run a test to see what really happens.</p>
               <div class="outcome-rows" id="outcome-rows"></div>
@@ -200,7 +196,6 @@ function showTask(n) {
     question = `How likely is it that the ${selectedDevice.label.toLowerCase()} lands on ${selectedDevice.target}?`;
   }
   if (n === 3 && selectedDevice) question = `:tap: ${runWord(selectedDevice)} it once. What do you get?`;
-  if (n === 4 && selectedDevice) showWhyMany(selectedDevice);
   setIconLine(document.querySelector('.task-question'), question);
   pipSay(PIP_LINES[n - 1] || story);
   bar.setBack(n === 1 ? { label: 'Number Lab', href: 'number-lab.html' } : { label: 'Back', onClick: () => showTask(n - 1) });
@@ -492,17 +487,8 @@ function setupOnce() {
   });
 }
 
-// ---------- Part 71: "Test many times" says why first ----------
-// Three short lines in the device's own words ("One roll is just luck.").
-function showWhyMany(device) {
-  const one = runWord(device).toLowerCase(); // roll, flip, spin
-  const many = device.verb; // rolls, flips, spins
-  document.getElementById('why-many-list').innerHTML = [
-    `:die: One ${one} is just luck.`,
-    `:repeat: Many ${many} show what usually happens.`,
-    `:target: More ${many} = closer to "should happen".`,
-  ].map((line) => `<li>${iconLineHTML(line)}</li>`).join('');
-}
+// Part 74: the "Why test many times?" box is gone; its lines are in
+// "About this room" (data/content/phases.json, chance bullets).
 
 // ---------- Part 71: the others only when the child asks ----------
 // `which`: 'once' (the list of all outcomes) or 'many' (all the outcome cards).

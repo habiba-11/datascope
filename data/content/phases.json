@@ -47,7 +47,7 @@
     "title": "Test chance",
     "accent": "explore",
     "why": "Chance helps us say how sure we can be.",
-    "bullets": ["Guess, then test many times.", "Compare \"should happen\" with \"did happen\"."],
+    "bullets": ["One try is just luck. Many tries tell more.", "More tries come closer to \"should happen\".", "Compare \"should happen\" with \"did happen\"."],
     "doneWhen": "you test it and tap I'm done testing."
   },
   "conclude": {

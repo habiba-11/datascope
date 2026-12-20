@@ -424,6 +424,8 @@
    leave out the small "the theory / your test" words. */
 .outcome-rows.show-all {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 14px; /* Part 74: room for the tracked card's gold ring, so no card covers another */
+  padding: 4px; /* the ring stays inside the box at the sides too */
 }
 
 .outcome-rows .outcome-card.goal {
@@ -593,27 +595,6 @@
    above already says it in words). */
 .once-all li.landed {
   box-shadow: 0 0 0 3px var(--color-gold);
-}
-
-/* ---------- Part 71: Test many times ---------- */
-.why-many {
-  margin-bottom: 14px;
-  padding: 10px 16px;
-  background: var(--color-plan-light);
-  border: var(--border-width) solid var(--color-navy);
-  border-radius: 20px;
-}
-
-.why-many ul {
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.why-many li + li {
-  margin-top: 4px;
 }
 
 /* Test many times: a smaller device, so the choice and the button fit on a laptop screen. */
