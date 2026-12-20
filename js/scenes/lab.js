@@ -27,7 +27,7 @@ function beakers() {
 export function lab() {
   return `
   <rect width="960" height="600" fill="url(#ds-wall-mint)"/>
-  <rect y="270" width="960" height="108" fill="#BFE7E0"/>
+  <rect y="270" width="960" height="108" fill="#9FD9AE"/>
   <rect y="266" width="960" height="7" fill="#fff" opacity=".8"/>
   ${floor(378, 'ds-floor-mint')}
   ${labWindow()}

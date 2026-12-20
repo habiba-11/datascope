@@ -121,10 +121,16 @@
     margin-right: auto;
   }
 
-  /* Part 75 (Habiba): on the Evidence Board, Pip stands in the middle of a
-     purple rug. It belongs to Pip's column (not the stretched background),
-     so Pip is centred on it on every screen size. */
-  .has-cast[data-scene='conclude'] .pip-stand::before {
+  /* Part 75 (Habiba): Pip stands in the middle of a rug. It belongs to Pip's
+     column (not the stretched background), so Pip is centred on it on every
+     screen size. Part 77: every room has one, in the room's own colour
+     (the step bar's colour: Ask coral, Collect blue, Explore green, Conclude purple). */
+  .has-cast[data-scene='ask'] { --rug: var(--color-ask); }
+  .has-cast[data-scene='collect'] { --rug: var(--color-collect); }
+  .has-cast:is([data-scene='graph'], [data-scene='number'], [data-scene='chance']) { --rug: var(--color-explore); }
+  .has-cast[data-scene='conclude'] { --rug: var(--color-conclude); }
+
+  .has-cast[data-scene] .pip-stand::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -134,9 +140,9 @@
     height: 40px;
     transform: translateX(-50%);
     border-radius: 50%;
-    background: #A596FF;
-    border: 3px dashed rgba(255, 255, 255, 0.75);
-    box-shadow: 0 0 0 12px #A596FF; /* the purple edge outside the dashed line */
+    background: var(--rug);
+    border: 3px dashed rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 0 12px var(--rug); /* the coloured edge outside the dashed line */
   }
 }
 

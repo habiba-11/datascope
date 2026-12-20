@@ -17,6 +17,7 @@ import { lab } from './lab.js';
 import { funfair } from './funfair.js';
 import { office } from './office.js';
 import { schoolyard } from './schoolyard.js';
+import { STAGE } from './parts.js';
 
 // Room (phase id) -> its place. Rooms move to scenes one part at a time;
 // a room not listed here keeps the Round 4 sky (js/ambient.js).
@@ -24,7 +25,8 @@ import { schoolyard } from './schoolyard.js';
 // (x, y in % of the 960 x 600 stage).
 export const ROOM_SCENES = {
   collect: {
-    draw: classroom,
+    // Part 77: the classroom in Collect blue (the story keeps the cream one).
+    draw: () => classroom(STAGE, { wall: 'ds-wall-sky', wains: 'ds-wains-sky' }),
     // Dust specks floating in the window's light.
     ambient: [
       { kind: 'dust', x: 22, y: 58, seconds: 9, delay: 0 },

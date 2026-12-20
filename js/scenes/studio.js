@@ -49,8 +49,9 @@ const MAGNIFIER = `<g transform="translate(186 0)">
 
 export function studio() {
   return `
-  <rect width="960" height="600" fill="url(#ds-wall-warm)"/>
-  <rect y="270" width="960" height="108" fill="url(#ds-panel)"/>
+  <rect width="960" height="600" fill="url(#ds-wall-coral)"/>
+  <rect y="270" width="960" height="108" fill="#FFB9AD"/>
+  <g stroke="#17324D" stroke-opacity=".12" stroke-width="2">${Array.from({ length: 10 }, (_, i) => `<path d="M${48 + i * 96} 286 V364"/>`).join('')}</g>
   <rect y="266" width="960" height="7" fill="#fff" opacity=".8"/>
   ${floor(378)}
   ${pinboard()}

@@ -11,7 +11,7 @@ function canvas() {
   const stripes = Array.from({ length: 12 }, (_, i) => {
     const left = i * 80;
     const far = (x) => Math.round(480 + (x - 480) * 0.75);
-    return `<path d="M${left} 0 H${left + 80} L${far(left + 80)} 330 H${far(left)}Z" fill="${i % 2 ? '#FF7A6B' : '#FFF3E0'}"/>`;
+    return `<path d="M${left} 0 H${left + 80} L${far(left + 80)} 330 H${far(left)}Z" fill="${i % 2 ? '#4CC26B' : '#F2FBEF'}"/>`;
   }).join('');
   let scallops = 'M0 330';
   for (let x = 0; x < 960; x += 80) scallops += ` Q${x + 40} 372 ${x + 80} 330`;
@@ -41,7 +41,7 @@ function pole() {
 
 export function funfair() {
   return `
-  <rect width="960" height="600" fill="url(#ds-wall-tent)"/>
+  <rect width="960" height="600" fill="url(#ds-wall-tent-green)"/>
   ${canvas()}
   ${floor(372, 'ds-floor-sand')}
   ${bunting()}

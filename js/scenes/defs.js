@@ -33,9 +33,18 @@ export const SCENE_DEFS = [
   lin('curtain', [[0, '#F08A7A'], [0.25, '#E26B5B'], [0.5, '#F29A8A'], [0.75, '#DE6353'], [1, '#EE8272']], 1, 0),
   // the warm study (Question Studio): a warm wall and a cork pinboard
   lin('wall-warm', [[0, '#FFE9C2'], [1, '#F6CF92']]),
+  // Part 77 (Habiba): each room's wall in its step colour (Ask coral)
+  lin('wall-coral', [[0, '#FFEDE9'], [1, '#FFCFC6']]),
+  // the Data Hub classroom in Collect blue (the story keeps the cream classroom)
+  lin('wall-sky', [[0, '#EAF6FF'], [1, '#C7E7FB']]),
+  lin('wains-sky', [[0, '#B9E1FA'], [1, '#93CCF0']]),
+  // the Number Lab workshop in Explore green
+  lin('wall-leaf', [[0, '#EDF9E4'], [1, '#CDEDBE']]),
+  // the funfair tent's back wall, green like Explore
+  lin('wall-tent-green', [[0, '#E6F7E8'], [1, '#C4EBCB']]),
   '<pattern id="ds-cork" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#D9A767"/><circle cx="4" cy="5" r="1.6" fill="#B98543"/><circle cx="12" cy="11" r="1.4" fill="#C0914E"/><circle cx="10" cy="3" r="1" fill="#E4B982"/></pattern>',
   // the science lab (Graph Lab): mint walls and a mint floor
-  lin('wall-mint', [[0, '#D8F5EE'], [1, '#B2E6DB']]),
+  lin('wall-mint', [[0, '#DDF6E4'], [1, '#B4E5C1']]), // Part 77: a little greener (Explore)
   lin('floor-mint', [[0, '#9ED8C8'], [1, '#C7EEDF']]),
   // the funfair tent (Chance Lab)
   lin('wall-tent', [[0, '#FFE0B8'], [1, '#FFC98A']]),

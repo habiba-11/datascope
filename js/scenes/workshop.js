@@ -46,8 +46,9 @@ function abacus() {
 
 export function workshop() {
   return `
-  <rect width="960" height="600" fill="url(#ds-wall-blue)"/>
-  <rect y="270" width="960" height="108" fill="url(#ds-panel)"/>
+  <rect width="960" height="600" fill="url(#ds-wall-leaf)"/>
+  <rect y="270" width="960" height="108" fill="#A9DC97"/>
+  <g stroke="#17324D" stroke-opacity=".12" stroke-width="2">${Array.from({ length: 10 }, (_, i) => `<path d="M${48 + i * 96} 286 V364"/>`).join('')}</g>
   <rect y="266" width="960" height="7" fill="#fff" opacity=".8"/>
   ${floor(378)}
   ${chalkboard()}

@@ -45,12 +45,14 @@ function whiteboard() {
 }
 
 // `area`: the edges to draw to (STAGE, or wider in the story).
-export function classroom(area = STAGE) {
+// `look` (Part 77): the wall and wainscot gradients; the Data Hub uses the
+// Collect blue ones, the story keeps the cream classroom.
+export function classroom(area = STAGE, look = { wall: 'ds-wall', wains: 'ds-wains' }) {
   const { x0, x1, y0, y1 } = area;
   const width = x1 - x0;
   return `
-  <rect x="${x0}" y="${y0}" width="${width}" height="${y1 - y0}" fill="url(#ds-wall)"/>
-  <rect x="${x0}" y="262" width="${width}" height="112" fill="url(#ds-wains)"/>
+  <rect x="${x0}" y="${y0}" width="${width}" height="${y1 - y0}" fill="url(#${look.wall})"/>
+  <rect x="${x0}" y="262" width="${width}" height="112" fill="url(#${look.wains})"/>
   <rect x="${x0}" y="258" width="${width}" height="7" fill="#fff" opacity=".85"/>
   ${floor(372, 'ds-floor', area)}
   ${windowWithCurtains()}
