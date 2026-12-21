@@ -35,7 +35,7 @@ and the before/after screenshots were removed on 12 Nov 2026, see section 8).
 | Job | How |
 |---|---|
 | Run it locally | VS Code, **Live Server** on `index.html` (ES modules don't work from `file://`) |
-| Run the tests | `npm test` (Node's built-in runner, about 306 tests) |
+| Run the tests | `npm test` (Node's built-in runner, about 451 tests) |
 | After adding, removing or renaming a JS file or an import | `npm run preload` (updates each page's list of scripts to fetch at once; `npm test` fails until you do) |
 | Before every push | `npm run deploy-check`: runs the tests, checks every file the site asks for exists with the right spelling, no secret key, database switch |
 | Put a change online | `git add .` → `git commit -m "..."` → `git push`. The site updates in 1 to 2 minutes (Ctrl + Shift + R if the browser shows the old one) |
@@ -82,7 +82,10 @@ bugs" rule:** deliberate changes based on the pilot children's feedback.
    ```sql
    delete from public.log_entries where code like 'TEST-%' or code like 'OWL-%';
    delete from public.log_entries where code in ('EMU-3966', 'PUMA-1683'); -- Habiba's own tests (Part 82)
+   delete from public.log_entries where code in ('CAMEL-1282', 'ZEBRA-1510', 'TIGER-3508'); -- Wardrobe only (Part 85)
    ```
+   Then check the teacher view → Children is empty (codes with no question show as
+   "No question yet" rows with their own Delete since Part 85).
 2. **Codes (since Part 60d):** each child presses "Make me a code" (e.g. `FOX-4725`)
    and writes it on paper. If the teacher needs to know who is who (pre/post), ask
    the children to hand in their paper code; that list never goes into DataScope.
@@ -99,7 +102,8 @@ bugs" rule:** deliberate changes based on the pilot children's feedback.
   is checked by the app AND the database, so a plain name cannot be a code.
 - **Honest risk:** children type free text, so a child could type a name. Remind
   them not to; the teacher can delete one child's data (teacher view → the child →
-  🗑️ Delete all of CODE's data, two taps).
+  🗑️ Delete all of CODE's data, two taps). A code that never picked a question (e.g.
+  only the Wardrobe) is a "No question yet" row in Children with its own Delete (Part 85).
 - After the study: delete the Supabase project (Project Settings → General).
 - Still to decide with Prof and the school: how long data is kept, the consent
   wording, and the Supabase region to name in the thesis.
@@ -180,7 +184,7 @@ bugs" rule:** deliberate changes based on the pilot children's feedback.
 
 - **Pip's Wardrobe (Part 58)** not yet tried by children or on a real device. Its log
   rows (room `wardrobe`: `wardrobe-opened`, `outfit-changed`) are only in the class
-  log CSV; filter them out there. `thesis-metrics.csv` never uses them. The outfit is
+  log CSV; filter them out there. A code with only Wardrobe rows shows as "No question yet" in Children (Part 85). `thesis-metrics.csv` never uses them. The outfit is
   per browser: a child on another laptop sees Pip in his explorer hat again.
 - Not yet tested on a real Chromebook or tablet, or with a real screen reader.
 - **Evidence Board speed (re-measured in the scan, 10 Nov 2026):** busy only in its first seconds, while its icons move (and when Pip's idle help wakes the hint icon at 10 s); once they rest it runs at 60 fps with the CPU 4x slower. As designed (Part 57).
@@ -304,7 +308,7 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 | clean 3 | 12 Nov | (this commit) | **Old designs removed (Habiba):** `docs/design/frames/` (f0 to f13, the first story design, index), `explorer-ui.html`, `badges-demo.html` and the Part 59 before/after screenshots `docs/design/screens/` (49 pictures, 9.3 MB). `docs/design/` keeps only the current references: rooms, story v2, welcome, wardrobe designs, the icon sheet, the UI guide and the badge spec (both updated). Comments that named removed files say so; `npm run shots` always saves in `dev/screenshots/` (not in Git). **For the thesis:** the old frames and the before/after pictures are in Git history (section 8), e.g. `git show 26a5156:docs/design/screens/after/data-hub-chromebook.png > data-hub-after.png`. |
 | speed | 13 Nov | (this commit) | **Faster on the live site, no old-design flash (Habiba: "slower than Live Server; the old design appears for less than a second").** Measured on the live site (database blocked): a room took about 2 s on a first visit (0.2 to 0.3 s locally); the files came in layers about 200 ms apart, because a script names the next one and online each layer is a round trip. **Fix 1:** every page lists all the scripts it needs as `<link rel="modulepreload">` (made by `npm run preload`, `dev/preload.mjs`; `tests/preload.test.js` fails if a list is out of date), so the browser asks for them at once. No build step, the code is unchanged. **Fix 2:** the old Round 4 hills were still in every page's HTML and showed until the room's scene was drawn; every page has a scene now, so the hills (HTML and CSS) are gone; while loading, the page shows its plain sky colour. Learned while measuring: Playwright's `page.route` switches Chrome's cache off; block the database with CDP `Network.setBlockedURLs` instead. **To check after the push:** the live room times (before: about 2 s first visit, 0.8 s second visit). |
 
-**Round 6 (Habiba's list, 16 Nov 2026; she said "finish all parts", nothing pushed yet):**
+**Round 6 (Habiba's list, 16 Nov 2026; she said "finish all parts"; pushed later):**
 
 | Part | Date | Commit | What changed and why |
 |---|---|---|---|
@@ -321,7 +325,7 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 | 63b | 18 Nov | `4dcab8f` | **Fix 2 and Build it:** the tip hint stays "Need a hint?"; when the next tap gives the answer (Fix 2's idea, Build it's fill-in) the button says "Show me an example". Log unchanged. |
 | 63c | 18 Nov | `e3ccc6c` | **Because Builder (Habiba: still locked after doing the task):** the badge says "Explain 3 answers in your own words", but Graph Lab answers only counted with "because" or "so". Now every written answer of 10+ characters in own or edited words counts (Graph Lab, change-my-guess, Chance Lab why, the claim's because, How sure), one per question. Tapped examples kept word for word still never count. |
 
-**Round 7 (Habiba's list, 30 Nov 2026; "continue all parts"):** 64a voice, 64b Evidence Card only at the end, 64c badges button + reminder of locked badges and Wardrobe things when starting a new investigation, 64d Wardrobe words that overlap. All done; nothing pushed yet.
+**Round 7 (Habiba's list, 30 Nov 2026; "continue all parts"):** 64a voice, 64b Evidence Card only at the end, 64c badges button + reminder of locked badges and Wardrobe things when starting a new investigation, 64d Wardrobe words that overlap. All done; pushed later.
 
 | Part | Date | Commit | What changed and why |
 |---|---|---|---|
@@ -359,14 +363,14 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 - **Bug fixed:** going Back to Pick and leaving lost the Question Studio answers on return.
 - **Question Studio scene:** the globe (looked like a ball) is now a brass magnifying glass on the shelf.
 
-**Part 70 (13 Dec 2026, Habiba; nothing pushed yet):**
+**Part 70 (13 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `5c0eba4` **Wardrobe:** the hidden "(wearing)" showed on the start page (`.sr-only` was only in shell.css / teacher.css; now in base.css). **Yellow "press me" ring:** even on every side and round the button's shadow (grows by its edges, not by scale). **Story cover:** the sound / music / voice switches work there (the cover lay on top of them); new "Back to my code" button closes the story.
 - **Pip's voice (changes Part 66):** Pip now has **voice files** too (13 files), so he sounds the same on every device. Habiba rejected the British voices (George, Lewis, Daniel, Fable), chose Puck from Michael, Puck, Echo, Liam, then ("he speaks like a robot") sample D of four: a **mix of 80% `am_puck` + 20% `af_heart`**, speed 0.93, **each sentence made on its own** with 0.45 s between (so questions sound like questions), louder than Sara (`loud` 0.2 vs 0.15). `c022128`: the story cover's Back is now a ← arrow top left (only on the cover); the start page's bubble tail had a white dot (the old turned square cut the outline), now two triangles. The class keeps the browser's voice; the browser voice stays as Pip's fallback if a file cannot load. `node dev/make-voice.mjs pip` makes only Pip's files. Checked in Chrome: Pip's line plays from the file, the browser voice says nothing, his beak moves. **Thesis:** declare these as AI-made audio (Kokoro-82M), like Sara's.
 - `adbc73c` The helper arrow ("Stuck? Tap me for ideas.") goes as soon as its button is tapped; the yellow glow, the chosen "How sure" button's ring and the Chance Lab goal frame go round the button's shadow too (drawn twice, once 5px lower).
 - **Answers with a right and a wrong (replaces 237b8a4's words-only buttons):** Mia's buttons keep their tick / cross pictures; in every choose question (Number Lab: Mia, mode, why-no-mean, which class spreads more; Question Studio fix-it A/B) the picked answer turns **green if right, red if wrong** (`.is-right` / `.is-wrong` in tasks.css; fix-its `.correct` / `.wrong`), no extra ✓. The feedback under it has **no pictures** ("Yes!" / "Not quite" say it in words, so colour is not the only signal). Before, a wrong pick also turned green with a ✓ (bug). Not changed: build-it and checker lines (not choose questions).
 - **My journey sound:** Habiba tried a class cheer, applause and gentle synth fireworks (13 Dec 2026) and **rejected all of it: "bring back the old sound"**. The fireworks recording of Part 61b is back, unchanged except **far away: quieter (gain 0.3, was 0.7), only the low rumble (1200 Hz low-pass), the deep boom turned down too (low-shelf -9 dB below 180 Hz) and the sky echo; `farAway()` in sounds.js, also used by the made-up far fireworks (the backup if the recording cannot load)**, `playRecording` in sounds.js. Do not add a cheer, applause, fanfare or bells to My journey.
 
-**Part 71 (20 Dec 2026): UI/UX expert focus group (thesis: "focus group of UI/UX experts"); Habiba said "start implementing all parts now"; nothing pushed yet:**
+**Part 71 (20 Dec 2026): UI/UX expert focus group (thesis: "focus group of UI/UX experts"); Habiba said "start implementing all parts now"; pushed by 21 Dec 2026:**
 - `3ea9daf` **71a Wardrobe:** every item picture is centred in its card (each SVG's frame is fitted to its own drawing with `getBBox` once the pop-up is open; before, all items of a slot shared one frame, so small things sat off-centre). "New!" and "1 new" are now a small yellow star (screen readers still hear "new"); Pip says "Look for the little star!".
 - `3ff06d0` **71b Bar outlines:** one outline for every chart mark, `CHART_OUTLINE = 3` in `charts.js` (= `--border-width`): bars outlined on all 4 sides (`borderSkipped: false`, rounded top only), pie slices and dot-plot dots 3 px (were 2). Data Hub tally bars grow in **height** (was `scaleY`, which stretched the outline: tall bars had thick tops). Story bars and the teacher charts 3 px too. The tapped bar still gets the thicker 5 px highlight (tap-to-read).
 - `f44f6af` **71c Dice:** the Chance Lab's die is **flat** (`deviceHTML(..., { flat: true })`): at rest one face, one number (the tilted die showed 3 numbers). Outcomes show a small dot face next to the number; "A dice has 6 sides. Each side has 1 to 6 dots. Count the dots: that is the number."; after a roll "Count the dots: 3 dots = 3." The story keeps its tilted die.
@@ -374,38 +378,38 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 - **Kept on purpose:** step 1 still lists every outcome (no numbers or analysis): CLAUDE.md's "list all outcomes first" rule. The experts' point was the analysis of all outcomes at once in the test.
 - **Thesis:** results from before and after 20 Dec 2026 differ in the Chance Lab flow (an extra Try once step; the other outcomes hidden at first).
 
-**Part 72 (20 Dec 2026, Habiba's review of Part 71; nothing pushed yet):**
+**Part 72 (20 Dec 2026, Habiba's review of Part 71; pushed by 21 Dec 2026):**
 - `bc54cbf` **Number Lab, "Has the data changed your mind?":** Keep / Change is a plain choice (no right answer): the picked one is navy, pressed, underlined, no green ✓ (`.plain-choice`, the Part 48 rule). Both buttons stay open, so the child can switch either way at any time; every pick is logged as a `revision` (as before).
 - `1cc74a0` **Wardrobe (changes 71a's star):** items say "New!" again; a tab with something new gets only a small asterisk in its top-left corner (where "New!" sits on an item), not under the name.
 - `0ae564f` **Chance Lab:** Should / Did are **two long bars on the same 0 to 100% scale** ("Should happen, the theory: 1 out of 6" over "Did happen, your test: 9 out of 50") with "✓ Close! 18% and 16.7%" or "Not close yet" (`isClose`: at most 5 percentage points, tested). "🎯 We are tracking: 6" above the cards. Children read **"1 out of 6"** everywhere (`theoryWords`, `shownTheory` for old entries; the log's `theoryText` is unchanged). Removed: the picker's sub-lines ("2 sides"...), "4 of 7 parts", the dice note and "Count the dots" lines. "See all": 2 across, the tracked card full width on top; the last results have more room.
 
-**Part 73 (20 Dec 2026, Habiba; nothing pushed yet):**
+**Part 73 (20 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `732b464` **One "picked" look (replaces Part 48's navy + underline and every green ✓ on a pick):** a choice with no right or wrong answer is **yellow (`--color-picked` in theme.css) and pressed down**, with no ✓ and no underline: `.choice-btn.active` (Plan prediction, Keep / Change, new prediction, Evidence Board proof chips, maths recap tabs), `.certainty-btn.active` (How likely, How sure), Graph Lab's graph tabs, the Chance Lab games and 10 / 50 / 500, the scenario cards. Pressed down / lifted is the non-colour signal. Right / wrong answers keep green / red (`.is-right` / `.is-wrong`). Not changed: the Wardrobe's "wearing" (green frame + tick).
 - `732b464` **Evidence Board proof:** "Tap one or more. You can pick as many as you like." (one chip: "Tap it to use it as your proof.").
 - `732b464` **Chance Lab bars:** the theory is **blue** (`--color-theory`), your test **green** (`--color-test`), on the bar AND on its words and numbers; each bar has its own % at its right end; "Close! Your test: 16%. The theory: 16.7%." The tracking line and the card title have more room.
 - `c6c3c18` **My journey fireworks sound:** heard only for the first 3.5 s (`FIREWORKS_SOUND_SECONDS`, fades out over the last second); the rockets go on silently; the background music is not touched.
 - **CLAUDE.md is out of date here:** its Round 4 line "a plain choice is a navy, pressed, underlined tab" is now "yellow, pressed, no ✓" (Habiba, 20 Dec 2026).
 
-**Part 74 (20 Dec 2026, Habiba; nothing pushed yet):**
+**Part 74 (20 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `6385676` **Conclude background (js/scenes/office.js):** it looked like the Ask room, so it is now its own purple room: a framed "My Evidence Card" (3 numbered lines, a red "Checked!" stamp, a rosette), a trophy shelf (cup, 2 medals, a stamp), a purple wainscot and rug, and a purple banner with a flag and star in the right margin.
 - `864f33b` **Chance Lab "See all":** a bigger gap (22px rows) and 4px padding, so the tracked card's gold ring no longer covers the cards below.
 - `864f33b` **"Why test many times?" box removed** from step 4; its ideas are now the chance "About this room" bullets (data/content/phases.json): "One try is just luck. Many tries tell more." / "More tries come closer to "should happen"." / "Compare "should happen" with "did happen"." ("Guess, then test many times." was dropped: the guess is step 2.)
 
-**Part 75 (21 Dec 2026, Habiba; nothing pushed yet):**
+**Part 75 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `9c01f61` **How likely / How sure scale: no yellow.** Each word keeps its own soft colour; the picked one grows (`scale(1.08)`), lifts and has the navy ring (gap 14px). The rest of Part 73's yellow "picked" look stays.
 - `8672a03` **Evidence Board rug:** now a `::before` on Pip's column (css/scenes.css, `html[data-scene='conclude']`; index.js sets `data-scene`), so Pip stands in its middle on every screen; the rug in the background SVG is gone. The rosette moved to the card's right edge (it covered line 3).
 
-**Part 76 (21 Dec 2026, Habiba; nothing pushed yet):**
+**Part 76 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `1c8655d` **Chance Lab:** the coin is flat at rest (`COIN_TILT = 0`), so it looks centred, and shows a big **H / T** (the owl and feather were unclear); the small tokens show H / T on gold. More room above / below the tracked card (`.many-goal` 18px, `.outcome-rows` padding 6px + margin 18px). The ruler words ("won't happen / will happen") have 22px below them, so the bigger picked word does not cover them.
 
-**Part 77 (21 Dec 2026, Habiba; nothing pushed yet):**
+**Part 77 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `99d78e8` **Every room in its step colour** (like the Conclude room): Question Studio coral wall and wainscot, Data Hub classroom blue (`classroom(STAGE, look)`; the story keeps the cream classroom), Graph Lab greener mint, Number Lab leaf green, Chance Lab tent green and white stripes, Evidence Board purple. **A rug under Pip in every room**, in the room's colour (`--rug` per `html[data-scene]`, css/scenes.css). The old gradients `wall-blue`, `wall-warm`, `wall-tent` and `panel` are no longer used by any room.
 
-**Part 78 (21 Dec 2026, Habiba; nothing pushed yet):**
+**Part 78 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `606bb64` Question Studio bonus: "My own question:" sits above its box (the blue focus ring covered the colon). Number Lab: a real abacus (wooden frame, 3 rods, beads on the rods). Chance Lab: the bunting is gone (it ran behind the step bar); the "We are tracking" pill is roomier with a 40px die face. Conclude banner: a magnifier and a tick (the flag and star were unclear).
 - `0c2e1c9` **Data Hub background:** survey things where the card does not hide them: on the sill a vote box (an answer card going in), a clipboard with ticks and a pencil cup; a tally chart under the window; a checklist hanging in the right margin. `classroom(..., { survey: true })` only in the room; the story keeps its plain classroom.
 
-**Part 79 (21 Dec 2026, Habiba; nothing pushed yet):**
+**Part 79 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):**
 - `3ffdf56` **Graph Lab background** (js/scenes/lab.js): the window and beakers are gone; a bar chart poster on grid paper, cube towers on the shelf (a bar graph you can touch), a small line graph card in the right margin. No pie chart poster (a round chart looks like a clock = a timer).
 - `3ffdf56` Data Hub: three vote jars filled with coloured balls replace the tally chart (Habiba did not like it). Chance Lab: the tent's yellow scalloped edge is gone; the stripes go down to the floor.
 - `3ffdf56` **Right-margin items** (Conclude banner, Data Hub checklist, Graph Lab card): at x 939, scaled to 0.8 / 0.85, so they fit between the card and the window edge at 1366 AND with a scrollbar (1351). Checked at both widths.
@@ -414,15 +418,17 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 
 **Part 81 (21 Dec 2026, Habiba; pushed 21 Dec 2026):** on the Plan (Predict) screen Pip's rug is yellow (`html[data-phase='plan']`, set in question-studio.js showStep); Ask keeps the coral rug. Decided: the Wardrobe "wearing" mark stays green with a ✓ (no change).
 
-**Part 82 (21 Dec 2026, Habiba; nothing pushed yet):** bug: the teacher dashboard showed an empty "How much do we sleep?" row (0 of 7) for a child who never chose it. Cause: opening Question Studio logged `phase-start` (Ask) on the Pick screen, stamped with the default scenario (sleep), and the chosen question then got no Ask start. Fix (phase-progress.js `enterPhase`): no start is logged until a question is chosen; it is then logged with the chosen scenario. Old logs keep their empty sleep row (e.g. EMU-3966, Habiba's own testing: delete it with the test data before the pilot).
+**Part 82 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):** bug: the teacher dashboard showed an empty "How much do we sleep?" row (0 of 7) for a child who never chose it. Cause: opening Question Studio logged `phase-start` (Ask) on the Pick screen, stamped with the default scenario (sleep), and the chosen question then got no Ask start. Fix (phase-progress.js `enterPhase`): no start is logged until a question is chosen; it is then logged with the chosen scenario. Old logs keep their empty sleep row (e.g. EMU-3966, Habiba's own testing: delete it with the test data before the pilot).
 
-**Part 82b (21 Dec 2026, Habiba; nothing pushed yet):** the same empty row came back for a NEW code (PUMA-1683, shoes). Cause: the chosen question (`datascope:selectedScenarioId`) is kept for the whole device, and Exit keeps it, so a new child on the same browser started with the last child's question. Fix (save.js `setExplorerCode`): a code different from the current or last one forgets the chosen question (as "Start a new investigation"), so the child starts on Pick; the same code coming back keeps it. Test in tests/save.test.js.
+**Part 82b (21 Dec 2026, Habiba; pushed by 21 Dec 2026):** the same empty row came back for a NEW code (PUMA-1683, shoes). Cause: the chosen question (`datascope:selectedScenarioId`) is kept for the whole device, and Exit keeps it, so a new child on the same browser started with the last child's question. Fix (save.js `setExplorerCode`): a code different from the current or last one forgets the chosen question (as "Start a new investigation"), so the child starts on Pick; the same code coming back keeps it. Test in tests/save.test.js.
 
 **Part 83 (21 Dec 2026, Habiba; pushed 21 Dec 2026):** the **misconception tags are removed** from the teacher view (the checkboxes on a child's page, `js/helpers/summary.js`, the tag save/load in cloud.js, save.js and outbox.js, the tags in the class CSV, their tests and CSS). Not changed: the log type `teacher-tag` stays known (old entries still read); the database table `teacher_tags` stays (deleting a child still deletes its old tags); `docs/architecture.md` sections 6 and 7 updated.
 
 **Part 84 (21 Dec 2026, Habiba; pushed 21 Dec 2026; the table was dropped in Supabase the same day):** the `teacher_tags` table is dropped. `backend/schema.sql` section 3 is now `drop table if exists public.teacher_tags;` (running the script on an older setup removes it); "Delete this child" (cloud.js `deleteChild`) only deletes the log. **Order:** push first, then run the drop in Supabase (the old site would fail on "Delete this child" without the table). Parts 82 and 82b were pushed on 21 Dec 2026.
 
-**Part 85 (21 Dec 2026, Habiba; nothing pushed yet):** after "Delete this child" on every row, 4 wardrobe entries were still in the database (CAMEL-1282, ZEBRA-1510, TIGER-3508): codes that only opened Pip's Wardrobe have no question, so no row, so no Delete button. Now the Children list ends with a **"No question yet"** row per such code, with a two-tap **Delete** (`codesWithoutQuestion` in metrics.js, tested). Not on the Class tab or in thesis-metrics.csv (not investigations); hidden when a scenario filter is chosen.
+**Part 85 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):** after "Delete this child" on every row, 4 wardrobe entries were still in the database (CAMEL-1282, ZEBRA-1510, TIGER-3508): codes that only opened Pip's Wardrobe have no question, so no row, so no Delete button. Now the Children list ends with a **"No question yet"** row per such code, with a two-tap **Delete** (`codesWithoutQuestion` in metrics.js, tested). Not on the Class tab or in thesis-metrics.csv (not investigations); hidden when a scenario filter is chosen.
+
+**Status (21 Dec 2026, end of session):** everything up to Part 85 is pushed and live (last commit `f9fe575` before these notes). The `teacher_tags` table is dropped in Supabase. 451 tests pass. Open for the pilot: run the section 4 clean-up (it now includes Habiba's test codes EMU-3966, PUMA-1683, CAMEL-1282, ZEBRA-1510, TIGER-3508); codes tested before Part 82 keep an empty Ask time and may have an extra empty row.
 
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 
