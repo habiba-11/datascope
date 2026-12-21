@@ -9,7 +9,6 @@
 // No files (decided 4 Nov 2026, after Prof and the ethics check agreed): with
 // the database switched off, the dashboard can only show the DEMO children.
 // Text from a log is shown with textContent only: it can hold anything a child typed.
-import { MISCONCEPTION_TAGS, tagEntries } from '../helpers/summary.js';
 import { childRows, classOverview } from '../helpers/metrics.js';
 import { PHASES } from '../helpers/progress.js';
 import { PICKABLE_SCENARIOS, loadRecipe, loadContent } from '../helpers/scenarios.js';
@@ -18,7 +17,7 @@ import { thesisCSV, dictionaryCSV, exportableRows } from '../helpers/thesis.js';
 import { makeDemoFiles } from '../helpers/demo.js';
 import { directLabelsPlugin } from '../helpers/charts.js';
 import {
-  getTeacherTags, setTeacherTags, clearChildData,
+  clearChildData,
   getPreviewAll, setPreviewAll,
 } from '../storage/save.js';
 import { renderDetail } from './detail.js';
@@ -27,13 +26,12 @@ import { setupTabs } from './tabs.js';
 import { backendReady } from '../config.js';
 import { setIconLine } from '../icon-text.js';
 import {
-  fetchChildren, fetchTags, addTag, removeTag, deleteChild, logOut, teacherEmail,
+  fetchChildren, deleteChild, logOut, teacherEmail,
 } from './cloud.js';
 
 const cloud = backendReady(); // true: the work comes from the online database
 
 let imports = {}; // every child's work from the database: { "OWL-07": { code, entries }, ... }
-let tags = cloud ? {} : getTeacherTags();       // { "OWL-07": ["equally-likely", ...], ... }
 const titles = {};                 // scenario id -> card title, e.g. "How much do we sleep?"
 const partners = {};               // reading Class A -> Class B (not a scenario of its own)
 // DEMO children: in memory only, never saved with the real imports, never exported.
@@ -191,7 +189,6 @@ function openChild(row) {
   document.getElementById('children-list').hidden = true;
   document.getElementById('filter-row').hidden = true; // one child: the filter does nothing here
   renderDetail(document.getElementById('detail'), row, file.entries, titles[row.scenarioId] || row.scenarioId, {
-    tagsNode: row.demo ? null : tagBoxes(row.code),
     onBack: closeChild,
     onDelete: cloud && !row.demo ? removeChild : null,
   });
@@ -203,39 +200,6 @@ function closeChild() {
   if (!document.getElementById('panel-children').hidden || !document.getElementById('panel-class').hidden) {
     document.getElementById('filter-row').hidden = false;
   }
-}
-
-// The misconception tags for one child, as checkboxes (saved online or on this device).
-function tagBoxes(code) {
-  const box = el('div', '', 'tag-list');
-  for (const tag of MISCONCEPTION_TAGS) {
-    const label = el('label', '', 'tag-option');
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.checked = (tags[code] || []).includes(tag.id);
-    input.addEventListener('change', async () => {
-      const now = new Set(tags[code] || []);
-      if (input.checked) now.add(tag.id); else now.delete(tag.id);
-      tags[code] = [...now];
-      if (!cloud) {
-        setTeacherTags(tags);
-        return;
-      }
-      try {
-        if (input.checked) await addTag(code, tag.id); else await removeTag(code, tag.id);
-      } catch (error) {
-        // Not saved online: undo the tick, so the screen never shows a wrong tag.
-        input.checked = !input.checked;
-        if (input.checked) now.add(tag.id); else now.delete(tag.id);
-        tags[code] = [...now];
-        say(`:warning: The tag was not saved: ${error.message}`);
-      }
-    });
-    const papersWord = tag.papers.includes(',') ? 'Papers' : 'Paper';
-    label.append(input, ` ${tag.label} (${papersWord} ${tag.papers})`);
-    box.append(label);
-  }
-  return box;
 }
 
 // ---------- drawing everything ----------
@@ -282,8 +246,8 @@ document.getElementById('export-class-btn').addEventListener('click', () => {
     say("No children's work yet.");
     return;
   }
-  // Every child's log, plus the teacher's tags as extra rows.
-  const entries = codes.flatMap((code) => [...imports[code].entries, ...tagEntries(code, tags[code] || [])]);
+  // Every child's log. (The misconception tags were removed in Part 83, Habiba.)
+  const entries = codes.flatMap((code) => imports[code].entries);
   const fileName = exportFileName('class', 'csv');
   downloadFile(fileName, toCSV(entries), 'text/csv');
   say(`Saved "${fileName}" to Downloads.`);
@@ -321,13 +285,12 @@ previewBtn.addEventListener('click', () => {
 
 // ---------- the online database (Part 22) ----------
 
-// Loads every child's work and the tags from the database.
+// Loads every child's work from the database.
 async function loadFromCloud() {
   say(':clock: Loading the children\'s work...');
   try {
     const files = await fetchChildren();
     imports = Object.fromEntries(files.map((file) => [file.code, file]));
-    tags = await fetchTags();
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     say(`:cloud: ${files.length} child${files.length === 1 ? '' : 'ren'} loaded at ${time}.`);
   } catch (error) {

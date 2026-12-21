@@ -62,10 +62,3 @@ export function groupByCode(entries) {
     progress: {}, // online, "done" comes from the phase-complete entries themselves
   }));
 }
-
-// teacher_tags rows -> { "OWL-07": ["equally-likely", ...], ... }
-export function tagsByCode(rows) {
-  const tags = {};
-  for (const { code, tag } of rows) (tags[code] = tags[code] || []).push(tag);
-  return tags;
-}

@@ -3,7 +3,7 @@
 // shows children's work to a logged-in account listed in "teachers"
 // (backend/schema.sql), so this login is real protection.
 import { BACKEND } from '../config.js';
-import { fromRow, groupByCode, tagsByCode } from '../helpers/outbox.js';
+import { fromRow, groupByCode } from '../helpers/outbox.js';
 
 // The login is kept until the browser tab is closed.
 const SESSION_KEY = 'datascope:teacherSession';
@@ -96,25 +96,10 @@ export async function fetchChildren() {
   return groupByCode(rows.map(fromRow));
 }
 
-export async function fetchTags() {
-  return tagsByCode(await request('/rest/v1/teacher_tags?select=code,tag'));
-}
-
 const eq = (value) => `eq.${encodeURIComponent(value)}`;
 
-export function addTag(code, tag) {
-  return request('/rest/v1/teacher_tags', {
-    method: 'POST',
-    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-    body: JSON.stringify([{ code, tag }]),
-  });
-}
-
-export function removeTag(code, tag) {
-  return request(`/rest/v1/teacher_tags?code=${eq(code)}&tag=${eq(tag)}`, { method: 'DELETE' });
-}
-
 // Privacy: deletes everything stored for one explorer code (log + tags).
+// Part 83: no new tags are made, but tags saved before are deleted too.
 export async function deleteChild(code) {
   await request(`/rest/v1/log_entries?code=${eq(code)}`, { method: 'DELETE' });
   await request(`/rest/v1/teacher_tags?code=${eq(code)}`, { method: 'DELETE' });

@@ -333,10 +333,6 @@ export function rewindRooms(scenarioId) {
   writeItem(ROOMS_KEY, JSON.stringify(all));
 }
 
-// Teacher view with the database switched off: the teacher's tags, stored as
-// { code: [...] } on the teacher's device. (Online, the tags are in the database.)
-const TAGS_KEY = 'datascope:teacherTags';
-
 function readObject(key) {
   try {
     return JSON.parse(readItem(key)) || {};
@@ -345,10 +341,3 @@ function readObject(key) {
   }
 }
 
-export function getTeacherTags() {
-  return readObject(TAGS_KEY);
-}
-
-export function setTeacherTags(tags) {
-  writeItem(TAGS_KEY, JSON.stringify(tags));
-}

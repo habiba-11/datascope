@@ -62,9 +62,9 @@ function section(title, ...content) {
 }
 
 // `row` comes from childRows(); `entries` is the child's whole log.
-// options: tagsNode (the tag checkboxes), onBack (back to the list),
+// options: onBack (back to the list),
 //          onDelete (online database only: deletes everything for this code).
-export function renderDetail(container, row, entries, scenarioTitle, { tagsNode = null, onBack, onDelete = null } = {}) {
+export function renderDetail(container, row, entries, scenarioTitle, { onBack, onDelete = null } = {}) {
   const back = el('button', '← All children', 'btn btn-quiet');
   back.type = 'button';
   back.addEventListener('click', onBack);
@@ -129,7 +129,6 @@ export function renderDetail(container, row, entries, scenarioTitle, { tagsNode 
     section(':chart: Phases', phases),
     section(':speech: Their answers and words', words),
   );
-  if (tagsNode) container.append(section(':pin: Misconception tags', tagsNode));
   container.append(section(':clock: Timeline', timeline));
 
   // Privacy: the teacher can delete one child's data (two taps, never by accident).

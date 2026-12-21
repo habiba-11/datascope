@@ -238,7 +238,7 @@ Besides the folder, the app quietly writes a **diary of thinking moments**, usin
 
 - They answered a **meaning task** correctly, incorrectly, or after a hint.
 
-- A teacher **tagged** a misconception (for example "thinks all outcomes are equally likely").
+- ~~A teacher **tagged** a misconception (for example "thinks all outcomes are equally likely").~~ Removed on 21 Dec 2026 (Part 83, Habiba): the teacher view has no misconception tags.
 
 **Why this matters:** most tools only record right or wrong. This diary lets you show *how thinking changed*, which is what your research papers measure (Papers 7 and 13 give you scoring levels to use). It becomes the Results chapter of your thesis.
 
@@ -278,7 +278,7 @@ The stack comes from your project overview. It is deliberately small so a beginn
 | 3 | Instant feedback after each phase | A feedback card: 1 to 3 stars for reasoning moves (never speed, never wrong tries), up to 3 "wins" with the child's own numbers, one "next time" nudge, one "I learned" line. | `js/helpers/feedback.js`, `js/feedback-card.js` |
 | 4 | Simpler questions, tied to the chosen scenario | Every room follows the scenario chosen in Question Studio. All child text is in Grade 5 words, checked by a readability test. | `data/content/*.json`, `js/helpers/readability.js`, `tests/content.test.js` |
 | 5 | A mean / median / mode recap pop-up | A recap with one card per measure (what it tells us + worked steps on a different small example, so answers are never given away). Opens once in Number Lab; a 📘 button reopens it. In Conclude it is replaced by "📋 My findings" (the child's own numbers). | `js/recap.js`, `js/helpers/recap.js`, `js/helpers/findings.js` |
-| 6 | A student journey dashboard and a teacher dashboard | **My journey:** a trail of the 7 phases, stars, the child's own answers, badges and level. **Teacher dashboard:** 4 tabs (Class, Children, Thesis data, Settings), a page per child, misconception tags, `thesis-metrics.csv` + data dictionary, a DEMO class. Both use the same `buildJourney` function, so they can never disagree. | `js/helpers/journey.js`, `js/rooms/my-journey.js`, `js/teacher/*`, `js/helpers/metrics.js`, `js/helpers/thesis.js` |
+| 6 | A student journey dashboard and a teacher dashboard | **My journey:** a trail of the 7 phases, stars, the child's own answers, badges and level. **Teacher dashboard:** 4 tabs (Class, Children, Thesis data, Settings), a page per child, `thesis-metrics.csv` + data dictionary, a DEMO class. Both use the same `buildJourney` function, so they can never disagree. | `js/helpers/journey.js`, `js/rooms/my-journey.js`, `js/teacher/*`, `js/helpers/metrics.js`, `js/helpers/thesis.js` |
 | 7 | Backend and database | Supabase (PostgreSQL), called with plain `fetch()`. See 9.3. | `backend/schema.sql`, `js/config.js`, `js/storage/sync.js`, `js/teacher/cloud.js` |
 | 8 | More motion, interaction and gamification | GSAP motion (local copy) that respects reduced motion; an original SVG mascot Pip with moods; unlock animation; card sort for the median (drag or buttons); animated coin, dice and spinner; badges, explorer levels, confetti for reasoning. | `js/motion.js`, `js/pip.js`, `js/card-sort.js`, `js/celebrate.js`, `js/helpers/badges.js` |
 | 9 | Deploy only after Prof confirms | **Not done on purpose:** locked until Habiba writes "Prof confirmed". | – |
@@ -297,7 +297,7 @@ The stack comes from your project overview. It is deliberately small so a beginn
 Child's browser                                  Supabase (online)
   every moment → localStorage at once ──(when online, batches of 50, retry)──► log_entries
   (works offline; each entry has its own id, so a retry never makes a duplicate)
-Teacher's browser ── email + password login ──► reads log_entries, teacher_tags (teachers only)
+Teacher's browser ── email + password login ──► reads log_entries (teachers only)
 ```
 
 - **Row-level security:** a child's browser (publishable key) may only **add** log entries with a valid code; it can never read. Only accounts listed in the `teachers` table may read or delete. The secret key is never in the website.

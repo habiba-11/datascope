@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  toRow, fromRow, withIds, pendingEntries, batches, groupByCode, tagsByCode,
+  toRow, fromRow, withIds, pendingEntries, batches, groupByCode,
 } from '../js/helpers/outbox.js';
 import { newId } from '../js/helpers/log.js';
 
@@ -60,8 +60,4 @@ test('entries from the database become one file per child, in time order', () =>
   ]);
   assert.deepEqual(files.map((f) => f.code), ['TEST-02', 'TEST-01']);
   assert.deepEqual(files[1].entries.map((e) => e.type), ['a', 'b']);
-});
-
-test('tag rows become a list of tags per code', () => {
-  assert.deepEqual(tagsByCode([{ code: 'A-1', tag: 'x' }, { code: 'A-1', tag: 'y' }, { code: 'B-2', tag: 'x' }]), { 'A-1': ['x', 'y'], 'B-2': ['x'] });
 });

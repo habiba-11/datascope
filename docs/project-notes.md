@@ -94,7 +94,7 @@ bugs" rule:** deliberate changes based on the pilot children's feedback.
 
 - **Stored:** the anonymous code, and the reasoning-log moments (type, room, time,
   what the child chose or typed, whether an answer was their own words or a hint,
-  the scenario and seed). Teacher tags on a code. The teacher's login (Supabase Auth).
+  the scenario and seed). Teacher tags on a code (unused since Part 83). The teacher's login (Supabase Auth).
 - **Not stored:** names, emails, photos, birthdays, school or class. The code rule
   is checked by the app AND the database, so a plain name cannot be a code.
 - **Honest risk:** children type free text, so a child could type a name. Remind
@@ -417,6 +417,8 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 **Part 82 (21 Dec 2026, Habiba; nothing pushed yet):** bug: the teacher dashboard showed an empty "How much do we sleep?" row (0 of 7) for a child who never chose it. Cause: opening Question Studio logged `phase-start` (Ask) on the Pick screen, stamped with the default scenario (sleep), and the chosen question then got no Ask start. Fix (phase-progress.js `enterPhase`): no start is logged until a question is chosen; it is then logged with the chosen scenario. Old logs keep their empty sleep row (e.g. EMU-3966, Habiba's own testing: delete it with the test data before the pilot).
 
 **Part 82b (21 Dec 2026, Habiba; nothing pushed yet):** the same empty row came back for a NEW code (PUMA-1683, shoes). Cause: the chosen question (`datascope:selectedScenarioId`) is kept for the whole device, and Exit keeps it, so a new child on the same browser started with the last child's question. Fix (save.js `setExplorerCode`): a code different from the current or last one forgets the chosen question (as "Start a new investigation"), so the child starts on Pick; the same code coming back keeps it. Test in tests/save.test.js.
+
+**Part 83 (21 Dec 2026, Habiba; nothing pushed yet):** the **misconception tags are removed** from the teacher view (the checkboxes on a child's page, `js/helpers/summary.js`, the tag save/load in cloud.js, save.js and outbox.js, the tags in the class CSV, their tests and CSS). Not changed: the log type `teacher-tag` stays known (old entries still read); the database table `teacher_tags` stays (deleting a child still deletes its old tags); `docs/architecture.md` sections 6 and 7 updated.
 
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 

@@ -14,7 +14,7 @@ export const EVENT_TYPES = [
   'hint-picked',  // the child tapped or dragged a suggested answer into a box (prompt, suggestionId, how)
   'reflection',   // what a graph tells / does NOT tell
   'claim',        // the final Evidence Board claim
-  'teacher-tag',  // a misconception the teacher tagged (teacher view)
+  'teacher-tag',  // a misconception the teacher tagged (teacher view; removed in Part 83, kept so old entries still read)
   'popup-seen',   // a phase's summary was shown (auto: the pop-up by itself; via: 'tab' from About this room)
   'phase-start',  // the child entered a phase not yet done (time per phase = first start to complete)
   'phase-complete', // the child finished a phase (logged once per code + scenario)

@@ -4,6 +4,8 @@
 -- Three tables:
 --   log_entries   one row per moment in a child's reasoning log (anonymous code only)
 --   teacher_tags  misconceptions a teacher tagged on a child's code
+--                 (no longer used since Part 83, 21 Dec 2026: the app makes no new
+--                 tags; the table stays so old tags can still be deleted)
 --   teachers      which logged-in accounts are teachers (filled in by hand, guide step 6)
 --
 -- Who may do what (row-level security + grants):
@@ -70,7 +72,7 @@ create policy "teachers delete entries" on public.log_entries
   for delete to authenticated using (public.is_teacher());
 
 
--- ---------- 3. The teacher's misconception tags ----------
+-- ---------- 3. The teacher's misconception tags (unused since Part 83) ----------
 create table if not exists public.teacher_tags (
   code text not null check (char_length(code) <= 10),
   tag text not null check (char_length(tag) <= 40),
