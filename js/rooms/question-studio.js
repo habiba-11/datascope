@@ -203,6 +203,8 @@ function showStep(n) {
   document.querySelector('.card-layout').style.setProperty('--accent', `var(--color-${phase})`);
   document.querySelector('.task-card-title').textContent = STRIP[phase];
   setCurrentStep(phase);
+  // Part 81: the rug under Pip follows the phase too (css/scenes.css).
+  document.documentElement.dataset.phase = phase;
   // Ask and Plan share this page, so Plan starts (and its intro opens) on reaching the guess.
   enterPhase(phase);
 

@@ -126,6 +126,8 @@
      screen size. Part 77: every room has one, in the room's own colour
      (the step bar's colour: Ask coral, Collect blue, Explore green, Conclude purple). */
   .has-cast[data-scene='ask'] { --rug: var(--color-ask); }
+  /* Part 81 (Habiba): Plan shares the Question Studio, but its rug is yellow. */
+  .has-cast[data-scene='ask'][data-phase='plan'] { --rug: var(--color-plan); }
   .has-cast[data-scene='collect'] { --rug: var(--color-collect); }
   .has-cast:is([data-scene='graph'], [data-scene='number'], [data-scene='chance']) { --rug: var(--color-explore); }
   .has-cast[data-scene='conclude'] { --rug: var(--color-conclude); }
