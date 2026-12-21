@@ -3,7 +3,7 @@
 import { logEvent } from './helpers/log.js';
 import { guardRedirect, journeyRedirect } from './helpers/progress.js';
 import { buildPhaseFeedback } from './helpers/feedback.js';
-import { getDonePhases, markPhaseDone, getPreviewAll, getSelectedScenarioId } from './storage/save.js';
+import { getDonePhases, markPhaseDone, getPreviewAll, getSelectedScenarioId, hasChosenScenario } from './storage/save.js';
 import { setIntroPhase } from './phase-intro.js';
 import { showFeedbackCard } from './feedback-card.js';
 import { pauseNextModal } from './modal.js';
@@ -43,6 +43,13 @@ function phaseDetails(phase) {
 // yet) and show its intro pop-up the first time.
 export function enterPhase(phase) {
   if (phase === lastPhase) return;
+  // Part 82 (Habiba): on the Pick screen no question is chosen yet, so the
+  // start would be stamped with the default (sleep) and make an empty sleep
+  // row on the teacher dashboard. It is logged once a question is chosen.
+  if (!hasChosenScenario()) {
+    setIntroPhase(phase);
+    return;
+  }
   lastPhase = phase;
   if (!isPhaseDone(phase)) logEvent('shell', 'phase-start', phaseDetails(phase));
   setIntroPhase(phase);
