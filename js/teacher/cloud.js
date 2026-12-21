@@ -98,9 +98,7 @@ export async function fetchChildren() {
 
 const eq = (value) => `eq.${encodeURIComponent(value)}`;
 
-// Privacy: deletes everything stored for one explorer code (log + tags).
-// Part 83: no new tags are made, but tags saved before are deleted too.
+// Privacy: deletes everything stored for one explorer code (its whole log).
 export async function deleteChild(code) {
   await request(`/rest/v1/log_entries?code=${eq(code)}`, { method: 'DELETE' });
-  await request(`/rest/v1/teacher_tags?code=${eq(code)}`, { method: 'DELETE' });
 }

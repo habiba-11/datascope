@@ -81,7 +81,7 @@ bugs" rule:** deliberate changes based on the pilot children's feedback.
 1. **Delete the test data.** Supabase → SQL Editor → run:
    ```sql
    delete from public.log_entries where code like 'TEST-%' or code like 'OWL-%';
-   delete from public.teacher_tags where code like 'TEST-%' or code like 'OWL-%';
+   delete from public.log_entries where code in ('EMU-3966', 'PUMA-1683'); -- Habiba's own tests (Part 82)
    ```
 2. **Codes (since Part 60d):** each child presses "Make me a code" (e.g. `FOX-4725`)
    and writes it on paper. If the teacher needs to know who is who (pre/post), ask
@@ -94,7 +94,7 @@ bugs" rule:** deliberate changes based on the pilot children's feedback.
 
 - **Stored:** the anonymous code, and the reasoning-log moments (type, room, time,
   what the child chose or typed, whether an answer was their own words or a hint,
-  the scenario and seed). Teacher tags on a code (unused since Part 83). The teacher's login (Supabase Auth).
+  the scenario and seed). (Teacher tags: removed in Parts 83 and 84.) The teacher's login (Supabase Auth).
 - **Not stored:** names, emails, photos, birthdays, school or class. The code rule
   is checked by the app AND the database, so a plain name cannot be a code.
 - **Honest risk:** children type free text, so a child could type a name. Remind
@@ -418,7 +418,9 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 
 **Part 82b (21 Dec 2026, Habiba; nothing pushed yet):** the same empty row came back for a NEW code (PUMA-1683, shoes). Cause: the chosen question (`datascope:selectedScenarioId`) is kept for the whole device, and Exit keeps it, so a new child on the same browser started with the last child's question. Fix (save.js `setExplorerCode`): a code different from the current or last one forgets the chosen question (as "Start a new investigation"), so the child starts on Pick; the same code coming back keeps it. Test in tests/save.test.js.
 
-**Part 83 (21 Dec 2026, Habiba; nothing pushed yet):** the **misconception tags are removed** from the teacher view (the checkboxes on a child's page, `js/helpers/summary.js`, the tag save/load in cloud.js, save.js and outbox.js, the tags in the class CSV, their tests and CSS). Not changed: the log type `teacher-tag` stays known (old entries still read); the database table `teacher_tags` stays (deleting a child still deletes its old tags); `docs/architecture.md` sections 6 and 7 updated.
+**Part 83 (21 Dec 2026, Habiba; pushed 21 Dec 2026):** the **misconception tags are removed** from the teacher view (the checkboxes on a child's page, `js/helpers/summary.js`, the tag save/load in cloud.js, save.js and outbox.js, the tags in the class CSV, their tests and CSS). Not changed: the log type `teacher-tag` stays known (old entries still read); the database table `teacher_tags` stays (deleting a child still deletes its old tags); `docs/architecture.md` sections 6 and 7 updated.
+
+**Part 84 (21 Dec 2026, Habiba; nothing pushed yet):** the `teacher_tags` table is dropped. `backend/schema.sql` section 3 is now `drop table if exists public.teacher_tags;` (running the script on an older setup removes it); "Delete this child" (cloud.js `deleteChild`) only deletes the log. **Order:** push first, then run the drop in Supabase (the old site would fail on "Delete this child" without the table). Parts 82 and 82b were pushed on 21 Dec 2026.
 
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 

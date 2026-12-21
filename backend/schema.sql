@@ -1,11 +1,8 @@
 -- DataScope database (Part 22). Paste ALL of this into Supabase:
 -- SQL Editor -> New query -> paste -> Run. Running it twice is safe.
 --
--- Three tables:
+-- Two tables:
 --   log_entries   one row per moment in a child's reasoning log (anonymous code only)
---   teacher_tags  misconceptions a teacher tagged on a child's code
---                 (no longer used since Part 83, 21 Dec 2026: the app makes no new
---                 tags; the table stays so old tags can still be deleted)
 --   teachers      which logged-in accounts are teachers (filled in by hand, guide step 6)
 --
 -- Who may do what (row-level security + grants):
@@ -72,22 +69,7 @@ create policy "teachers delete entries" on public.log_entries
   for delete to authenticated using (public.is_teacher());
 
 
--- ---------- 3. The teacher's misconception tags (unused since Part 83) ----------
-create table if not exists public.teacher_tags (
-  code text not null check (char_length(code) <= 10),
-  tag text not null check (char_length(tag) <= 40),
-  created_at timestamptz not null default now(),
-  primary key (code, tag)
-);
-alter table public.teacher_tags enable row level security;
-
-grant select, insert, delete on public.teacher_tags to authenticated;
-drop policy if exists "teachers read tags" on public.teacher_tags;
-create policy "teachers read tags" on public.teacher_tags
-  for select to authenticated using (public.is_teacher());
-drop policy if exists "teachers add tags" on public.teacher_tags;
-create policy "teachers add tags" on public.teacher_tags
-  for insert to authenticated with check (public.is_teacher());
-drop policy if exists "teachers remove tags" on public.teacher_tags;
-create policy "teachers remove tags" on public.teacher_tags
-  for delete to authenticated using (public.is_teacher());
+-- ---------- 3. The old misconception tags table (removed, Part 84) ----------
+-- The teacher view had misconception tags until Part 83 (21 Dec 2026). The
+-- table and its rules are gone; this line removes them from an older setup.
+drop table if exists public.teacher_tags;
