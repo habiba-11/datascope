@@ -9,7 +9,7 @@
 // No files (decided 4 Nov 2026, after Prof and the ethics check agreed): with
 // the database switched off, the dashboard can only show the DEMO children.
 // Text from a log is shown with textContent only: it can hold anything a child typed.
-import { childRows, classOverview } from '../helpers/metrics.js';
+import { childRows, classOverview, codesWithoutQuestion } from '../helpers/metrics.js';
 import { PHASES } from '../helpers/progress.js';
 import { PICKABLE_SCENARIOS, loadRecipe, loadContent } from '../helpers/scenarios.js';
 import { toCSV, downloadFile, exportFileName } from '../storage/export.js';
@@ -137,7 +137,9 @@ function renderCharts(o) {
 function renderChildren(rows) {
   const body = document.getElementById('class-rows');
   body.replaceChildren();
-  if (rows.length === 0) {
+  // Part 85: codes with no question yet (only with no scenario filter: they have none).
+  const noQuestion = filter.value ? [] : codesWithoutQuestion(Object.values(imports), partners);
+  if (rows.length === 0 && noQuestion.length === 0) {
     const emptyRow = el('tr');
     const emptyCell = el('td', cloud
       ? 'No children yet. Their work appears here by itself when they use DataScope.'
@@ -181,6 +183,23 @@ function renderChildren(rows) {
     );
     body.append(tr);
   }
+  for (const code of noQuestion) body.append(noQuestionRow(code));
+}
+
+// Part 85 (Habiba): a code that never picked a question (e.g. it only opened Pip's
+// Wardrobe). There is nothing to open, so the row has the Delete button itself.
+function noQuestionRow(code) {
+  const tr = el('tr');
+  const codeCell = el('th', code, 'no-wrap');
+  codeCell.scope = 'row';
+  const remove = el('button', ':cross: Delete', 'btn btn-secondary no-wrap');
+  remove.type = 'button';
+  remove.setAttribute('aria-label', `Delete all of ${code}'s data`);
+  twoTapButton(remove, ':warning: Tap again', () => removeChild(code));
+  const removeCell = el('td');
+  removeCell.append(remove);
+  tr.append(codeCell, el('td', 'No question yet'), el('td', '–'), el('td', '–'), el('td', '–'), removeCell);
+  return tr;
 }
 
 // One child's page replaces the list; "← All children" brings the list back.

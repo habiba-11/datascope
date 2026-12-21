@@ -17,6 +17,13 @@ export function scenariosIn(entries, partners = {}) {
   return [...new Set(ids)];
 }
 
+// Part 85 (Habiba): codes whose log names no question at all (e.g. a child who
+// only opened Pip's Wardrobe). They have no row above, so the teacher view lists
+// them apart, to let the teacher delete them. Not counted as investigations.
+export function codesWithoutQuestion(files, partners = {}) {
+  return files.filter((file) => scenariosIn(file.entries, partners).length === 0).map((file) => file.code).sort();
+}
+
 // One row per child per scenario, with everything the thesis needs.
 export function childRows(files, partners = {}) {
   const rows = [];

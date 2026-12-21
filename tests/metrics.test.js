@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scenariosIn, childRows, classOverview } from '../js/helpers/metrics.js';
+import { scenariosIn, childRows, classOverview, codesWithoutQuestion } from '../js/helpers/metrics.js';
 
 const PARTNERS = { 'reading-minutes-class-a': 'reading-minutes-class-b' };
 
@@ -112,4 +112,15 @@ test('an empty class gives zeros and nulls, not errors', () => {
   assert.equal(o.children, 0);
   assert.equal(o.firstTryRate, null);
   assert.equal(o.avgMinutes.ask, null);
+});
+
+// Part 85: a code that only opened Pip's Wardrobe has no row, so the teacher
+// view lists it apart (to delete it).
+test('codes whose log names no question are found, and only those', () => {
+  const files = [
+    { code: 'ZEBRA-15', entries: [{ code: 'ZEBRA-15', type: 'wardrobe-opened', room: 'wardrobe' }] },
+    { code: 'OWL-07', entries: [{ code: 'OWL-07', type: 'phase-start', phase: 'ask', scenarioId: 'sleep-hours' }] },
+    { code: 'CAMEL-12', entries: [] },
+  ];
+  assert.deepEqual(codesWithoutQuestion(files), ['CAMEL-12', 'ZEBRA-15']);
 });
