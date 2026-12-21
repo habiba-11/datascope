@@ -48,6 +48,11 @@ export function getExplorerCode() {
 }
 
 export function setExplorerCode(code) {
+  // Part 82b (Habiba): the chosen question is kept for the whole device, so a
+  // NEW child after Exit got the last child's question (an Ask start for it
+  // was logged under the new code). A different code starts on Pick; the same
+  // code coming back keeps its question.
+  if (code !== (readItem(CODE_KEY) || readItem(LAST_CODE_KEY))) startNewInvestigation();
   writeItem(CODE_KEY, code);
   writeItem(LAST_CODE_KEY, code);
 }

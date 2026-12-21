@@ -41,3 +41,19 @@ test('clearing the device keeps only the entries that were not sent yet', async 
   save.clearChildData();
   assert.deepEqual(save.getLogEntries(), []);
 });
+
+// Part 82b: a new child on the same device after Exit starts on Pick, not on
+// the last child's question; the same child coming back keeps theirs.
+test('a different code forgets the chosen question; the same code keeps it', async () => {
+  const save = await import('../js/storage/save.js');
+  save.clearChildData();
+  save.setExplorerCode('EMU-3966');
+  save.setSelectedScenarioId('shoe-sizes');
+  save.clearExplorerCode(); // Exit
+  save.setExplorerCode('EMU-3966'); // the same child comes back
+  assert.equal(save.hasChosenScenario(), true);
+  save.clearExplorerCode(); // Exit
+  save.setExplorerCode('PUMA-1683'); // a new child
+  assert.equal(save.hasChosenScenario(), false);
+  save.clearChildData();
+});
