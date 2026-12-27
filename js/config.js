@@ -1,4 +1,4 @@
-// Settings for the online database (how to set it up: README.md, "Database and privacy").
+// Settings for the online database (how to set it up: README.md, "Database, teacher login and privacy").
 // enabled:        true = children's work goes online by itself, and the teacher
 //                 logs in with email + password. (false: work stays in each
 //                 browser, and the teacher dashboard can only show DEMO data.)
