@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/story.css">
   <link rel="stylesheet" href="css/welcome.css">
   <link rel="stylesheet" href="css/wardrobe.css">
-  <!-- Part 60b: if js/welcome.js ever fails, the hidden page still shows after 1.5 s. -->
+  <!-- If js/welcome.js ever fails, the hidden page still shows after 1.5 s. -->
   <script>setTimeout(function () { document.documentElement.classList.remove('is-loading'); }, 1500);</script>
   <!-- preload:start (made by dev/preload.mjs: do not edit by hand) -->
   <link rel="modulepreload" href="js/ambient.js">
@@ -69,8 +69,7 @@
   <header class="welcome-top">
     <span class="logo" id="logo"></span>
   </header>
-  <!-- Part 59g: the look of docs/design/datascope-welcome-ui.html. Big Pip stands on
-       the left (Sara is only in the story), the words and the code on the right. -->
+  <!-- Big Pip stands on the left (Sara is only in the story), the words and the code on the right. -->
   <main class="welcome">
     <div class="mascot-col">
       <div class="mascot" id="mascot"></div>
@@ -81,7 +80,7 @@
       <h1 class="welcome-title">Become a Data <span>Detective!</span></h1>
       <p class="welcome-lead">Ask a question. Collect answers. Find out what the data says.</p>
       <form id="code-form" class="code-form">
-        <!-- Part 60d (Habiba): the child makes their own code with the green button;
+        <!-- The child makes their own code with the green button;
              "I already have a code" is for coming back with the code from their paper. -->
         <div class="code-label-row">
           <label for="code-input"><span data-icon="key"></span> Your explorer code</label>
