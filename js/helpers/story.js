@@ -93,18 +93,23 @@ export function lineParts(text) {
   return text.split(PART_GAP);
 }
 
-// The voice files of line `l` of a scene (Part 65): one per part, "ask-1-0".
-// 27 Dec 2026 (Habiba: "it must always read it out loud"): every speaker has
-// files now, the class too, and a "lead" ("Hmm...") has its own: "ask-1-lead".
+// Who has voice files: Sara (Part 66) and Pip (13 Dec 2026). The class keeps
+// the browser's voice (27 Dec 2026, Habiba: she wants the class's old voices).
+export const FILE_SPEAKERS = ['sara', 'pip'];
+
+// The voice files of line `l` of a scene (Part 65): one per part, "ask-1-0",
+// and a "lead" ("Hmm...") has its own: "ask-1-lead" (27 Dec 2026). Empty lists
+// for a speaker without files.
 export function lineVoiceIds(scene, l) {
-  const { text, say = text, lead } = scene.lines[l];
+  const { who, text, say = text, lead } = scene.lines[l];
+  if (!FILE_SPEAKERS.includes(who)) return { lead: [], words: [] };
   return {
     lead: lead ? [`${scene.id}-${l}-lead`] : [],
     words: lineParts(say).map((_, p) => `${scene.id}-${l}-${p}`),
   };
 }
 
-// Every voice file of the story, in the order they are heard:
+// Every voice file of the story (Sara and Pip), in the order they are heard:
 // { id, who, text, part } (part: the number of the part, or 'lead').
 export function storyVoiceLines(scenes) {
   return scenes.flatMap((scene) => scene.lines.flatMap((line, l) => {

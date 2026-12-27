@@ -30,16 +30,11 @@ const RATE = 24000; // Kokoro's samples per second
 // the voices (80% Puck, 20% Heart, Sara's voice, for a livelier tune), and
 // `bySentence` makes each sentence on its own, so a question sounds like one.
 // (A speech recogniser, Whisper, wrote down what it heard in Sara's files.)
-// 27 Dec 2026 (Habiba: "it must always read it out loud"): the class has files
-// too, a little higher (younger), and each classmate who answers has their own
-// voice (`byId`). The "Hooray!" and "Hmm..." leads have files as well.
+// 27 Dec 2026: Sara's "Hmm..." lead has a file too. (Files for the class were
+// tried the same day; Habiba wants the class's old browser voices back.)
 const CAST = {
   sara: { voice: 'af_heart', speed: 0.95, pitch: 1.05, loud: 0.15 },
   pip: { voice: 'am_puck', mix: { am_puck: 0.8, af_heart: 0.2 }, bySentence: true, speed: 0.93, pitch: 1, loud: 0.2 },
-  kids: {
-    voice: 'af_bella', speed: 1, pitch: 1.2, loud: 0.17,
-    byId: { 'collect-1-0': 'af_nova', 'collect-1-1': 'am_eric', 'collect-1-2': 'af_sky', 'collect-1-3': 'am_michael' },
-  },
 };
 const SENTENCE_GAP = 0.45; // seconds of quiet between two sentences (bySentence)
 // Who to make now: the names after the command, or everyone in the cast.
@@ -131,6 +126,20 @@ function mp3(samples) {
   return Buffer.concat(chunks);
 }
 
+// Samples to listen to before choosing (27 Dec 2026); the story's files stay as they are:
+//   node dev/make-voice.mjs --try sara "Hmm..." "Mmmm..."   ->  dev/voice-samples/sara-1.mp3, sara-2.mp3
+// Then open dev/voice-samples/index.html with Live Server.
+if (process.argv[2] === '--try') {
+  const [, , , who, ...texts] = process.argv;
+  const dir = new URL('dev/voice-samples/', ROOT);
+  mkdirSync(dir, { recursive: true });
+  for (const [i, text] of texts.entries()) {
+    writeFileSync(new URL(`${who}-${i + 1}.mp3`, dir), mp3(level(await speak(text, CAST[who]), CAST[who].loud)));
+    console.log(`${who}-${i + 1}.mp3`, text);
+  }
+  process.exit(0);
+}
+
 mkdirSync(OUT, { recursive: true });
 const { scenes } = JSON.parse(readFileSync(new URL('data/content/story.json', ROOT), 'utf8'));
 const files = {};
@@ -140,8 +149,7 @@ let bytes = 0;
 for (const { id, who, text } of storyVoiceLines(scenes)) {
   if (!CAST[who]) continue;
   if (!ONLY.includes(who) && before[id] === text) { files[id] = text; continue; } // kept as it is
-  const cast = { ...CAST[who], voice: CAST[who].byId?.[id] || CAST[who].voice };
-  const data = mp3(level(await speak(text, cast), cast.loud));
+  const data = mp3(level(await speak(text, CAST[who]), CAST[who].loud));
   writeFileSync(new URL(`${id}.mp3`, OUT), data);
   files[id] = text;
   bytes += data.length;

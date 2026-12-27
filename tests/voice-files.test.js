@@ -10,12 +10,12 @@ const { files } = read('../assets/voice/voice.json');
 const folder = new URL('../assets/voice/', import.meta.url);
 
 // 13 Dec 2026: Pip has his own files too (he sounded different on every device).
-// 27 Dec 2026 (Habiba: "it must always read it out loud"): everyone, the class
-// too, and every lead ("Hmm...", "Hooray!") has its own file.
-test('every part of every line, and every lead, has its own file with the same words (else: node dev/make-voice.mjs)', () => {
+// 27 Dec 2026: their leads ("Hmm...") too. The class keeps the browser's voice.
+test('every part of every line of Sara and Pip, and their leads, has its own file with the same words (else: node dev/make-voice.mjs)', () => {
   const wanted = {};
   for (const scene of scenes) {
     scene.lines.forEach((line, l) => {
+      if (!['sara', 'pip'].includes(line.who)) return;
       if (line.lead) wanted[`${scene.id}-${l}-lead`] = line.lead;
       lineParts(line.say || line.text).forEach((text, p) => { wanted[`${scene.id}-${l}-${p}`] = text; });
     });
