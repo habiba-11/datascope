@@ -1,3 +1,4 @@
+// Tests for js/helpers/fireworks.js and the fireworks sound.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -54,7 +55,7 @@ test('the rocket climbs in RISE_SECONDS, and the boom of the sound is timed to t
   assert.equal(FIREWORK_RISE, RISE_SECONDS);
 });
 
-// Part 61b (Habiba, 11 Nov 2026): My journey's fireworks follow her recording.
+// My journey's fireworks follow the recording.
 test('the fireworks recording and its bang times fit together', async () => {
   const { readFileSync, statSync } = await import('node:fs');
   const show = JSON.parse(readFileSync(new URL('../assets/sounds/fireworks-bangs.json', import.meta.url), 'utf8'));

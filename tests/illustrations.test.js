@@ -1,4 +1,4 @@
-// Part 54a (8 Nov 2026): our own illustrations replace the emoji.
+// Our own illustrations, which replace the emoji.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ILLUSTRATIONS, illustration } from '../js/illustrations.js';
@@ -30,9 +30,8 @@ test('every illustration is one well-formed SVG with the 64x64 viewBox', () => {
   }
 });
 
-// Part 52a (10 Nov 2026): the 3D icons have gradients. Their ids are written
-// with "~", which illustration() makes unique for each copy, so many copies
-// can share one page.
+// The 3D icons have gradients with "~" in their ids, which illustration() makes unique
+// for each copy, so many copies can share one page.
 const ids = (svg) => [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 
 test('ids are unique per copy, every url(#...) points inside its own icon, nothing from outside', () => {
@@ -82,7 +81,7 @@ test('iconHTML wraps the icon for text lines (sized by .ds-icon in base.css)', (
   assert.match(iconHTML('bulb', 'Hint'), /aria-label="Hint"/);
 });
 
-// ---------- Part 54c: :name: in our own texts ----------
+// ---------- :name: in our own texts ----------
 import { iconParts, iconLineHTML, withoutIcons } from '../js/icon-text.js';
 
 test(':name: anywhere in our texts becomes an icon; anything else stays text', () => {
@@ -94,7 +93,7 @@ test(':name: anywhere in our texts becomes an icon; anything else stays text', (
   assert.equal(withoutIcons(':crystal-ball: Predict! :star:'), 'Predict!');
 });
 
-// ---------- Part 52e (10 Nov 2026): motion, kept calm ----------
+// ---------- Motion, kept calm ----------
 import { ILLUSTRATION_CSS } from '../js/illustrations.js';
 import { pickMoving, MAX_MOVING } from '../js/icon-text.js';
 
@@ -135,7 +134,7 @@ test('Habiba chose A: an icon moves for 8 seconds, then rests; hover or a reward
   assert.match(ILLUSTRATION_CSS, /\.ds-illo\.ds-rest:not\(:hover\):not\(\.cheer\) \*\{animation:none!important\}/);
 });
 
-// Fewer icons (Habiba, 11 Nov 2026): the teacher view shows only the warning icon.
+// The teacher view shows only the warning icon.
 test('a page can show only some icons: the others vanish with their space', async () => {
   const { iconParts, showOnlyIcons, iconHTML } = await import('../js/icon-text.js');
   showOnlyIcons(['warning']);
@@ -149,8 +148,7 @@ test('a page can show only some icons: the others vanish with their space', asyn
   assert.deepEqual(iconParts(':star: 5 stars'), [{ icon: 'star' }, { text: ' 5 stars' }]);
 });
 
-// Scan, 11 Nov 2026: a file used iconHTML() without importing it, and only the
-// games screens crashed. Every file that calls an icon helper must import it.
+// Every file that calls an icon helper must import it (one that did not crashed a screen).
 test('every file that uses an icon helper imports it', async () => {
   const { readdirSync, readFileSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');

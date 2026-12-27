@@ -1,4 +1,4 @@
-// Part 58a (10 Nov 2026): Pip's Wardrobe. The rules, the content, the art and saving.
+// Pip's Wardrobe: the rules, the content, the art and saving.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -163,7 +163,7 @@ test('the outfit and the seen items are saved per child code, and cleared with t
   assert.deepEqual(getSeenItems(), []);
 });
 
-// ---------- Part 58b: the log only says what changed ----------
+// ---------- The log only says what changed ----------
 import { outfitChanges, TABS } from '../js/helpers/wardrobe.js';
 
 test('the log gets one "outfit-changed" per slot that changed (null = taken off)', () => {

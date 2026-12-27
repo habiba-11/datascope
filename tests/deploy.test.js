@@ -1,4 +1,4 @@
-// Part 36: checks that keep the live site working (GitHub Pages).
+// Checks that keep the live site working (GitHub Pages).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -44,7 +44,7 @@ test('the secret key and the database password are never in the website', () => 
 });
 
 test('the live site sends work to the online database, with the publishable key only', () => {
-  // ON since 4 Nov 2026 (Prof and the GIU ethics check agreed).
+  // The database is on (agreed with the supervisor and the GIU ethics check).
   assert.equal(BACKEND.enabled, true);
   assert.match(BACKEND.url, /^https:\/\/[a-z0-9]+\.supabase\.co$/);
   assert.match(BACKEND.publishableKey, /^sb_publishable_/);

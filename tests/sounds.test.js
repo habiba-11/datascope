@@ -1,3 +1,4 @@
+// Tests for js/sounds.js: every sound follows the rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOUNDS, FALLING_SOUNDS, FIREWORK_RISE, FIREWORK_CRACKLES } from '../js/sounds.js';
@@ -7,7 +8,7 @@ const first = (s) => s.notes[0][0];
 const last = (s) => s.notes[s.notes.length - 1][0];
 
 test('only "try again" and the chance devices / stamp go down; every other sound goes up or stays', () => {
-  // Bug (Habiba, 6 Nov 2026): the hoot for a new room went down like "try again".
+  // A sound for a good moment never goes down like "try again".
   for (const [name, sound] of Object.entries(SOUNDS)) {
     if (FALLING_SOUNDS.includes(name)) continue;
     assert.ok(last(sound) >= first(sound), `${name} goes down: ${first(sound)} -> ${last(sound)} Hz`);

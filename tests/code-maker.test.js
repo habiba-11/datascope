@@ -1,3 +1,4 @@
+// Tests for js/helpers/code-maker.js: the anonymous explorer codes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeCode, ANIMALS } from '../js/helpers/code-maker.js';

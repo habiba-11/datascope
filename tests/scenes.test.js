@@ -1,5 +1,4 @@
-// Part 59 (scenes): the room scenes and the cast follow the Part 59 rules
-// (still pictures, no slow filters, shared gradients that really exist).
+// The room scenes and the cast: still pictures, no slow filters, and shared gradients that really exist.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -79,7 +78,7 @@ test('an unknown Sara pose falls back to standing still', () => {
   assert.equal(saraSVG('flying'), saraSVG('idle'));
 });
 
-// Part 59s: the story in the look of datascope-story-ui-v2.html.
+// The story's scenes.
 test('the story: every scene draws, with its place, using only shared gradients and no filters', async () => {
   const { sceneHTML, placeHTML } = await import('../js/story-scenes.js');
   const story = (await import('../data/content/story.json', { with: { type: 'json' } })).default;
@@ -102,8 +101,8 @@ test("the story's graph agrees with Sara's words: the centre number is 9", async
   assert.equal(values[Math.floor(values.length / 2)], 9);
 });
 
-// 11 Nov 2026: the story's class is 10 kids. The graph, "How Sara found them"
-// and Sara's words must all tell the same, correct numbers.
+// The story's class is 10 kids. The graph, "How Sara found them" and Sara's words
+// must all tell the same, correct numbers.
 test("the story's sums are right: graph, median 9, total 83, mean 8.3", async () => {
   const { sceneHTML, STORY_CLASS } = await import('../js/story-scenes.js');
   const story = JSON.parse(readFileSync(new URL('../data/content/story.json', import.meta.url), 'utf8'));
@@ -112,7 +111,7 @@ test("the story's sums are right: graph, median 9, total 83, mean 8.3", async ()
   const fromGraph = hours.flatMap((h, i) => Array(counts[i]).fill(h));
   const sorted = [...STORY_CLASS].sort((a, b) => a - b);
   assert.deepEqual(fromGraph, sorted, 'the graph shows the same 10 answers');
-  // 18 Nov 2026 (Habiba): only one bar has 1 kid, so "Only 1!" is clear.
+  // Only one bar has 1 kid, so "Only 1!" is clear.
   assert.equal(counts.filter((n) => n === 1).length, 1, 'one bar with 1 kid');
   assert.equal(median(STORY_CLASS), 9);
   const total = STORY_CLASS.reduce((a, b) => a + b, 0);

@@ -1,3 +1,4 @@
+// Tests for js/helpers/voice.js: saying a line in parts, stopping it, and trying again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { joinParts, talkTimes } from '../js/helpers/voice.js';

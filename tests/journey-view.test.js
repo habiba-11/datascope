@@ -1,3 +1,4 @@
+// Tests for js/helpers/journey-view.js: what My journey shows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

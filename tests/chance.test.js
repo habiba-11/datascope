@@ -1,3 +1,4 @@
+// Tests for js/helpers/chance.js: the Chance Lab's devices and results.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

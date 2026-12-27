@@ -1,3 +1,4 @@
+// Tests for js/helpers/findings.js: the "My findings" pop-up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

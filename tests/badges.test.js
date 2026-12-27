@@ -1,3 +1,4 @@
+// Tests for js/helpers/badges.js: which badges a child's log earns.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -130,7 +131,7 @@ test('the level bar fills from one level to the next, and is full at the top', (
   assert.equal(levelProgress(15), 100);
 });
 
-// --- Badge patches (Part 21b) ---
+// --- Badge patches ---
 
 // A child's log after a whole sleep-hours investigation, with a hint used.
 const fullRun = [
@@ -202,7 +203,7 @@ test('Chance Tester needs two different test sizes with the same device', () => 
     { code, type: 'trials', device: 'Dice', trials: 10 },
     { code, type: 'trials', device: 'Fair coin', trials: 500 },
   ]).includes('chance-tester'));
-  // 16 Nov 2026: 10 + 50 and 50 + 500 count too (before: only 10 + 500).
+  // 10 + 50 and 50 + 500 count too, not only 10 + 500.
   for (const [a, b] of [[10, 50], [50, 500], [10, 500]]) {
     assert.ok(ids([
       { code, type: 'trials', device: 'Dice', trials: a },
@@ -215,7 +216,7 @@ test('Centre Finder (middle-finder) needs the cards sorted, not only "Mia is wro
   const ids = (log) => checkBadges(log, code);
   assert.ok(!ids([{ code, type: 'meaning-task', task: 'find-mias-mistake', result: 'correct' }]).includes('middle-finder'));
   assert.ok(ids([{ code, type: 'cards-sorted', numbers: [10, 7, 6, 9, 8], centre: [8] }]).includes('middle-finder'));
-  // 16 Nov 2026: the Real life sort (sleep, shoes) counts too.
+  // The Real life sort (sleep, shoes) counts too.
   assert.ok(ids([{ code, type: 'reallife-sorted', scenarioId: 'shoe-sizes' }]).includes('middle-finder'));
 });
 
@@ -234,8 +235,7 @@ test('Because Builder: an answer in a "why" box counts without the word "because
     { code, type: 'certainty', device: 'Fair coin', reason: 'idk', answerSource: 'own' },
     { code, type: 'revision', scenarioId: 's', changed: true, reason: 'data', answerSource: 'own' },
   ]).includes('because-builder'));
-  // 18 Nov 2026 (Habiba): Graph Lab answers in own words count too ("Explain
-  // 3 answers in your own words"), without the word "because".
+  // Graph Lab answers in own words count too, without the word "because".
   const graphAndChance = [
     { code, type: 'reflection', scenarioId: 's', prompt: 'tell', text: 'most kids sleep 9 hours', answerSource: 'own' },
     { code, type: 'reflection', scenarioId: 's', prompt: 'not-tell', text: 'it does not tell us why', answerSource: 'hint-edited' },

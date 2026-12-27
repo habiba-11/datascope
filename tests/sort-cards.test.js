@@ -1,3 +1,4 @@
+// Tests for js/helpers/sort-cards.js: the "sort the cards" puzzle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { moveItem, isSorted, centreIndexes, dropIndex } from '../js/helpers/sort-cards.js';

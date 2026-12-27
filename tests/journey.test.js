@@ -1,3 +1,4 @@
+// Tests for js/helpers/journey.js: the child's journey through the phases.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildJourney } from '../js/helpers/journey.js';

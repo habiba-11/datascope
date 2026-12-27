@@ -1,3 +1,4 @@
+// Tests for js/helpers/checker.js: the question checker in the Question Studio.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ test('a clear, well-formed question has no warnings', () => {
 });
 
 test('catches a yes/no-only question with no timeframe', () => {
-  // 3 since 8 Nov 2026: 4 words is also too short to be a whole question.
+  // 4 words is also too short to be a whole question.
   const warnings = checkQuestion('Do you like pizza?');
   assert.equal(warnings.length, 3);
 });
@@ -115,7 +116,7 @@ test('every warning follows the Grade 5 rule (12 words or fewer per sentence)', 
   for (const warning of all) assert.ok(longestSentence(warning) <= 12, warning);
 });
 
-// ---------- Round 4, Part 45: the checklist and ONE tip at a time ----------
+// ---------- The checklist and ONE tip at a time ----------
 import { questionChecklist, firstTip, CHECKLIST, nextCheck } from '../js/helpers/checker.js';
 
 test('the checklist: "makes sense" (8 Nov 2026), then the 4 ticks from the pilot fix; "not" counts as a pushy word', () => {
@@ -136,7 +137,7 @@ test('ONE tip at a time: the first problem only, and none for a good question', 
 test('the checklist and the tips use Grade 5 words', () => {
   for (const c of CHECKLIST) {
     assert.ok(longestSentence(c.label) <= 12, c.label);
-    // 8 Nov 2026: every tick has an icon and one line that explains it.
+    // Every tick has an icon and one line that explains it.
     const details = c.details ? Object.values(c.details) : [c.detail];
     assert.ok(c.icon && details.every(Boolean), c.id);
     for (const d of details) assert.ok(longestSentence(d) <= 12, d);

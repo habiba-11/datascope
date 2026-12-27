@@ -1,3 +1,4 @@
+// Tests for js/helpers/thesis.js: the thesis data downloads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { THESIS_COLUMNS, thesisCSV, dictionaryCSV, exportableRows, sourceLabel } from '../js/helpers/thesis.js';

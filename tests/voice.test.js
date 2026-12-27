@@ -1,3 +1,4 @@
+// Tests for js/helpers/voice.js: choosing the browser's voice for each speaker.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

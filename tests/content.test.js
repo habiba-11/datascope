@@ -1,3 +1,4 @@
+// Tests for the content files in data/: every scenario has what the rooms need.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ILLUSTRATIONS } from '../js/illustrations.js';
@@ -11,8 +12,7 @@ import {
 const read = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), 'utf8'));
 const contents = PICKABLE_SCENARIOS.map((id) => ({ id, content: read(`content/${id}.json`) }));
 
-// Keys every content file must have. Parts 17b-d add more.
-// Part 54c: "icon" (an illustration name) replaced "emoji".
+// Keys every content file must have ("icon" is an illustration name).
 const REQUIRED_KEYS = ['scenarioId', 'icon', 'cardTitle', 'fixIts', 'planPrompt', 'numberLab', 'graphLab', 'chanceLab', 'evidenceBoard'];
 
 test('readability helper: sentences and words', () => {
@@ -108,7 +108,7 @@ test('Part 45: the first fix-it is a choice (A or B) with its WHEN and pushy wor
   const firsts = contents.map(({ content }) => content.fixIts[0].choice);
   for (const choice of firsts) {
     assert.equal(typeof choice.goodFirst, 'boolean');
-    // 8 Nov 2026: the one-line "why" became 3 fields (js/helpers/fixit-words.js).
+    // The "why" is 3 fields (js/helpers/fixit-words.js).
     assert.ok(choice.whenWords && choice.pushyWords, 'whenWords and pushyWords');
     assert.ok(longestSentence(choice.whenWhy) <= MAX_SENTENCE_WORDS, choice.whenWhy);
   }

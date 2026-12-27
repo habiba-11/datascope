@@ -1,3 +1,4 @@
+// Tests for js/helpers/recap.js: the maths recap cards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -1,3 +1,4 @@
+// Tests for js/helpers/generator.js: the synthetic survey data matches each scenario's recipe.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mean, median, mode, range, formatMean } from '../js/helpers/stats.js';

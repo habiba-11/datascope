@@ -1,3 +1,4 @@
+// Tests for js/helpers/confetti.js: the confetti physics.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

@@ -1,8 +1,5 @@
-// Developer tool (Part 54i, 8-10 Nov 2026): finds every emoji or emoji-style
-// symbol in the app's own source (js, css, html, data), so the app only uses
-// our illustrations (js/illustrations.js). Used by tests/no-emoji.test.js.
-// Not checked: tests/, docs/, dev/, node_modules/ and js/vendor/ (other people's code).
-// Run by hand: node dev/emoji-scan.mjs
+// Developer tool: finds every emoji or emoji-style symbol in the app's own source (js, css, html, data),
+// so the app only uses our illustrations. Used by tests/no-emoji.test.js; run: node dev/emoji-scan.mjs
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +8,8 @@ const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const SKIP = new Set(['node_modules', '.git', 'vendor', 'tests', 'docs', 'dev', 'fonts', 'screenshots']);
 const TYPES = new Set(['.js', '.mjs', '.css', '.html', '.json']);
 
-// Plain text characters that look the same on every device, kept on purpose
-// (Habiba, 8 Nov 2026): arrows, tick, cross, circle, stars, triangles.
+// Plain text characters that look the same on every device, kept on purpose:
+// arrows, tick, cross, circle, stars, triangles.
 export const ALLOWED = new Set(['→', '←', '✓', '✕', '○', '★', '☆', '▼', '▲']);
 
 // Emoji (with skin tones and joined sequences) and the symbol blocks that

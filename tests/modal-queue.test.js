@@ -1,3 +1,4 @@
+// Tests for js/helpers/modal-queue.js: pop-ups wait their turn.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModalQueue } from '../js/helpers/modal-queue.js';

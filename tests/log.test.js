@@ -1,3 +1,4 @@
+// Tests for js/helpers/log.js: the codes and the log of what a child did.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -73,8 +74,7 @@ test('a tapped or dragged answer can be logged (hint-picked)', () => {
   assert.equal(entry.how, 'tap');
 });
 
-// Part 60d: only work that was already sent goes; the rest waits to be sent
-// (save.test.js tests the "not sent yet" side).
+// Only work that was already sent goes; the rest waits to be sent (save.test.js tests that side).
 test('clearing a shared device removes the code and the sent log', () => {
   setExplorerCode('OWL-07');
   logEvent('number-lab', 'revision', { changed: true, oldGuess: 7, newGuess: 9, reason: 'most kids said 9' });

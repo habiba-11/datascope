@@ -1,3 +1,4 @@
+// Tests for js/helpers/progress.js: which phases are open and done.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -99,7 +100,7 @@ test('a new investigation starts the trail at Ask again, keeps the log, and keep
   assert.equal(hasChosenScenario(), false); // the child picks a question again
   assert.deepEqual(getDonePhases(), []); // the trail shows only Ask
   assert.equal(getSelectedScenarioId(), 'sleep-hours'); // the default, until a question is picked
-  // 16 Nov 2026 (Habiba): picking the same question again opens all it reached.
+  // Picking the same question again opens all it reached.
   assert.deepEqual(getDonePhases('shoe-sizes'), ['ask', 'plan']);
   setSelectedScenarioId('shoe-sizes');
   assert.deepEqual(getDonePhases(), ['ask', 'plan']);

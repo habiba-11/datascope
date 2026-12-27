@@ -1,3 +1,4 @@
+// Tests for js/helpers/stats.js: mean, median, mode and range.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mean, median, mode, range, compareValues } from '../js/helpers/stats.js';

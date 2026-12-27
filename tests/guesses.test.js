@@ -1,3 +1,4 @@
+// Tests for js/helpers/guesses.js: the child's predictions.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planPrediction, guessWord, planReminder } from '../js/helpers/guesses.js';
@@ -24,7 +25,7 @@ test('Number Lab estimates a mean, but checks the prediction for games', () => {
 });
 
 test('the reminder shows the prediction in the scenario\'s words, or nothing', () => {
-  // Fewer icons (Habiba, 11 Nov 2026): words only.
+  // Words only.
   assert.equal(planReminder(9, SLEEP), 'Before the survey, you predicted: 9 hours.');
   assert.equal(planReminder('Football', GAMES), 'Before the survey, you predicted: Football.');
   assert.equal(planReminder(null, SLEEP), '');

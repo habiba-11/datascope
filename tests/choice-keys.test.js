@@ -1,3 +1,4 @@
+// Tests for js/helpers/choice-keys.js: the arrow keys on choice cards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nextIndex } from '../js/helpers/choice-keys.js';

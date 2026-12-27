@@ -1,3 +1,4 @@
+// Tests for js/helpers/mission.js: Pip's Mission card and each room's "Why?".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,7 +25,7 @@ test(`mission card words follow the Grade 5 rule (${MAX_SENTENCE_WORDS} words or
   for (const text of allStrings(MISSION_WORDS)) assert.ok(longestSentence(text) <= MAX_SENTENCE_WORDS, text);
 });
 
-// ---------- Part 42c: "Why this room?" ----------
+// ---------- "Why this room?" ----------
 const phases = JSON.parse(readFileSync(new URL('../data/content/phases.json', import.meta.url), 'utf8'));
 
 test('every room says why it exists, in one short Grade 5 line', () => {

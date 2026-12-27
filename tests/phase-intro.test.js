@@ -1,3 +1,4 @@
+// Tests for the phase intros (data/content/phases.json) and the task card.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ILLUSTRATIONS } from '../js/illustrations.js';
@@ -16,7 +17,7 @@ test('every phase has an intro with an icon, a title and a room colour', () => {
     const intro = phases[id];
     assert.ok(intro, `missing intro for ${id}`);
     assert.ok(intro.icon && intro.title, `${id} needs an icon and a title`);
-    // Part 54b: the icon is the name of one of our illustrations, not an emoji.
+    // The icon is the name of one of our illustrations, not an emoji.
     assert.ok(ILLUSTRATIONS[intro.icon], `${id}: "${intro.icon}" is not an illustration name`);
     assert.ok(ROOM_COLOURS.includes(intro.accent), `${id} has an unknown colour`);
   }

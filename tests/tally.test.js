@@ -1,3 +1,4 @@
+// Tests for js/helpers/tally.js: the Data Hub tally.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tallyKeys, colourFor, seatLabels, countAnswers, tallyWords } from '../js/helpers/tally.js';

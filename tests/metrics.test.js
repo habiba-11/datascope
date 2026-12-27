@@ -1,3 +1,4 @@
+// Tests for js/helpers/metrics.js: the numbers on the teacher dashboard.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scenariosIn, childRows, classOverview, codesWithoutQuestion } from '../js/helpers/metrics.js';
@@ -114,8 +115,7 @@ test('an empty class gives zeros and nulls, not errors', () => {
   assert.equal(o.avgMinutes.ask, null);
 });
 
-// Part 85: a code that only opened Pip's Wardrobe has no row, so the teacher
-// view lists it apart (to delete it).
+// A code that only opened Pip's Wardrobe has no row, so the teacher view lists it apart (to delete it).
 test('codes whose log names no question are found, and only those', () => {
   const files = [
     { code: 'ZEBRA-15', entries: [{ code: 'ZEBRA-15', type: 'wardrobe-opened', room: 'wardrobe' }] },

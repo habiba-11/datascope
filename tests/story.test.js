@@ -1,3 +1,4 @@
+// Tests for js/helpers/story.js and data/content/story.json: the start-page story.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ const story = JSON.parse(readFileSync(new URL('../data/content/story.json', impo
 const { scenes, buttons } = story;
 const STORY_JS = readFileSync(new URL('../js/story.js', import.meta.url), 'utf8');
 
-// 11 Nov 2026 (Habiba): "calc", how Sara found the median and the mean, after the graph.
+// "calc", how Sara found the median and the mean, comes after the graph.
 test('8 scenes: Ask, Plan, Collect, Explore graph, median and mean, numbers and chance, Conclude, Your mission', () => {
   assert.deepEqual(scenes.map((s) => s.id), ['ask', 'plan', 'collect', 'graph', 'calc', 'numbers', 'conclude', 'mission']);
   assert.deepEqual(scenes.map((s) => s.step), [0, 1, 2, 3, 3, 3, 4, 5]);
@@ -102,7 +103,7 @@ test('a line can say other words than it shows, and do a sound after (the yawn i
   for (const s of scenes) for (const line of s.lines) if (line.after) assert.ok(EFFECT_NAMES.includes(line.after), line.after);
 });
 
-// Part 64a (Habiba): each bubble comes when the voice says it.
+// Each bubble comes when the voice says it.
 test('the four classmates answer on one line, in four parts; the voice says as many parts as the screen shows', () => {
   const collect = scenes.find((s) => s.id === 'collect').lines;
   assert.deepEqual(lineParts(collect[1].say), ['Nine!', 'Eight!', 'Ten!', 'Only three...']);

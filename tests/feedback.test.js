@@ -1,3 +1,4 @@
+// Tests for js/helpers/feedback.js: the end-of-phase feedback card.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

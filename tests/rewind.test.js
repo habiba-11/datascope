@@ -1,5 +1,5 @@
-// Part 69: a finished question picked again starts from the first screen of
-// every room, with every answer unchanged.
+// A finished question picked again starts from the first screen of every room,
+// with every answer unchanged.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

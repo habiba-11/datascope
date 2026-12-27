@@ -1,3 +1,4 @@
+// Tests for js/storage/save.js: saving in the browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getSoundOn, setSoundOn } from '../js/storage/save.js';
@@ -12,8 +13,8 @@ test('sound is ON by default, and the child can turn it off and on again', () =>
   assert.equal(getSoundOn(), true);
 });
 
-// Part 60d: the last code stays after Exit; "I'm finished" clears it, but
-// never throws away work that has not reached the database yet.
+// The last code stays after Exit; "I'm finished" clears it, but never throws away
+// work that has not reached the database yet.
 test('Exit forgets the code but keeps the last code; clearing forgets both', async () => {
   const save = await import('../js/storage/save.js');
   save.setExplorerCode('FOX-4725');
@@ -42,8 +43,8 @@ test('clearing the device keeps only the entries that were not sent yet', async 
   assert.deepEqual(save.getLogEntries(), []);
 });
 
-// Part 82b: a new child on the same device after Exit starts on Pick, not on
-// the last child's question; the same child coming back keeps theirs.
+// A new child on the same device after Exit starts on Pick, not on the last child's question;
+// the same child coming back keeps theirs.
 test('a different code forgets the chosen question; the same code keeps it', async () => {
   const save = await import('../js/storage/save.js');
   save.clearChildData();

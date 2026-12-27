@@ -1,3 +1,4 @@
+// Tests for js/helpers/pointers.js: Pip pointing at the helpers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

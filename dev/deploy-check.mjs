@@ -1,6 +1,5 @@
 // Developer tool (never shipped to children): run before every push to the live site.
-// Run: npm run deploy-check
-// It runs all the tests, then lists anything that should not go online.
+// Run: npm run deploy-check. It runs all the tests, then lists anything that should not go online.
 import { spawnSync } from 'node:child_process';
 import { BACKEND } from '../js/config.js';
 
@@ -13,8 +12,7 @@ const failed = tests.stdout.match(/ℹ fail (\d+)/)?.[1];
 if (tests.status !== 0) problems.push(`Tests: ${failed} failing. Run "npm test" to see which.`);
 else notes.push(`Tests: all ${passed} pass.`);
 
-// The teacher logs in with email + password; with the database off the
-// teacher view cannot open (the PIN was removed on 12 Nov 2026, Habiba).
+// The teacher logs in with email + password; with the database off the teacher view cannot open.
 notes.push(BACKEND.enabled
   ? 'Database: ON. Children\'s work goes online; the teacher logs in with email + password.'
   : 'Database: OFF. Work stays in each browser, and the teacher view cannot open.');

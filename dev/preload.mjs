@@ -1,12 +1,6 @@
-// Developer tool (13 Nov 2026, Habiba: "the website is slower on the live link"):
-// each page lists ALL the JavaScript files it needs in its <head>, as
-// <link rel="modulepreload">. Without the list the browser finds the files
-// one layer at a time (a file names the next one), and online every layer
-// costs a round trip; with it, it asks for all of them at once.
-// No build step: the code stays exactly as written; only the lists change.
-//
-// Run after adding, removing or renaming a JavaScript file or an import:
-//   npm run preload        (tests/preload.test.js fails if a list is out of date)
+// Developer tool: writes into each page's <head> the list of ALL the JavaScript files it needs
+// (<link rel="modulepreload">), so the browser asks for them at once, not one layer at a time.
+// Run after adding, removing or renaming a JavaScript file or an import: npm run preload
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

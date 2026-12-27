@@ -1,3 +1,4 @@
+// Tests for js/helpers/pip-lines.js: what Pip says, and when.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

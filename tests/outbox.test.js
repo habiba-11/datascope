@@ -1,3 +1,4 @@
+// Tests for js/helpers/outbox.js: work waiting to be sent to the database.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

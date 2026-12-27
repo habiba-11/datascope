@@ -1,4 +1,4 @@
-// Part 65: the story's voice files say exactly the story's words.
+// The story's voice files say exactly the story's words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -9,8 +9,7 @@ const { scenes } = read('../data/content/story.json');
 const { files } = read('../assets/voice/voice.json');
 const folder = new URL('../assets/voice/', import.meta.url);
 
-// 13 Dec 2026: Pip has his own files too (he sounded different on every device).
-// 27 Dec 2026: their leads ("Hmm...") too. The class keeps the browser's voice.
+// Sara and Pip have their own files, their leads ("Hmm...") too. The class keeps the browser's voice.
 test('every part of every line of Sara and Pip, and their leads, has its own file with the same words (else: node dev/make-voice.mjs)', () => {
   const wanted = {};
   for (const scene of scenes) {

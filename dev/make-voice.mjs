@@ -1,16 +1,9 @@
-// Developer tool (Part 65, 30 Nov 2026, Habiba: "I don't like the voice, it is
-// not clear"): makes the story's voice files. The browser's own voices differ
-// on every computer (old and unclear on many), so each line is made ONCE here,
-// with Kokoro-82M (an open text-to-speech model, licence Apache 2.0; synthetic
-// voices, no real person), and stored in assets/voice/. The child's browser
-// only plays the files; it never runs the model.
-//
-// Run again after changing a word in data/content/story.json
-// (tests/voice-files.test.js fails until you do):
+// Developer tool: makes the story's voice files (assets/voice/) once, with Kokoro-82M (an open text-to-speech
+// model, Apache 2.0; synthetic voices, no real person). The child's browser only plays the files.
+// Run after changing a word in data/content/story.json (tests/voice-files.test.js fails until you do):
 //   npm install --no-save kokoro-js @breezystack/lamejs
-//   node dev/make-voice.mjs          (everyone)
-//   node dev/make-voice.mjs pip      (only Pip's files; the others stay as they are)
-// (The first run downloads the model, about 330 MB; it is not in the project.)
+//   node dev/make-voice.mjs          (everyone)    node dev/make-voice.mjs pip   (only Pip)
+// The first run downloads the model (about 330 MB; it is not in the project).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { KokoroTTS } from 'kokoro-js';
 import { Tensor } from '@huggingface/transformers'; // comes with kokoro-js
@@ -21,17 +14,9 @@ const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('assets/voice/', ROOT);
 const RATE = 24000; // Kokoro's samples per second
 
-// Who speaks with which voice (Part 66: Sara; 13 Dec 2026, Habiba: Pip too, so
-// he sounds the same on every device; the class keeps the browser's voice).
-// `pitch` above 1 makes a voice higher (younger); `speed` below 1 is slower;
-// `loud` is how loud the files are (0.15 = Sara's; Habiba: Pip "clear and loud").
-// Pip: American, clear, no rasp; Habiba chose Puck from four samples. Then
-// (Habiba: "he speaks like a robot") she chose sample D of four: `mix` blends
-// the voices (80% Puck, 20% Heart, Sara's voice, for a livelier tune), and
-// `bySentence` makes each sentence on its own, so a question sounds like one.
-// (A speech recogniser, Whisper, wrote down what it heard in Sara's files.)
-// 27 Dec 2026: Sara's "Hmm..." lead has a file too. (Files for the class were
-// tried the same day; Habiba wants the class's old browser voices back.)
+// Who speaks with which voice (the class keeps the browser's voice). `pitch` above 1 is higher,
+// `speed` below 1 is slower, `loud` is how loud the files are. `mix` blends voices (Pip: 80% Puck,
+// 20% Heart); `bySentence` makes each sentence on its own, so a question sounds like one.
 const CAST = {
   sara: { voice: 'af_heart', speed: 0.95, pitch: 1.05, loud: 0.15 },
   pip: { voice: 'am_puck', mix: { am_puck: 0.8, af_heart: 0.2 }, bySentence: true, speed: 0.93, pitch: 1, loud: 0.2 },
@@ -88,8 +73,7 @@ async function speak(text, who) {
   return joinWithGaps(sounds);
 }
 
-// The sounds (phonemes) to say for a text, instead of reading it (27 Dec 2026:
-// the reader spells "Hmmmm" letter by letter, "aitch em em").
+// The sounds (phonemes) to say for a text instead of reading it (the reader spells "Hmmmm" letter by letter).
 const SAY_AS = {};
 
 // The sound of a text: from its phonemes (SAY_AS, or a text that starts with
@@ -139,7 +123,7 @@ function mp3(samples) {
   return Buffer.concat(chunks);
 }
 
-// Samples to listen to before choosing (27 Dec 2026); the story's files stay as they are:
+// Samples to listen to before choosing; the story's files stay as they are:
 //   node dev/make-voice.mjs --try sara "Hmm..." "Mmmm..."   ->  dev/voice-samples/sara-1.mp3, sara-2.mp3
 // Then open dev/voice-samples/index.html with Live Server.
 if (process.argv[2] === '--try') {

@@ -1,6 +1,5 @@
-// Part 54i (Habiba's spec, points 6a and 6b, 10 Nov 2026): the app shows our
-// own illustrations (js/illustrations.js), never keyboard emoji, and every
-// icon name used in code and content is a real illustration.
+// The app shows our own illustrations, never keyboard emoji, and every icon name
+// used in code and content is a real illustration.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -61,7 +60,7 @@ test('6b: every icon name used in code and content is one of our illustrations',
   assert.ok(used.length > 150, `found ${used.length} icon names`);
   const missing = used.filter(({ file, name, whole }) => {
     if (ILLUSTRATIONS[name]) return false;
-    // The step bar keeps its navy line icons (js/icons.js), as Habiba asked.
+    // The step bar keeps its navy line icons (js/icons.js).
     if (file === 'js/app.js' && whole.startsWith('icon:') && ICONS[name]) return false;
     return true;
   });

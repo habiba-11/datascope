@@ -1,11 +1,6 @@
-// Developer tool (Part 61b, 11 Nov 2026): finds the bangs in the fireworks
-// recording, so each firework on screen bursts exactly on its bang.
-// Run: node dev/firework-bangs.mjs   ->   writes assets/sounds/fireworks-bangs.json
-// Run it again whenever assets/sounds/fireworks.mp3 is replaced.
-//
-// How: Chrome decodes the MP3; we measure how loud it is every 10 ms; a bang
-// is a sudden jump: much louder than the 150 ms before it AND loud compared
-// with the loudest moment. Two bangs are at least 0.12 s apart (a double bang counts twice).
+// Developer tool: finds the bangs in the fireworks recording, so each firework bursts on its bang.
+// Run: node dev/firework-bangs.mjs (writes assets/sounds/fireworks-bangs.json) after replacing fireworks.mp3.
+// A bang is a sudden jump in loudness (measured every 10 ms); two bangs are at least 0.12 s apart.
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, dirname, extname } from 'node:path';

@@ -1,3 +1,4 @@
+// Tests for js/helpers/fixit-words.js: the words of the fix-its.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { withoutIcons } from '../js/icon-text.js';
 
 const SCENARIOS = ['sleep-hours', 'shoe-sizes', 'playground-game', 'reading-minutes-class-a'];
 const fixIts = SCENARIOS.map((id) => JSON.parse(readFileSync(new URL(`../data/content/${id}.json`, import.meta.url), 'utf8')).fixIts[0]);
-// The words a child reads (the :name: icons are pictures, not words; Part 54c).
+// The words a child reads (the :name: icons are pictures, not words).
 const sentence = ({ label, text }) => withoutIcons(`${label} ${text}`);
 
 test('Fix 1: 3 short rows that name the right letter, the WHEN words and the pushy words', () => {
@@ -16,7 +17,7 @@ test('Fix 1: 3 short rows that name the right letter, the WHEN words and the pus
   assert.equal(rows[0].label, 'Yes! B is better.');
   assert.equal(sentence(rows[1]), 'WHEN: "last night", so everyone answers about the same night.');
   assert.equal(sentence(rows[2]), 'Not pushy: A uses "Isn\'t" and "bad". They push you to one answer.');
-  assert.equal(rows[1].label, 'WHEN:'); // no pictures in the explanation (13 Dec 2026)
+  assert.equal(rows[1].label, 'WHEN:'); // no pictures in the explanation
   assert.equal(rows[2].label, 'Not pushy:');
 });
 

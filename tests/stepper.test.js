@@ -1,3 +1,4 @@
+// Tests for js/helpers/stepper.js: the mini stepper and the trail.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stepStates } from '../js/helpers/stepper.js';

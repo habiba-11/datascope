@@ -1,3 +1,4 @@
+// Tests for js/helpers/suggestions.js: the suggested answers behind Hint.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

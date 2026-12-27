@@ -1,4 +1,4 @@
-// Part 64c: what a child can still find, shown before a new investigation.
+// What a child can still find, shown before a new investigation.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

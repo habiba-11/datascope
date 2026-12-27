@@ -1,3 +1,4 @@
+// Tests for js/helpers/charts.js: the Graph Lab charts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -42,7 +43,7 @@ test('a chart is also described in words for screen readers', () => {
 });
 
 test('dots shrink to fit when answers are close on a long number line, and never vanish', () => {
-  assert.equal(dotSize(60), 14); // lots of room: the big f13 size
+  assert.equal(dotSize(60), 14); // lots of room: the big size
   assert.equal(dotSize(14), 6); // Class A on the shared 4-36 line: 2 x 6 = 12 px < 14 px, no overlap
   assert.equal(dotSize(4), 3); // very tight: still a visible dot
 });
@@ -235,14 +236,14 @@ test('every recipe names its axis and its value label', () => {
   }
 });
 
-// Fewer icons (Habiba, 11 Nov 2026): words only, no party icon at 4.
+// Words only, no party icon at 4.
 test("the toolbar counter counts the graphs tried", () => {
   assert.equal(triedText(1), "Graphs tried: 1 of 4");
   assert.equal(triedText(2), "Graphs tried: 2 of 4");
   assert.equal(triedText(4), 'Graphs tried: 4 of 4');
 });
 
-// ---------- 10 Nov 2026: each graph comes in its own way ----------
+// ---------- Each graph comes in its own way ----------
 import { chartEntrance, ENTRANCE_STEP_MS } from '../js/helpers/charts.js';
 
 test('graphs come in with movement: bars one after another, a popping pie, falling dots, a rising line', () => {
@@ -252,7 +253,7 @@ test('graphs come in with movement: bars one after another, a popping pie, falli
   assert.equal(at(bar, 3), 3 * ENTRANCE_STEP_MS.bar); // the 4th bar starts last
   assert.equal(bar.animation.delay({ type: 'chart', mode: 'default' }), 0); // the axes do not wait
   const pie = chartEntrance('pie');
-  // 10 Nov 2026 (Habiba): no slow spin; it pops open from the middle, quickly.
+  // No slow spin: the pie pops open from the middle, quickly.
   assert.ok(pie.animation.animateScale && !pie.animation.animateRotate);
   assert.ok(pie.animation.duration <= 800);
   // The first graph waits until the room is on screen: every bar starts later.

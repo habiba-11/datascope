@@ -1,6 +1,5 @@
-// 13 Nov 2026 (speed on the live site): every page lists all the JavaScript
-// files it needs, so the browser fetches them at once. If this test fails,
-// run:  npm run preload   and commit the pages it changed.
+// Every page lists all the JavaScript files it needs, so the browser fetches them at once.
+// If this test fails, run:  npm run preload   and commit the pages it changed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';

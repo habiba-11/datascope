@@ -1,4 +1,4 @@
-// Part 68: the measured times belong to the story's real words.
+// The measured voice times belong to the story's real words.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
