@@ -1,9 +1,8 @@
-// Teacher dashboard: a button that needs two taps, so nothing is lost by
-// accident. The first tap changes it to `warning`; a second tap within
-// 4 seconds runs `action`. (Browser confirm() boxes are avoided on purpose.)
+// A button that needs two taps (the first shows `warning`, a second within 4 s runs `action`),
+// so nothing is lost by accident.
 import { setIconLine } from '../icon-text.js';
 export function twoTapButton(button, warning, action) {
-  // The label's own parts (Part 54h: an icon and words), restored as they were.
+  // The label's own parts (an icon and words), restored as they were.
   const normal = [...button.childNodes].map((n) => n.cloneNode(true));
   const restore = () => button.replaceChildren(...normal.map((n) => n.cloneNode(true)));
   let armed = false;

@@ -1,7 +1,5 @@
-// Teacher dashboard: talks to the online database (Part 22), with plain fetch().
-// The teacher logs in with email + password (Supabase Auth). The database only
-// shows children's work to a logged-in account listed in "teachers"
-// (backend/schema.sql), so this login is real protection.
+// Teacher dashboard: talks to the online database with plain fetch() after the email + password login.
+// The database only shows children's work to an account listed in "teachers" (backend/schema.sql).
 import { BACKEND } from '../config.js';
 import { fromRow, groupByCode } from '../helpers/outbox.js';
 

@@ -2,13 +2,12 @@
 
 const SCENARIO_KEY = 'datascope:selectedScenarioId';
 const CODE_KEY = 'datascope:explorerCode';
-const LAST_CODE_KEY = 'datascope:lastCode'; // Part 60d: shown again after Exit
+const LAST_CODE_KEY = 'datascope:lastCode'; // shown again after Exit
 const LOG_KEY = 'datascope:log';
 const DEFAULT_SCENARIO_ID = 'sleep-hours';
 
-// Backup copies in memory, used if the browser blocks localStorage
-// (e.g. private mode or strict school settings). They only last until the page reloads.
-// This also lets the Node tests run, because Node has no localStorage.
+// Backup copies in memory, used if the browser blocks localStorage (e.g. private mode).
+// They last until the page reloads, and let the Node tests run.
 const memory = new Map();
 
 function readItem(key) {
@@ -32,8 +31,7 @@ export function getSelectedScenarioId() {
   return readItem(SCENARIO_KEY) || DEFAULT_SCENARIO_ID;
 }
 
-// 16 Nov 2026: false right after "Start a new investigation" (and for a new
-// child), until a question is picked in Question Studio.
+// False right after "Start a new investigation" (and for a new child), until a question is picked.
 export function hasChosenScenario() {
   return Boolean(readItem(SCENARIO_KEY));
 }
@@ -48,17 +46,13 @@ export function getExplorerCode() {
 }
 
 export function setExplorerCode(code) {
-  // Part 82b (Habiba): the chosen question is kept for the whole device, so a
-  // NEW child after Exit got the last child's question (an Ask start for it
-  // was logged under the new code). A different code starts on Pick; the same
-  // code coming back keeps its question.
+  // A different code starts on Pick; the same code coming back keeps its question.
   if (code !== (readItem(CODE_KEY) || readItem(LAST_CODE_KEY))) startNewInvestigation();
   writeItem(CODE_KEY, code);
   writeItem(LAST_CODE_KEY, code);
 }
 
-// Part 60d (Habiba): the last code used on this device. Exit keeps it, so the
-// start page shows it again (and "Your code was ..." if the box is emptied);
+// The last code used on this device. Exit keeps it, so the start page shows it again;
 // only "I'm finished" (clearChildData) removes it.
 export function getLastCode() {
   return readItem(LAST_CODE_KEY);
@@ -83,7 +77,7 @@ export function getLogEntries() {
   }
 }
 
-// Replaces the whole log (used once, to give old entries an id: Part 22).
+// Replaces the whole log (used to give old entries an id).
 export function setLogEntries(entries) {
   writeItem(LOG_KEY, JSON.stringify(entries));
 }
@@ -94,8 +88,7 @@ export function addLogEntry(entry) {
   writeItem(LOG_KEY, JSON.stringify(entries));
 }
 
-// Sound effects are ON unless the child turns them off (Habiba, 5 Nov 2026;
-// was off by default). Only a saved "off" switches them off.
+// Sound effects are ON unless the child turns them off.
 const SOUND_KEY = 'datascope:sound';
 
 export function getSoundOn() {
@@ -106,8 +99,7 @@ export function setSoundOn(on) {
   writeItem(SOUND_KEY, on ? 'on' : 'off');
 }
 
-// The background music has its own switch (Part 43d, Habiba 6 Nov 2026): ON
-// by default (and quiet), until the child turns it off.
+// The background music has its own switch: ON by default (and quiet).
 const MUSIC_KEY = 'datascope:music';
 
 export function getMusicOn() {
@@ -118,7 +110,7 @@ export function setMusicOn(on) {
   writeItem(MUSIC_KEY, on ? 'on' : 'off');
 }
 
-// The story's read-aloud has its own switch (Part 44c): ON by default.
+// The story's read-aloud has its own switch: ON by default.
 const VOICE_KEY = 'datascope:voice';
 
 export function getVoiceOn() {
@@ -129,8 +121,8 @@ export function setVoiceOn(on) {
   writeItem(VOICE_KEY, on ? 'on' : 'off');
 }
 
-// The ids of log entries already sent to the online database (Part 22),
-// so each entry is sent once. Entries that can never be accepted are added too.
+// The ids of log entries already sent to the database, so each is sent once.
+// Entries that can never be accepted are added too.
 const SENT_KEY = 'datascope:sentIds';
 
 export function getSentIds() {
@@ -147,8 +139,8 @@ export function addSentIds(ids) {
   writeItem(SENT_KEY, JSON.stringify([...all]));
 }
 
-// Phase intro pop-ups each child has already seen (Part 14), kept per code:
-// { "OWL-07": ["ask", "plan"], ... }. Children without a code share "NO-CODE".
+// Phase intro pop-ups each child has already seen, per code: { "OWL-07": ["ask", "plan"] }.
+// Children without a code share "NO-CODE".
 const INTROS_KEY = 'datascope:introsSeen';
 
 export function hasSeenIntro(phase) {
@@ -163,9 +155,7 @@ export function markIntroSeen(phase) {
   writeItem(INTROS_KEY, JSON.stringify(all));
 }
 
-// The start-page story (Part 44; before it, the film of Part 34) opens by itself
-// once per browser: the child has not typed a code yet, so it cannot be
-// remembered per child.
+// The start-page story opens by itself once per browser (the child has no code yet).
 const TUTORIAL_KEY = 'datascope:tutorialSeen';
 
 export function hasSeenTutorial() {
@@ -176,13 +166,11 @@ export function markTutorialSeen() {
   writeItem(TUTORIAL_KEY, 'yes');
 }
 
-// Finished phases (Part 15), per child code AND scenario, so each
-// investigation has its own progress:
+// Finished phases per child code AND scenario:
 // { "OWL-07": { "sleep-hours": ["ask", "plan"], "shoe-sizes": ["ask"] } }.
 const PROGRESS_KEY = 'datascope:progress';
 
-// No question chosen yet (a new investigation): nothing is done, so the trail
-// shows only Ask, even if the default question was done before (16 Nov 2026).
+// No question chosen yet (a new investigation): nothing is done, so the trail shows only Ask.
 export function getDonePhases(scenarioId = readItem(SCENARIO_KEY)) {
   if (!scenarioId) return [];
   const byScenario = readObject(PROGRESS_KEY)[getExplorerCode() || 'NO-CODE'] || {};
@@ -206,9 +194,7 @@ export function markPhaseDone(phase, scenarioId = getSelectedScenarioId()) {
   return true;
 }
 
-// Pip's Wardrobe (Part 58a, 10 Nov 2026), per child code, only in this browser
-// (Habiba's choice: children never read the database). Online, the
-// "outfit-changed" log entries record what Pip wore.
+// Pip's Wardrobe per child code, only in this browser (children never read the database).
 // { "OWL-07": { "worn": { "head": "party" }, "seen": ["scarf"] } }
 const WARDROBE_KEY = 'datascope:wardrobe';
 
@@ -241,7 +227,7 @@ export function markItemsSeen(ids) {
   saveWardrobe({ seen: [...new Set([...getSeenItems(), ...ids])] });
 }
 
-// The pop-up that introduces Pip's Wardrobe (Part 58e) is shown once per child.
+// The pop-up that introduces Pip's Wardrobe is shown once per child.
 export function hasSeenWardrobeIntro() {
   return wardrobeOf().introSeen === true;
 }
@@ -262,12 +248,8 @@ export function setPreviewAll(on) {
   writeItem(PREVIEW_KEY, on ? 'on' : 'off');
 }
 
-// For shared devices ("I'm finished", and the teacher's "Clear this device"):
-// removes the child's code, last code, chosen scenario, reasoning log, seen
-// pop-ups, tutorial, progress and Pip's outfit from THIS device, so the next
-// child starts clean. Teacher data is kept.
-// Part 60d: log entries NOT yet sent stay, so they still go to the database
-// later (each entry carries its own code); they are invisible to the next child.
+// For shared devices ("I'm finished", the teacher's "Clear this device"): removes this child's data
+// from THIS device. Log entries not yet sent stay, so they still reach the database later.
 export function clearChildData() {
   const sent = getSentIds();
   const notSent = getLogEntries().filter((entry) => !entry.id || !sent.has(entry.id));
@@ -282,11 +264,8 @@ export function clearChildData() {
   if (notSent.length) setLogEntries(notSent);
 }
 
-// "Start a new investigation" (My journey): the child picks a question again.
-// Changed 16 Nov 2026 (Habiba): only the chosen question is forgotten. The
-// progress and the room answers are kept PER QUESTION, so picking the same
-// question again opens every step it reached, with the old answers; a new
-// question starts at Ask. The reasoning log keeps everything, as before.
+// "Start a new investigation": only the chosen question is forgotten. Progress and room answers
+// are kept per question, so picking it again opens every step it reached.
 export function startNewInvestigation() {
   memory.delete(SCENARIO_KEY);
   try {
@@ -296,12 +275,8 @@ export function startNewInvestigation() {
   }
 }
 
-// Part 60e (Habiba, 11 Nov 2026): where the child was in each room and what
-// they had answered, so going back to a room opens it at the same step with
-// the answers still there. Only in this browser; restoring never logs anything again.
-// Since 16 Nov 2026 kept per question: { code: { scenarioId: { room: { scenarioId, ...state } } } },
-// so each question keeps its own answers. (Before: { code: { room: state } },
-// one question at a time; such a state is still read if its question matches.)
+// Where the child was in each room and what they answered, per question, only in this browser:
+// { code: { scenarioId: { room: state } } }. Restoring never logs anything again.
 const ROOMS_KEY = 'datascope:rooms';
 
 export function loadRoomState(room, scenarioId) {
@@ -320,8 +295,7 @@ export function saveRoomState(room, scenarioId, state) {
   writeItem(ROOMS_KEY, JSON.stringify(all));
 }
 
-// Part 69 (30 Nov 2026, Habiba): a finished question picked again starts from
-// the first screen of every room. Only WHERE the child is changes: every answer stays.
+// A finished question picked again starts from the first screen of every room; every answer stays.
 export function rewindRooms(scenarioId) {
   const all = readObject(ROOMS_KEY);
   const rooms = (all[getExplorerCode() || 'NO-CODE'] || {})[scenarioId];

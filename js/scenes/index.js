@@ -1,13 +1,5 @@
-// Part 59 (scenes): each room is a PLACE. This file puts the room's scene
-// behind the task card. Big Pip stands in the left column (Habiba, 10 Nov
-// 2026: Pip is the main character in the rooms; Sara is only in the story).
-// The plan (which scene, what moves) is plain data here, so it is
-// tested (tests/scenes.test.js); mountScene() is the only part that needs a page.
-//
-// Rules (Part 59): the scene is a still picture; only a few small things move
-// (transform and opacity only), they pause in a hidden tab, and reduced motion
-// stops them (css/base.css). FEATURES.richScenes = false: no scene, a plain
-// background and nothing moving (for slow school laptops).
+// Puts each room's scene (its PLACE) behind the task card; big Pip stands in the left column.
+// Only a few small things move. FEATURES.richScenes = false gives a plain background instead.
 import { FEATURES } from '../config.js';
 import { mountSceneDefs } from './defs.js';
 import { classroom } from './classroom.js';
@@ -19,13 +11,11 @@ import { office } from './office.js';
 import { schoolyard } from './schoolyard.js';
 import { STAGE } from './parts.js';
 
-// Room (phase id) -> its place. Rooms move to scenes one part at a time;
-// a room not listed here keeps the Round 4 sky (js/ambient.js).
-// `ambient`: what moves in the scene
-// (x, y in % of the 960 x 600 stage).
+// Room (phase id) -> its place. A room not listed here keeps the sky of js/ambient.js.
+// `ambient`: what moves in the scene (x, y in % of the 960 x 600 stage).
 export const ROOM_SCENES = {
   collect: {
-    // Part 77: the classroom in Collect blue (the story keeps the cream one).
+    // The classroom in Collect blue (the story keeps the cream one).
     draw: () => classroom(STAGE, { wall: 'ds-wall-sky', wains: 'ds-wains-sky', survey: true }),
     // Dust specks floating in the window's light.
     ambient: [
@@ -48,8 +38,7 @@ export const ROOM_SCENES = {
   },
   graph: {
     draw: lab,
-    // Not 'point' (the mockup): big Pip stands in front of her and hid the stick.
-    // Dust over the bar chart poster (Part 79).
+    // Not 'point': big Pip stands in front of her and would hide the stick. Dust over the bar chart poster.
     ambient: [
       { kind: 'dust', x: 8, y: 44, seconds: 10, delay: 0 },
       { kind: 'dust', x: 14, y: 48, seconds: 12, delay: -4 },
@@ -81,7 +70,7 @@ export const ROOM_SCENES = {
       { kind: 'dust', x: 24, y: 47, seconds: 11, delay: -8 },
     ],
   },
-  // The start page (Part 59g): big Pip stands in the page itself (js/welcome.js).
+  // The start page: big Pip stands in the page itself (js/welcome.js).
   // Clouds drift (w = width in % of the stage); the school flag waves.
   welcome: {
     draw: schoolyard,
@@ -102,9 +91,8 @@ const AMBIENT_INNER = {
   flag: '<svg viewBox="0 0 30 20" aria-hidden="true" focusable="false"><path d="M1 1 L29 10 L1 19Z" fill="#4CC26B" stroke="#17324D" stroke-width="2" stroke-linejoin="round"/></svg>',
 };
 
-// The CSS variables of one moving thing. A cloud also gets where its drift
-// starts and ends (--from, --to: in % of its own width, from just off the left
-// edge of the stage to just off the right edge); with reduced motion it rests at x.
+// The CSS variables of one moving thing. A cloud also gets where its drift starts and ends
+// (--from, --to, in % of its own width); with reduced motion it rests at x.
 export function ambientStyle(a) {
   let style = `--x: ${a.x}%; --y: ${a.y}%; --seconds: ${a.seconds}s; --delay: ${a.delay}s`;
   if (a.w) style += `; --w: ${a.w}%`;
@@ -114,9 +102,8 @@ export function ambientStyle(a) {
   return style;
 }
 
-// Puts the scene on the page. Returns true when the page needs nothing else
-// behind the card (a scene, or the plain background when scenes are off);
-// false means "this room has no scene yet: draw the old sky".
+// Puts the scene on the page. true: nothing else is needed behind the card;
+// false: this room has no scene, so draw the old sky.
 export function mountScene(room) {
   const html = document.documentElement;
   if (!FEATURES.richScenes) {
@@ -138,6 +125,6 @@ export function mountScene(room) {
 
   // Big Pip gets the left column beside the card (wide screens, css/scenes.css).
   if (plan.cast !== false) html.classList.add('has-cast');
-  html.dataset.scene = room; // Part 75: room-only touches in css/scenes.css (the Conclude rug under Pip)
+  html.dataset.scene = room; // room-only touches in css/scenes.css (the Conclude rug under Pip)
   return true;
 }

@@ -1,14 +1,10 @@
-// Layer 4: sends the reasoning log to the online database (Part 22).
-// "Save first, send later": every moment is already saved in the browser
-// (save.js); this file sends what is waiting whenever it can, so nothing is
-// lost when the school Wi-Fi drops. It talks to Supabase with plain fetch().
-// The rules (what is waiting, row shape) are in helpers/outbox.js.
+// Sends the reasoning log to the online database with plain fetch(), whenever it can.
+// Every moment is saved in the browser first (save.js); the rules are in helpers/outbox.js.
 import { BACKEND, backendReady } from '../config.js';
 import { getLogEntries, setLogEntries, getSentIds, addSentIds } from './save.js';
 import { toRow, withIds, pendingEntries, batches } from '../helpers/outbox.js';
 
-// What the child sees in the status line: an illustration name and the words
-// (Part 54b: icons instead of emoji; js/app.js draws them).
+// What the child sees in the status line: an illustration name and the words (js/app.js draws them).
 export const STATUS_TEXT = {
   saved: { icon: 'cloud', text: 'Saved online' },
   sending: { icon: 'clock', text: 'Sending...' },
@@ -59,7 +55,7 @@ export async function sendWaiting() {
   if (!backendReady() || sending) return;
   sending = true;
   try {
-    // Entries from before Part 22 have no id yet: give them one (saved), once.
+    // Old entries without an id get one (saved), once.
     const entries = getLogEntries();
     if (entries.some((e) => !e.id)) setLogEntries(withIds(entries));
 

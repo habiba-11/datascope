@@ -1,9 +1,5 @@
-// Part 59g: the start page's place, the school yard (our own SVG, after
-// docs/design/datascope-welcome-ui.html): sky, far hills with trees, the
-// school, a fence, grass with a path and a big tree. A still picture; the
-// clouds and the school flag move (separate elements, see index.js).
-// Left out on purpose (Round 4 and Habiba's Part 59 rule): the sun, birds,
-// the butterfly, flowers, swaying grass and tree, and the clock on the school.
+// The start page's place, the school yard: sky, hills with trees, the school, a fence, grass and a big tree.
+// A still picture; the clouds and the school flag move (see index.js).
 import { STAGE } from './parts.js';
 
 const NAVY = '#17324D';

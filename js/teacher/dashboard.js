@@ -1,14 +1,5 @@
-// Teacher dashboard (Part 20, Prof's comment 6; layout 27 Oct 2026).
-// A top bar (who is logged in, Refresh, Log out) and 4 tabs:
-//   Class        the big picture: key numbers and two charts
-//   Children     a short list; "Open" shows one child's page (detail.js)
-//   Thesis data  optional downloads, and the DEMO switch
-//   Settings     this device: clear it, preview the rooms
-// Where the children's work comes from: the online database (Part 22), read
-// straight from it (cloud.js) after the email + password login (gate.js).
-// No files (decided 4 Nov 2026, after Prof and the ethics check agreed): with
-// the database switched off, the dashboard can only show the DEMO children.
-// Text from a log is shown with textContent only: it can hold anything a child typed.
+// Teacher dashboard: a top bar and 4 tabs (Class, Children, Thesis data, Settings),
+// read from the online database. Text from a log is shown with textContent only.
 import { childRows, classOverview, codesWithoutQuestion } from '../helpers/metrics.js';
 import { PHASES } from '../helpers/progress.js';
 import { PICKABLE_SCENARIOS, loadRecipe, loadContent } from '../helpers/scenarios.js';
@@ -49,7 +40,7 @@ const PHASE_NAMES = {
 const feedback = document.getElementById('teacher-feedback');
 const filter = document.getElementById('scenario-filter');
 
-// Our texts name icons as :name: (Part 54h, js/icon-text.js).
+// Our texts name icons as :name: (js/icon-text.js).
 function say(message) {
   setIconLine(feedback, message);
   feedback.hidden = false;
@@ -137,7 +128,7 @@ function renderCharts(o) {
 function renderChildren(rows) {
   const body = document.getElementById('class-rows');
   body.replaceChildren();
-  // Part 85: codes with no question yet (only with no scenario filter: they have none).
+  // codes with no question yet (only with no scenario filter: they have none)
   const noQuestion = filter.value ? [] : codesWithoutQuestion(Object.values(imports), partners);
   if (rows.length === 0 && noQuestion.length === 0) {
     const emptyRow = el('tr');
@@ -186,8 +177,8 @@ function renderChildren(rows) {
   for (const code of noQuestion) body.append(noQuestionRow(code));
 }
 
-// Part 85 (Habiba): a code that never picked a question (e.g. it only opened Pip's
-// Wardrobe). There is nothing to open, so the row has the Delete button itself.
+// A code that never picked a question (e.g. it only opened Pip's Wardrobe): nothing to open,
+// so the row has the Delete button itself.
 function noQuestionRow(code) {
   const tr = el('tr');
   const codeCell = el('th', code, 'no-wrap');
@@ -265,7 +256,7 @@ document.getElementById('export-class-btn').addEventListener('click', () => {
     say("No children's work yet.");
     return;
   }
-  // Every child's log. (The misconception tags were removed in Part 83, Habiba.)
+  // Every child's log.
   const entries = codes.flatMap((code) => imports[code].entries);
   const fileName = exportFileName('class', 'csv');
   downloadFile(fileName, toCSV(entries), 'text/csv');
@@ -302,7 +293,7 @@ previewBtn.addEventListener('click', () => {
   showPreviewState();
 });
 
-// ---------- the online database (Part 22) ----------
+// ---------- the online database ----------
 
 // Loads every child's work from the database.
 async function loadFromCloud() {

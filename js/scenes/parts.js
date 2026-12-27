@@ -1,10 +1,9 @@
-// Part 59: pieces that several room scenes share (on the 960 x 600 stage).
-// Our own SVG, after docs/design/datascope-rooms-ui.html. Still pictures only.
+// Pieces that several room scenes share (on the 960 x 600 stage). Still pictures only.
 const NAVY = '#17324D';
 export const STEP_COLOURS = ['#FF7A6B', '#FFC531', '#38B6FF', '#4CC26B', '#A596FF'];
 
-// The normal stage is 960 x 600. The story draws its places wider and taller
-// (Part 59s), so they reach the edges of any window: `area` gives the edges.
+// The normal stage is 960 x 600. The story draws its places bigger, so they reach the edges of
+// any window: `area` gives the edges.
 export const STAGE = { x0: 0, x1: 960, y0: 0, y1: 600 };
 
 // A wooden floor from `top` down to the bottom, with boards that run away

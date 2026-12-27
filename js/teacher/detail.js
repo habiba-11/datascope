@@ -1,7 +1,5 @@
-// Teacher dashboard: one child's page (Part 20; layout 27 Oct 2026).
-// Their phases, the exact words they wrote, the teacher's tags, a timestamped
-// timeline of every log moment (folded away), and delete (online only).
-// Shown with textContent only: a log can hold anything a child typed.
+// Teacher dashboard: one child's page: phases, the exact words they wrote, a timeline
+// of every log moment, and delete. Shown with textContent only.
 import { PHASES } from '../helpers/progress.js';
 import { sourceLabel } from '../helpers/thesis.js';
 import { twoTapButton } from './two-tap.js';
@@ -15,7 +13,7 @@ const BASIC_FIELDS = ['id', 'code', 'time', 'room', 'type'];
 
 function el(tag, text = '', className = '') {
   const element = document.createElement(tag);
-  setIconLine(element, text); // our texts name icons as :name: (Part 54h)
+  setIconLine(element, text); // our texts name icons as :name:
   if (className) element.className = className;
   return element;
 }
@@ -62,8 +60,7 @@ function section(title, ...content) {
 }
 
 // `row` comes from childRows(); `entries` is the child's whole log.
-// options: onBack (back to the list),
-//          onDelete (online database only: deletes everything for this code).
+// onBack: back to the list; onDelete: deletes everything for this code in the database.
 export function renderDetail(container, row, entries, scenarioTitle, { onBack, onDelete = null } = {}) {
   const back = el('button', '← All children', 'btn btn-quiet');
   back.type = 'button';

@@ -1,7 +1,5 @@
-// Part 59 (scenes): the shared SVG gradients for the room scenes, the
-// characters and Pip, written ONCE per page (a hidden <svg> at the top of <body>).
-// Every id starts with "ds-", so it never clashes with the icons' "~" ids.
-// No blur or noise filters: they are slow on school laptops (Part 59 rule 6).
+// The shared SVG gradients of the scenes, the characters and Pip, written once per page.
+// Every id starts with "ds-", so it never clashes with the icons' "~" ids. No blur filters (slow).
 
 const lin = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="ds-${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${
   stops.map(([at, colour, opacity]) => `<stop offset="${at}" stop-color="${colour}"${opacity === undefined ? '' : ` stop-opacity="${opacity}"`}/>`).join('')
@@ -13,7 +11,7 @@ const rad = (id, stops, cx, cy, r) => `<radialGradient id="ds-${id}" cx="${cx}" 
 }</radialGradient>`;
 
 export const SCENE_DEFS = [
-  // Pip (js/pip.js, Part 59p): lit from the top left
+  // Pip (js/pip.js): lit from the top left
   rad('pip-body', [[0, '#C58A52'], [0.6, '#9A6A3A'], [1, '#6E4524']], 0.38, 0.3, 0.85),
   rad('pip-belly', [[0, '#FFF3D6'], [1, '#EBC98C']], 0.4, 0.25, 0.9),
   rad('pip-iris', [[0, '#E9A53A'], [1, '#7A4A12']], 0.4, 0.35, 0.7),
@@ -33,7 +31,7 @@ export const SCENE_DEFS = [
   lin('curtain', [[0, '#F08A7A'], [0.25, '#E26B5B'], [0.5, '#F29A8A'], [0.75, '#DE6353'], [1, '#EE8272']], 1, 0),
   // the warm study (Question Studio): a warm wall and a cork pinboard
   lin('wall-warm', [[0, '#FFE9C2'], [1, '#F6CF92']]),
-  // Part 77 (Habiba): each room's wall in its step colour (Ask coral)
+  // each room's wall in its step colour (Ask coral)
   lin('wall-coral', [[0, '#FFEDE9'], [1, '#FFCFC6']]),
   // the Data Hub classroom in Collect blue (the story keeps the cream classroom)
   lin('wall-sky', [[0, '#EAF6FF'], [1, '#C7E7FB']]),
@@ -44,7 +42,7 @@ export const SCENE_DEFS = [
   lin('wall-tent-green', [[0, '#E6F7E8'], [1, '#C4EBCB']]),
   '<pattern id="ds-cork" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#D9A767"/><circle cx="4" cy="5" r="1.6" fill="#B98543"/><circle cx="12" cy="11" r="1.4" fill="#C0914E"/><circle cx="10" cy="3" r="1" fill="#E4B982"/></pattern>',
   // the science lab (Graph Lab): mint walls and a mint floor
-  lin('wall-mint', [[0, '#DDF6E4'], [1, '#B4E5C1']]), // Part 77: a little greener (Explore)
+  lin('wall-mint', [[0, '#DDF6E4'], [1, '#B4E5C1']]), // a little greener (Explore)
   lin('floor-mint', [[0, '#9ED8C8'], [1, '#C7EEDF']]),
   // the funfair tent (Chance Lab)
   lin('wall-tent', [[0, '#FFE0B8'], [1, '#FFC98A']]),

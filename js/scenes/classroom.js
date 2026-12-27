@@ -1,11 +1,5 @@
-// Part 59a: the Data Hub's place, a classroom (our own SVG, after
-// docs/design/datascope-rooms-ui.html). Drawn on a 960 x 600 stage; the
-// window and the floor are on the left, where Sara and Pip stand.
-// It is a still picture: the only things that move are the dust specks
-// (separate small elements, see `ambient` in js/scenes/index.js).
-// Left out on purpose: the sun (Round 4 rule), a ticking clock (it looks
-// like a timer), the blur filters (slow on school laptops) and the wall
-// posters (they sat right behind the step bar's words).
+// The Data Hub's place, a classroom, drawn on the 960 x 600 stage (our own SVG).
+// A still picture: only the dust specks move (see `ambient` in js/scenes/index.js).
 import { floor, STAGE } from './parts.js';
 
 const NAVY = '#17324D';
@@ -44,15 +38,11 @@ function whiteboard() {
   <rect x="440" y="266" width="420" height="10" rx="3" fill="#B0BEC9" stroke="#8A9BAD" stroke-width="1.5"/>${pens}`;
 }
 
-// Part 78 (Habiba: the Data Hub looked bare): survey things where the card
-// does not hide them. On the window sill a vote box (an answer card going in),
-// a clipboard with ticks and a pencil cup; vote jars under the window (Part 79);
-// a checklist hanging in the right margin. Only in the room, not the story.
+// Survey things where the card does not hide them: a vote box, a clipboard and a pencil cup
+// on the sill, vote jars under the window, a checklist in the right margin. Only in the room.
 const TICK = (x, y) => `<path d="M${x} ${y} l3 3 l6 -6" fill="none" stroke="#2F8A4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-// Three glass vote jars on a little wall shelf, filled to different levels
-// with balls in the jar's colour: each ball is one answer (Part 79, Habiba
-// did not like the tally chart here).
+// Three glass vote jars on a little wall shelf, filled with balls in the jar's colour (one ball = one answer).
 function voteJars() {
   return [['#FF7A6B', 6], ['#38B6FF', 9], ['#4CC26B', 4]].map(([colour, n], i) => {
     const x = 32 + i * 58;
@@ -92,8 +82,7 @@ function surveyThings() {
 }
 
 // `area`: the edges to draw to (STAGE, or wider in the story).
-// `look` (Part 77): the wall and wainscot gradients; the Data Hub uses the
-// Collect blue ones, the story keeps the cream classroom.
+// `look`: the wall gradients; the Data Hub uses Collect blue, the story the cream classroom.
 export function classroom(area = STAGE, look = { wall: 'ds-wall', wains: 'ds-wains', survey: false }) {
   const { x0, x1, y0, y1 } = area;
   const width = x1 - x0;

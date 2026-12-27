@@ -1,7 +1,4 @@
-// Teacher dashboard: who may come in. The dashboard code is only loaded after
-// the teacher is let in: email + password login (cloud.js, Part 22). The
-// database itself refuses children's data to anyone not logged in.
-// The PIN for a switched-off database was removed on 12 Nov 2026 (Habiba):
+// Teacher dashboard: who may come in. The dashboard is only loaded after the email + password login;
 // with the database off, the page says how to switch it on.
 import { backendReady } from '../config.js';
 import { isLoggedIn, logIn } from './cloud.js';
@@ -11,7 +8,7 @@ import { watchKeyboard } from '../keyboard-focus.js';
 
 watchKeyboard();
 
-fillIcons(); // the page's <span data-icon> icons (Part 54h)
+fillIcons(); // the page's <span data-icon> icons
 
 async function openDashboard() {
   document.getElementById('login-gate').hidden = true;
@@ -21,7 +18,7 @@ async function openDashboard() {
 
 function showMessage(id, text) {
   const message = document.getElementById(id);
-  setIconLine(message, text); // :name: = icon (Part 54h)
+  setIconLine(message, text); // :name: = icon
   message.hidden = false;
 }
 

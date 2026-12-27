@@ -1,10 +1,5 @@
-// Part 59f: the Evidence Board's place (our own SVG). Changed in Part 74
-// (20 Dec 2026, Habiba: "it looks like the Ask room"): the corkboard, the wood
-// panel and the plant were the same as in Question Studio. Now it is the room
-// where an investigation ENDS: a framed Evidence Card with a red "Checked!"
-// stamp (like the child's own card), a trophy shelf (a cup, two medals, a
-// rubber stamp) and a purple banner, on purple walls (the rug is under Pip,
-// css/scenes.css). A still picture; a few dust specks move.
+// The Evidence Board's place, where an investigation ENDS: a framed Evidence Card with a "Checked!" stamp,
+// a trophy shelf and a purple banner. A still picture; a few dust specks move.
 import { floor, shelf } from './parts.js';
 
 const NAVY = '#17324D';
@@ -58,9 +53,8 @@ const STAMP = `<g transform="translate(188 0)">
   <rect x="-6" y="-30" width="12" height="18" fill="#C99443" stroke="${NAVY}" stroke-width="2"/>
   <ellipse cy="-36" rx="14" ry="9" fill="${PURPLE}" stroke="${NAVY}" stroke-width="2.4"/></g>`;
 
-// A tall purple banner (the Conclude colour), hanging from a gold rod in the
-// narrow right margin (Part 79: slimmer, in the middle of the gap between the card and the window edge). Part 78 (Habiba: the flag and star were unclear): a
-// magnifier (we looked for evidence) and a big tick (we proved it).
+// A tall purple banner (the Conclude colour) on a gold rod in the narrow right margin,
+// with a magnifier (we looked for evidence) and a big tick (we proved it).
 function banner() {
   return `<g transform="translate(939 200) scale(.8)">
     <rect x="-17" y="-6" width="34" height="8" rx="4" fill="${GOLD}" stroke="${NAVY}" stroke-width="2"/>

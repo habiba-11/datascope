@@ -1,10 +1,5 @@
-// Part 59c: the Question Studio's place, a warm study (our own SVG, after
-// docs/design/datascope-rooms-ui.html): a pinboard with sticky notes and red
-// string, bookshelves with a magnifying glass, and a plant. A still picture; only a few
-// specks of dust float. The mockup's hanging lamp was left out: it sat in the
-// top bar, between the logo and the step bar.
-// The notes carry question words only (no "8 h" as in the mockup: it would
-// hint at the sleep answer before the child has picked a question).
+// The Question Studio's place, a warm study: a pinboard with sticky notes, bookshelves and a plant.
+// The notes carry question words only, so they never hint at an answer. Only a few dust specks move.
 import { floor, shelf, plant, bookRow } from './parts.js';
 
 const NAVY = '#17324D';
@@ -28,9 +23,7 @@ function pinboard() {
     <path d="M60 50 Q90 70 120 40 T190 66" stroke="#E94B3C" stroke-width="2" fill="none" stroke-dasharray="4 3"/></g>`;
 }
 
-// Part 69 (30 Nov 2026, Habiba): a detective's magnifying glass leaning on the
-// books (it was a globe, which looked like a ball): a brass rim, glass with a
-// shine, a brass collar and a wooden handle that stands on the shelf.
+// A detective's magnifying glass leaning on the books: brass rim, glass with a shine, wooden handle.
 const MAGNIFIER = `<g transform="translate(186 0)">
   <ellipse cx="46" cy="0" rx="13" ry="2.4" fill="${NAVY}" opacity=".22"/>
   <g transform="rotate(-38 46 -3)">

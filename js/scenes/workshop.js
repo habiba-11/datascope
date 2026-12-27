@@ -1,9 +1,5 @@
-// Part 59b: the Number Lab's place, a maths workshop (our own SVG, after
-// docs/design/datascope-rooms-ui.html): a chalkboard, a shelf of building
-// blocks, an abacus and a plant. A still picture; only chalk dust moves.
-// No digits or maths words anywhere (Part 51: the games scenario visits this
-// room too, and never talks about numbers), so the chalkboard shows a drawn
-// bar chart and a ruler, and the blocks have dots.
+// The Number Lab's place, a maths workshop: a chalkboard, building blocks, an abacus and a plant.
+// No digits or maths words, because the games scenario visits this room too.
 import { floor, shelf, plant, STEP_COLOURS } from './parts.js';
 
 const NAVY = '#17324D';
@@ -36,9 +32,7 @@ function blocks() {
     <rect width="22" height="26" rx="4" fill="${STEP_COLOURS[i % 5]}" stroke="${NAVY}" stroke-width="2"/>${dots((i % 3) + 1)}</g>`).join('');
 }
 
-// Part 78 (Habiba): a real abacus, a wooden frame with 3 metal rods across
-// and beads ON the rods (the beads hung in the air before). Some beads are
-// pushed to the left, as if a child is counting.
+// An abacus: a wooden frame with 3 rods and beads on them, some pushed left as if a child is counting.
 function abacus() {
   const rods = [0, 1, 2].map((row) => {
     const y = -24 + row * 7.5;

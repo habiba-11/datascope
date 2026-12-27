@@ -1,6 +1,5 @@
-// Layer 4: the teacher's downloads (the class log and the thesis tables), made
-// from the work in the online database. Nothing is sent anywhere: the browser
-// just saves a file to Downloads. (Children no longer save files: 4 Nov 2026.)
+// The teacher's downloads (the class log and the thesis tables) from the online database's work.
+// Nothing is sent anywhere: the browser just saves a file to Downloads.
 
 // e.g. "datascope-class-2026-10-22.csv". Uses the device's own (local) date:
 // toISOString() is UTC, which in Egypt would say "yesterday" just after midnight.
@@ -10,9 +9,8 @@ export function exportFileName(code, extension, now = new Date()) {
   return `datascope-${code || 'NO-CODE'}-${day}.${extension}`;
 }
 
-// One CSV cell. Lists become "a; b", and text is wrapped in quotes when it
-// holds a comma, quote or new line. Text starting with = + - @ gets a ' in
-// front, so a spreadsheet never runs a child's typing as a formula.
+// One CSV cell. Lists become "a; b"; text with a comma, quote or new line is quoted.
+// Text starting with = + - @ gets a ' in front, so a spreadsheet never runs it as a formula.
 export function csvCell(value) {
   if (value === null || value === undefined) return '';
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
@@ -36,8 +34,7 @@ export function toCSV(entries) {
   return [columns.join(','), ...rows].join('\r\n');
 }
 
-// A CSV with fixed columns, in this order (the thesis metrics table, Part 20).
-// `columns` are keys; each row is an object with those keys.
+// A CSV with fixed columns, in this order. `columns` are keys; each row is an object with those keys.
 export function tableCSV(columns, rows) {
   const lines = rows.map((row) => columns.map((col) => csvCell(row[col])).join(','));
   return [columns.join(','), ...lines].join('\r\n');

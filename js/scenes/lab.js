@@ -1,11 +1,5 @@
-// Part 59d: the Graph Lab's place, a bright lab on mint-green walls (our own
-// SVG). A still picture; only a few dust specks move.
-// Part 79 (Habiba: the lab looked boring and had nothing to do with graphs):
-// the window and the beakers are gone. Now the room is full of graphs:
-// a big bar chart on grid paper, a "bar graph" built from towers of cubes on
-// the shelf, and a small line graph card hanging in the right margin.
-// Left out: a pie chart poster (a round chart on the wall looks like a clock,
-// and a clock looks like a timer).
+// The Graph Lab's place, a lab full of graphs: a bar chart on grid paper, cube towers and a line graph card.
+// A still picture; only a few dust specks move. No pie poster (a round chart looks like a clock).
 import { floor, shelf, plant, STEP_COLOURS } from './parts.js';
 
 const NAVY = '#17324D';

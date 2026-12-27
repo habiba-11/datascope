@@ -1,6 +1,4 @@
-// Teacher dashboard: the 4 tabs (Class, Children, Thesis data, Settings).
-// One tab open at a time. Follows the usual keyboard pattern for tabs:
-// ← → move between tabs, Home / End jump to the first / last one.
+// Teacher dashboard: the 4 tabs, one open at a time, with ← → and Home / End keys.
 // The open tab is remembered until the browser tab is closed.
 const TAB_KEY = 'datascope:teacherTab';
 
