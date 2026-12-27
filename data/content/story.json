@@ -22,7 +22,7 @@
       "chip": "Step 1: Ask",
       "lines": [
         { "who": "pip", "text": "Hi! I am Pip the owl. Watch Sara solve a mystery, then it will be YOUR turn!" },
-        { "who": "sara", "text": "Hmm... do my classmates sleep enough?", "lead": "Hmmmm...", "say": "Do my classmates sleep enough?" },
+        { "who": "sara", "text": "Hmm... I wonder. Do my classmates sleep enough?", "lead": "Hmm... I wonder.", "say": "Do my classmates sleep enough?" },
         { "who": "pip", "text": "Every investigation starts with a QUESTION. That is the Ask step!" }
       ]
     },

@@ -32,4 +32,4 @@ export const VOICE_TIMES = {
 // 27 Dec 2026: new words, not measured (there is no tool for it here), so for
 // these the mouth moves until the voice "ends". Only Sara's backup voice: her
 // lead has its own file.
-export const NOT_MEASURED = ['Hmmmm,'];
+export const NOT_MEASURED = ['Hmm, I wonder.'];
