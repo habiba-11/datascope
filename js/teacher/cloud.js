@@ -100,3 +100,9 @@ const eq = (value) => `eq.${encodeURIComponent(value)}`;
 export async function deleteChild(code) {
   await request(`/rest/v1/log_entries?code=${eq(code)}`, { method: 'DELETE' });
 }
+
+// Privacy: deletes one code's work on some scenarios only (e.g. reading A and its Class B).
+export async function deleteChildScenario(code, scenarioIds) {
+  const list = scenarioIds.map((id) => `"${id}"`).join(',');
+  await request(`/rest/v1/log_entries?code=${eq(code)}&scenario_id=in.(${encodeURIComponent(list)})`, { method: 'DELETE' });
+}

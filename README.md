@@ -164,6 +164,9 @@ rule (3 to 10 characters, with at least one letter and one digit) is checked by 
 
 - **One child:** in the teacher dashboard, open the child and tap "Delete all of CODE's
   data" twice.
+- **One question of one child:** open the child and tap 'Delete only "QUESTION"' twice.
+  Only that question's work is deleted (for a two-class question, Class B's part too).
+  The child's other questions stay.
 - **Codes that never picked a question** (for example, a child who only used the
   Wardrobe): they show as "No question yet" rows in Children, with their own Delete button.
 - **Test data, before a study:** run this in the SQL Editor:

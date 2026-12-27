@@ -60,8 +60,9 @@ function section(title, ...content) {
 }
 
 // `row` comes from childRows(); `entries` is the child's whole log.
-// onBack: back to the list; onDelete: deletes everything for this code in the database.
-export function renderDetail(container, row, entries, scenarioTitle, { onBack, onDelete = null } = {}) {
+// onBack: back to the list; onDelete: deletes everything for this code in the database;
+// onDeleteScenario: deletes only this scenario's work for this code.
+export function renderDetail(container, row, entries, scenarioTitle, { onBack, onDelete = null, onDeleteScenario = null } = {}) {
   const back = el('button', '← All children', 'btn btn-quiet');
   back.type = 'button';
   back.addEventListener('click', onBack);
@@ -130,10 +131,18 @@ export function renderDetail(container, row, entries, scenarioTitle, { onBack, o
 
   // Privacy: the teacher can delete one child's data (two taps, never by accident).
   if (onDelete) {
+    const privacy = section(':lock: Privacy');
+    if (onDeleteScenario) {
+      const removeOne = el('button', `:cross: Delete only "${scenarioTitle}"`, 'btn btn-secondary');
+      removeOne.type = 'button';
+      twoTapButton(removeOne, `:warning: Tap again to delete "${scenarioTitle}" for ${row.code}`, () => onDeleteScenario(row));
+      privacy.append(removeOne, ' ');
+    }
     const remove = el('button', `:cross: Delete all of ${row.code}'s data`, 'btn btn-secondary');
     remove.type = 'button';
     twoTapButton(remove, `:warning: Tap again to delete ${row.code} for good`, () => onDelete(row.code));
-    container.append(section(':lock: Privacy', remove));
+    privacy.append(remove);
+    container.append(privacy);
   }
   container.hidden = false;
   back.focus();

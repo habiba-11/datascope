@@ -17,7 +17,7 @@ import { setupTabs } from './tabs.js';
 import { backendReady } from '../config.js';
 import { setIconLine } from '../icon-text.js';
 import {
-  fetchChildren, deleteChild, logOut, teacherEmail,
+  fetchChildren, deleteChild, deleteChildScenario, logOut, teacherEmail,
 } from './cloud.js';
 
 const cloud = backendReady(); // true: the work comes from the online database
@@ -201,6 +201,7 @@ function openChild(row) {
   renderDetail(document.getElementById('detail'), row, file.entries, titles[row.scenarioId] || row.scenarioId, {
     onBack: closeChild,
     onDelete: cloud && !row.demo ? removeChild : null,
+    onDeleteScenario: cloud && !row.demo ? removeScenario : null,
   });
 }
 
@@ -323,6 +324,19 @@ async function removeChild(code) {
     say(`:cross: Everything stored for ${code} was deleted from the database.`);
   } catch (error) {
     say(`:warning: Could not delete ${code}: ${error.message}`);
+  }
+}
+
+// Privacy: deletes one child's work on one scenario (and its Class B part), then reloads.
+async function removeScenario(row) {
+  const ids = [row.scenarioId, partners[row.scenarioId]].filter(Boolean);
+  const title = titles[row.scenarioId] || row.scenarioId;
+  try {
+    await deleteChildScenario(row.code, ids);
+    await loadFromCloud();
+    say(`:cross: "${title}" was deleted for ${row.code}. Their other work is kept.`);
+  } catch (error) {
+    say(`:warning: Could not delete "${title}" for ${row.code}: ${error.message}`);
   }
 }
 
