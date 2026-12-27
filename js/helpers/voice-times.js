@@ -24,11 +24,12 @@ export const VOICE_TIMES = {
   },
   'Google UK English Female': {
     'Nine, Eight, Ten, Only three': [[172, 632], [844, 1182], [1432, 1803], [1974, 2592]],
+    'Hooray!': [[215, 695]],
     'Great thinking, Sara!': [[210, 1400]],
   },
 };
 
-// 27 Dec 2026 (Habiba chose them by ear): new words, not measured (there is no
-// tool for it here), so for these the mouth moves until the voice "ends".
-// "Hmmmm," is only the backup: Sara's lead has its own file.
-export const NOT_MEASURED = ['Hmmmm,', 'Yaaay! Hooray!'];
+// 27 Dec 2026: new words, not measured (there is no tool for it here), so for
+// these the mouth moves until the voice "ends". Only Sara's backup voice: her
+// lead has its own file.
+export const NOT_MEASURED = ['Hmmmm,'];

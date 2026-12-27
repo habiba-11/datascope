@@ -88,9 +88,22 @@ async function speak(text, who) {
   return joinWithGaps(sounds);
 }
 
+// The sounds (phonemes) to say for a text, instead of reading it (27 Dec 2026:
+// the reader spells "Hmmmm" letter by letter, "aitch em em").
+const SAY_AS = {};
+
+// The sound of a text: from its phonemes (SAY_AS, or a text that starts with
+// "ph:", e.g. --try sara "ph:hˈəmː…"), or read by the model.
+async function sound(text, voice, speed) {
+  const phonemes = SAY_AS[text] || (text.startsWith('ph:') ? text.slice(3) : null);
+  if (!phonemes) return (await tts.generate(readable(text), { voice, speed })).audio;
+  const { input_ids: ids } = tts.tokenizer(phonemes, { truncation: true });
+  return (await tts.generate_from_ids(ids, { voice, speed })).audio;
+}
+
 // One voice saying one text, higher by `pitch` (read slower, then played faster).
 async function say(text, { voice, speed, pitch }) {
-  const { audio } = await tts.generate(readable(text), { voice, speed: speed / pitch });
+  const audio = await sound(text, voice, speed / pitch);
   const out = new Float32Array(Math.floor(audio.length / pitch));
   for (let i = 0; i < out.length; i++) {
     const at = i * pitch;
