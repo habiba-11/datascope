@@ -1,8 +1,5 @@
-// Helper layer: the rules of the start-page story (Part 44, Round 4). It
-// replaces the old film (Part 34): Sara solves a mystery in 7 scenes, then it
-// is the child's turn. Nothing moves on by itself: the child taps Next or Back
-// (Habiba: no timer). Pure, tested in Node (tests/story.test.js); the screens
-// are in js/story.js, the words in data/content/story.json.
+// The rules of the start-page story: its scenes move only on Next and Back (no timer).
+// The screens are in js/story.js, the words in data/content/story.json.
 
 // The 5-step trail at the top, lit up by each scene's `step` (5 = the mission:
 // every step done).
@@ -55,16 +52,12 @@ export function trailStates(step) {
   });
 }
 
-// The scene sound effects of the approved design, per "scene:line": each is
-// [effect, seconds after the line starts, (for a pop) its note in Hz].
-// js/story-sounds.js plays them. A new scene also gets its whoosh (js/story.js).
-// A line in story.json can also have "say" (what the voice says, if not the
-// text) and "after" (an effect once the voice has finished, e.g. a real yawn
-// instead of reading the word "yawn": Habiba, 6 Nov 2026).
+// The story's sound effects per "scene:line": [effect, seconds after the line starts, note in Hz].
+// A line can also have "say" (what the voice says) and "after" (an effect once the voice has finished).
 export const STORY_EFFECTS = {
   'ask:1': [['pop', 0.5, 700]], // the thought bubble pops in
   'plan:0': [['ticks', 0.4], ['pop', 0.9, 640]], // Sara writes, the guess card pops in
-  // Part 64a: a third number = with that part of the line (see lineParts).
+  // a third number = with that part of the line (see lineParts)
   'collect:1:0': [['pop', 0, 620]], // "Nine!"
   'collect:1:1': [['pop', 0, 740]], // "Eight!"
   'collect:1:2': [['pop', 0, 860]], // "Ten!"
@@ -85,21 +78,18 @@ export const STORY_EFFECTS = {
 };
 export const EFFECT_NAMES = ['pop', 'ticks', 'yawn', 'ding', 'grow', 'roll', 'stamp', 'fanfare', 'clap', 'chime'];
 
-// Part 64a (30 Nov 2026, Habiba): a line where the classmates answer, "Nine!
-// ... Eight! ...", has parts (Part 65: all four on one line). Each part's bubble, words, pop and moving mouth
-// come when the voice starts that part. Other lines have one part.
+// A line where the classmates answer ("Nine! ... Eight! ...") has parts. Each part's bubble,
+// words, pop and mouth come when the voice reaches that part.
 export const PART_GAP = ' ... ';
 export function lineParts(text) {
   return text.split(PART_GAP);
 }
 
-// Who has voice files: Sara (Part 66) and Pip (13 Dec 2026). The class keeps
-// the browser's voice (27 Dec 2026, Habiba: she wants the class's old voices).
+// Who has voice files: Sara and Pip. The class uses the browser's voice.
 export const FILE_SPEAKERS = ['sara', 'pip'];
 
-// The voice files of line `l` of a scene (Part 65): one per part, "ask-1-0",
-// and a "lead" ("Hmm...") has its own: "ask-1-lead" (27 Dec 2026). Empty lists
-// for a speaker without files.
+// The voice files of line `l` of a scene: one per part ("ask-1-0") and one for a lead ("ask-1-lead").
+// Empty lists for a speaker without files.
 export function lineVoiceIds(scene, l) {
   const { who, text, say = text, lead } = scene.lines[l];
   if (!FILE_SPEAKERS.includes(who)) return { lead: [], words: [] };
@@ -125,8 +115,7 @@ export function storyVoiceLines(scenes) {
 // With read-aloud off, the parts come one after the other (seconds).
 export const QUIET_PART_SECONDS = 0.9;
 
-// How much to scale the stage so it fills the window, as big as fits, like the
-// approved design (Habiba, 6 Nov 2026: it must look like the design's screens).
+// How much to scale the stage so it fills the window, as big as fits.
 export function stageScale(availableWidth, availableHeight) {
   return Math.min(availableWidth / STAGE_WIDTH, availableHeight / STAGE_HEIGHT);
 }

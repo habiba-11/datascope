@@ -1,6 +1,4 @@
-// Layer 3: the worked examples in the maths recap (Part 18). Pure, tested in
-// Node (tests/recap.test.js). Every number is computed with stats.js, so the
-// recap can never show a wrong step.
+// The worked examples in the maths recap; every number is computed with stats.js.
 import { mean, median, mode, range, formatMean, compareValues } from './stats.js';
 
 // Which recap cards a scenario gets. Words (games) only get the mode.

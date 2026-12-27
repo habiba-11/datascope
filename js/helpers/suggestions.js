@@ -1,7 +1,5 @@
-// Layer 3: hints that give answers (Prof's comment 3). A child can tap or drag a
-// suggested answer into the box, change it, or write their own. Pure, tested in
-// Node (tests/suggestions.test.js). The numbers come from the data with stats.js;
-// the words come from data/content, with {gaps} filled in here.
+// Hints that give answers: suggested answers the child can tap or drag into the box, then change.
+// The numbers come from the data with stats.js; the words from data/content, with {gaps} filled in.
 import { mean, median, range, formatMean } from './stats.js';
 import { buildFrequencyData, valueText, countText } from './charts.js';
 import { fillTemplate } from './number-tasks.js';
@@ -73,11 +71,8 @@ export function appendAnswer(current, text) {
   return own ? `${own} ${text}` : text;
 }
 
-// Where the answer in a box came from (for the thesis, never for rewards here):
-//   own          typed by the child (or nothing was tapped)
-//   hint         exactly the tapped answer(s)
-//   hint-edited  a tapped answer that the child changed or added to
-// `tapped`: the suggestions put into the box since it was last empty.
+// Where the answer in a box came from (for the thesis): own (typed by the child),
+// hint (exactly the tapped answers) or hint-edited (a tapped answer the child changed).
 export function answerSource(text, tapped) {
   if (tapped.length === 0) return 'own';
   return text.trim() === tapped.join(' ') ? 'hint' : 'hint-edited';

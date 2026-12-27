@@ -1,3 +1,4 @@
+// The stats engine: mean, median, mode and range.
 // Sorts numbers by size and text alphabetically (use as .sort(compareValues)).
 export function compareValues(a, b) {
   if (a > b) return 1;
@@ -10,9 +11,8 @@ export function mean(numbers) {
   return total / numbers.length;
 }
 
-// Rounds a mean to 1 decimal place for showing to children.
-// The generator uses this too, so the app always shows the recipe's mean
-// (e.g. 8.35 shows as 8.4, while toFixed(1) would show 8.3).
+// Rounds a mean to 1 decimal place for children (8.35 shows as 8.4; toFixed(1) would give 8.3).
+// The generator uses it too, so the app always shows the recipe's mean.
 export function formatMean(value) {
   return Math.round(value * 10) / 10;
 }

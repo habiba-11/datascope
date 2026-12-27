@@ -1,7 +1,5 @@
-// Layer 3: one child's journey through one investigation (Part 19).
-// Pure: it reads the reasoning log and returns a summary per phase. The child's
-// "My journey" page AND the teacher dashboard (Part 20) both use it, so the two
-// can never disagree. Tested in Node (tests/journey.test.js).
+// One child's journey through one investigation, read from the reasoning log.
+// My journey and the teacher dashboard both use it, so they never disagree.
 import { PHASES } from './progress.js';
 import { earnedBadges, earnedPatches, levelFor } from './badges.js';
 
@@ -83,10 +81,8 @@ function phaseEvents(mine, phase, scenarioId) {
   };
 }
 
-// `partnerId` is the second class's scenario (reading minutes: Class B), or null.
-// `savedDone` is the saved progress for this scenario (save.js / the file's
-// "progress"): a phase saved as done counts as done even if the log has no
-// phase-complete for it (e.g. work done in teacher preview before 26 Oct 2026).
+// `partnerId`: the second class's scenario (reading minutes: Class B), or null.
+// `savedDone`: phases saved as done, which count as done even without a phase-complete entry.
 export function buildJourney(entries, code, scenarioId, partnerId = null, savedDone = []) {
   const mine = entries.filter((e) => e.code === code);
   const scenarioIds = [scenarioId, partnerId].filter(Boolean);
@@ -94,9 +90,8 @@ export function buildJourney(entries, code, scenarioId, partnerId = null, savedD
 
   for (const phase of PHASES) {
     const { start, end, stars } = phaseEvents(mine, phase, scenarioId);
-    // This phase's moments: from its room, between its start and end (when the
-    // log has them: files from before Part 15 don't), and from this scenario
-    // when the entry names one.
+    // This phase's moments: from its room, between its start and end (if the log has them),
+    // and from this scenario when the entry names one.
     const inPhase = mine.filter((e) => e.room === ROOM_OF_PHASE[phase]
       && (!start || e.time >= start)
       && (!end || e.time <= end)
@@ -105,7 +100,7 @@ export function buildJourney(entries, code, scenarioId, partnerId = null, savedD
     phases[phase] = {
       done: Boolean(end) || savedDone.includes(phase),
       stars,
-      // For the teacher only (decided 25 Oct 2026): the child's page never shows time.
+      // For the teacher only: the child's page never shows time.
       durationMs: start && end ? Date.parse(end) - Date.parse(start) : null,
       hints: ofType(inPhase, 'hint').length,
       suggestionsUsed: ofType(inPhase, 'hint-picked').length,

@@ -1,25 +1,20 @@
-// Layer 3: thesis metrics for the teacher dashboard (Part 20, Prof's comment 6).
-// Pure, tested in Node (tests/metrics.test.js). Every row is built with
-// buildJourney, the same function behind the child's "My journey" page, so the
-// two can never disagree.
+// Thesis metrics for the teacher dashboard, built with buildJourney (the same as My journey).
 import { buildJourney } from './journey.js';
 import { PHASES } from './progress.js';
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const minutes = (ms) => (ms === null ? null : round1(ms / 60000));
 
-// The scenarios a child worked on, from their log. `partners` maps a scenario
-// to its second class (reading A -> reading B); a second class is not a
-// scenario of its own, so it is left out.
+// The scenarios a child worked on. `partners` maps a scenario to its second class
+// (reading A -> reading B), which is left out.
 export function scenariosIn(entries, partners = {}) {
   const partnerIds = new Set(Object.values(partners));
   const ids = entries.map((e) => e.scenarioId).filter((id) => id && !partnerIds.has(id));
   return [...new Set(ids)];
 }
 
-// Part 85 (Habiba): codes whose log names no question at all (e.g. a child who
-// only opened Pip's Wardrobe). They have no row above, so the teacher view lists
-// them apart, to let the teacher delete them. Not counted as investigations.
+// Codes whose log names no question (e.g. only Pip's Wardrobe), listed apart so the teacher
+// can delete them. Not counted as investigations.
 export function codesWithoutQuestion(files, partners = {}) {
   return files.filter((file) => scenariosIn(file.entries, partners).length === 0).map((file) => file.code).sort();
 }
@@ -70,8 +65,8 @@ export function childRows(files, partners = {}) {
         evidenceCount: claim ? (claim.evidence || []).length : null,
         certainty: claim ? claim.certainty : null,
         certaintyReason: claim ? claim.certaintyReason : null,
-        // Where each answer came from (own / hint / hint-edited; null = no answer,
-        // or logged before Round 3). Only own and edited answers are the child's reasoning.
+        // Where each answer came from (own / hint / hint-edited; null = no answer).
+        // Only own and edited answers are the child's reasoning.
         graphTellSource: graph.tellSource,
         graphNotTellSource: graph.notTellSource,
         chanceReasonSource: chance.reasonSource,
@@ -94,9 +89,8 @@ export function childRows(files, partners = {}) {
 
 const average = (list) => (list.length ? round1(list.reduce((a, b) => a + b, 0) / list.length) : null);
 
-// The class at a glance: completion funnel, average minutes per phase, hints,
-// first-try rate on Number Lab puzzles, prediction error, how often children
-// changed their mind after seeing the data.
+// The class at a glance: completion, minutes per phase, hints, first-try rate on puzzles,
+// prediction error, and how often children changed their mind after seeing the data.
 export function classOverview(rows) {
   const funnel = {};
   const avgMinutes = {};

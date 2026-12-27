@@ -1,6 +1,4 @@
-// Layer 3: what the Data Hub seats and tally show (pure, tested in tests/tally.test.js).
-// Each answer gets one colour, the same on its seat and on its tally bar, so
-// a child sees "one answer -> one bar step" (UI guide, Collect motion).
+// What the Data Hub seats and tally show: each answer has one colour, on its seat and its tally bar.
 import { compareValues } from './stats.js';
 import { valueText, countText } from './charts.js';
 
@@ -35,10 +33,8 @@ export function seatLabels(keys) {
   return labels;
 }
 
-// The words on a tally bar, the same as on the charts: "Size 34" under it, "5
-// kids" on it. `plain`: two tallies side by side have little room, so they use
-// plain numbers (the title under the tally says what they are). No count until
-// someone has given that answer.
+// The words on a tally bar, as on the charts: "Size 34" under it, "5 kids" on it.
+// `plain`: two tallies side by side use plain numbers. No count until someone gives that answer.
 export function tallyWords(key, count, recipe, plain = false) {
   const shownCount = plain ? String(count) : countText(count);
   return {

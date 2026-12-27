@@ -1,5 +1,4 @@
-// Layer 3: checks that child-facing text is easy to read (Part 17, Grade 5 rule:
-// sentences of 12 words or fewer). Used by tests/content.test.js.
+// Checks that child-facing text is easy to read (sentences of 12 words or fewer); used by the tests.
 
 export const MAX_SENTENCE_WORDS = 12;
 
@@ -8,8 +7,7 @@ export function sentences(text) {
   return text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
 }
 
-// A word has at least one letter or digit, so emoji and dashes don't count,
-// and neither does an icon named as :name: (Part 54c, js/icon-text.js).
+// A word has at least one letter or digit, so emoji, dashes and icon names (:name:) don't count.
 export function wordCount(sentence) {
   return sentence.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token) && !/^:[a-z]+(-[a-z]+)*:$/.test(token)).length;
 }

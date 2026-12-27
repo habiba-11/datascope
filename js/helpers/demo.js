@@ -1,7 +1,4 @@
-// Layer 3: DEMO children for showing the teacher dashboard to Prof (Part 20).
-// They are made up, clearly labelled DEMO, kept in memory only (never saved
-// with the real imports), and NEVER exported (integrity rule: never invent
-// pilot results). Tested in Node (tests/thesis.test.js).
+// Made-up DEMO children for showing the teacher dashboard; kept in memory only and never exported.
 
 // Builds one demo child's log. `steps` lists the phases done, each with the
 // moments inside it.

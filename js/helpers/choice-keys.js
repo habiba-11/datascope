@@ -1,7 +1,5 @@
-// Layer 3: arrow keys in a group of choice cards (role="radiogroup").
-// Pure, so it is tested in Node (tests/choice-keys.test.js).
+// Arrow keys in a group of choice cards (role="radiogroup"): returns the new index, or null.
 // Right/Down = next, Left/Up = previous (wrapping round), Home/End = first/last.
-// Returns the new index, or null for any other key.
 export function nextIndex(key, index, count) {
   switch (key) {
     case 'ArrowRight':

@@ -1,15 +1,11 @@
-// Helper layer: read-aloud for the story (Part 44c, Round 4). The browser's
-// own voices are used (no sound files). They differ a lot between devices, so
-// we pick the clearest English voice there is: "Natural" / "Online" voices
-// first, then Google US / UK, then well-known good voices; robotic ones last.
-// Pure (no browser), so it is tested (tests/voice.test.js); js/voice.js speaks.
+// Picks the browser voice for each story speaker and prepares the words it says; js/voice.js speaks.
 
 // How each speaker sounds: Pip a little slower and lower, the class higher.
 export const VOICE_STYLE = {
   pip: { rate: 0.95, pitch: 0.9 },
   sara: { rate: 1, pitch: 1.15 },
   kids: { rate: 1.05, pitch: 1.3 },
-  // Part 68: a long, high "Hooray!", then quick and happy (higher than this, the voice gets weak).
+  // a long, high "Hooray!", then quick and happy (higher than this, the voice gets weak)
   hooray: { rate: 0.9, pitch: 1.65 },
   excited: { rate: 1.1, pitch: 1.65 },
 };
@@ -25,29 +21,23 @@ export function voiceScore({ name, lang }) {
   return score;
 }
 
-// Only English voices, the clearest first. (Part 66: the choice is again the
-// one from before Part 64a, because Habiba wants Pip's and the class's old voices.)
+// Only English voices, the clearest first.
 export function rankVoices(voices) {
   return voices.filter((v) => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
 }
 
-// How long to wait (ms): for the browser's list of voices; for a voice to start
-// before it is tried again (Chrome here needs 400 to 700); and between
-// stopping one line and starting the next.
+// How long to wait (ms): for the browser's list of voices, for a voice to start before it is
+// tried again, and between stopping one line and starting the next.
 export const VOICES_WAIT = 1000;
 export const START_WAIT = 2500;
 export const CANCEL_WAIT = 60;
 
-// Part 65: how long to wait for a line's own files before the browser's voice
-// speaks (ms), and the pause between the parts of a line (seconds).
-// 27 Dec 2026: 4000 (was 1500; one file took 2 s on the live site). A file
-// that is there plays at once; the wait matters only on slow internet.
+// How long to wait for a line's own voice files before the browser's voice speaks (ms),
+// and the pause between the parts of a line (seconds).
 export const FILES_WAIT = 4000;
 export const PART_PAUSE = 0.35;
 
-// Known voice names on Windows, Mac, iPad, Chromebook and in Chrome (6 Nov 2026:
-// a Windows laptop here had only George, Hazel and Susan, and the first lists
-// did not know them, so Pip got a female voice; now they are known).
+// Known female and male voice names on Windows, Mac, iPad, Chromebook and in Chrome.
 const FEMALE = /female|samantha|karen|serena|moira|tessa|ava|allison|zira|jenny|aria|libby|sonia|hazel|susan|catherine|linda|heera|emma|fiona|victoria|kate|michelle|natasha|clara|google us english|google uk english female/i;
 const MALE = /\bmale\b|daniel|guy|ryan|alex|fred|david|mark|george|james|richard|ravi|sean|oliver|thomas|arthur|william|christopher|eric|google uk english male/i;
 
@@ -63,9 +53,8 @@ export function pickVoice(ranked, who) {
   return female[1] || ranked[Math.min(2, ranked.length - 1)];
 }
 
-// The words as the voice should say them (the screen keeps the original):
-// "..." becomes a short pause, "!" is read calmly, and words in CAPITALS are
-// lowercase, because many voices spell them out letter by letter ("Y-O-U-R").
+// The words as the voice should say them: "..." is a short pause, "!" is read calmly,
+// and CAPITALS are lowercase (many voices spell them out letter by letter).
 export function speechText(text) {
   return text
     .replace(/\.\.\./g, ',')
@@ -73,10 +62,8 @@ export function speechText(text) {
     .replace(/\b[A-Z]{2,}\b/g, (word) => word.toLowerCase());
 }
 
-// Part 67 (30 Nov 2026, Habiba: "why does it take so long for each student to
-// answer?"): the parts of a line are said in one go, with a short pause (a
-// comma) between them. `starts`: where each part begins in the spoken words.
-// `excited`: the "!" stays, so the voice cheers.
+// The parts of a line are said in one go, with a comma between them.
+// `starts`: where each part begins; `excited`: the "!" stays, so the voice cheers.
 export function joinParts(texts, excited = false) {
   if (texts.length === 1) return { spoken: excited ? texts[0] : speechText(texts[0]), starts: [0] };
   const words = texts.map((text) => speechText(text).replace(/[.,!?\s]+$/, ''));
@@ -88,10 +75,8 @@ export function joinParts(texts, excited = false) {
 // to the next (ms), for voices that do not say which word they are at.
 export const PART_MS = 650;
 
-// Part 68 (30 Nov 2026, Habiba: "make their mouths stop moving once the voice
-// stops"): when a sound is really heard, as [from, to] in ms. A browser says
-// "ended" late (its voices have silence at the end, 0.2 to 0.7 s measured), and
-// there are pauses between sentences. `samples`: a sound, -1 to 1.
+// When a sound is really heard, as [from, to] in ms (a browser says "ended" late).
+// `samples`: a sound, -1 to 1.
 export function talkTimes(samples, rate, quiet = 0.02, pause = 130) {
   const step = Math.round(rate / 100); // 10 ms
   const times = [];

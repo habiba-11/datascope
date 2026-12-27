@@ -1,7 +1,5 @@
-// Layer 3: the words on "My journey" (f10 design, 4 Nov 2026), built from
-// buildJourney() and data/content/journey.json. Pure, tested in Node
-// (tests/journey-view.test.js). The page puts every line in with textContent,
-// because most of it is what the child typed.
+// The words on "My journey", built from buildJourney() and data/content/journey.json.
+// The page puts every line in with textContent, because most of it is what the child typed.
 import { CERTAINTY } from './certainty.js';
 import { shownTheory } from './chance.js';
 
@@ -59,7 +57,7 @@ export function stopLines(phase, p, { cardTitle, kind }) {
         lines.push(claimSentence(c));
         lines.push(`Proof: ${(c.evidence || []).join(', ')}`);
         lines.push(`How sure: ${certaintyLevel(c.certainty).word}. ${c.certaintyReason}`);
-        if (c.audience) lines.push(`For: ${c.audience}`); // cards from before 26 Oct 2026
+        if (c.audience) lines.push(`For: ${c.audience}`); // older cards
       }
       break;
     default:

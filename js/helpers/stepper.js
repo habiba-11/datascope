@@ -1,5 +1,4 @@
-// Layer 3: the mini stepper inside a task card (UI guide: "✓ Guess · 2 Sort · 3 Find").
-// Pure: it only says which steps are done, which one is now, and which come next.
+// The mini stepper inside a task card ("Guess · 2 Sort · 3 Find"): which steps are done, now and next.
 // Each state also has a word, so colour is never the only signal.
 
 const WORDS = { done: 'done', now: 'now', next: 'still to do' };

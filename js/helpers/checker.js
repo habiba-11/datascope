@@ -1,9 +1,8 @@
+// The question checker: the rules for a good survey question and their tips (Paper 28).
 const LEADING_WORDS = ['good', 'best', 'great', 'bad', 'worst', 'better', 'right', 'wrong', 'amazing', 'awful'];
-// A survey question begins with one of these (8 Nov 2026: replaces the list
-// of yes/no starters, which a typo could slip past).
+// A survey question begins with one of these.
 const OPEN_STARTERS = ['what', 'how', 'which', 'when', 'where', 'why', 'who'];
-// 8 Nov 2026 (Habiba: "how this week?" passed): a whole question has at least
-// 5 words and asks the person (you, your, we, our). Fix 2 also stays on its topic.
+// A whole question has at least 5 words and asks the person (you, your, we, our).
 const MIN_WORDS = 5;
 const PERSON_WORDS = ['you', 'your', 'yours', 'we', 'our', 'us'];
 
@@ -43,11 +42,8 @@ export function hasTimeframe(lower) {
   return TIME_PATTERNS.some((pattern) => pattern.test(lower));
 }
 
-// Every rule the question breaks, in this order, each with its tip in plain
-// Grade 5 words (Round 4, Part 45: the same words as the checklist).
-// Each: { id, tip }. An empty list means the question looks good.
-// `options.topicWords`: words about the scenario's topic (Fix 2 only); a word
-// counts if the question has it or a longer form of it ("sleep" in "sleeping").
+// Every rule the question breaks, in order, each as { id, tip } in Grade 5 words (empty = good).
+// `topicWords`: words about the scenario's topic; a longer form counts ("sleep" in "sleeping").
 export function questionProblems(question, { topicWords = null } = {}) {
   const problems = [];
   // Tablets often type a curly apostrophe, and children may type two spaces.
@@ -82,10 +78,7 @@ export function questionProblems(question, { topicWords = null } = {}) {
     problems.push({ id: 'when', tip: ":clock: When? Say a time, like 'this week' or 'last night'." });
   }
 
-  // 8 Nov 2026 (Habiba: "wdid you read well last night?" passed): the question
-  // must BEGIN with a question word, as the checklist says. Before, only a
-  // yes/no word at the start was caught, so a typo slipped through, and any
-  // question word later on ("Do you know what...") cancelled the warning.
+  // The question must BEGIN with a question word, so a typo cannot slip through.
   // A time phrase may come first: "Last night, how many hours...?"
   const clauseStarts = lower.split(',').map((part) => part.trim().split(' ')[0]);
   if (!clauseStarts.some((word) => OPEN_STARTERS.includes(word))) {
@@ -105,13 +98,10 @@ export function checkQuestion(question, options) {
   return questionProblems(question, options).map((p) => p.tip);
 }
 
-// The checklist the child sees turning green (Round 4, Part 45, Habiba: 4 ticks;
-// "not" joins the pushy words). A whole question (3 words) is not a tick: its
-// tip still shows first.
-// 8 Nov 2026 (Habiba: "more detailed and easier"): each tick has an icon, a
-// short title and one line that explains it with examples.
+// The checklist the child sees turning green: each tick has an icon, a short title
+// and one line with examples. A whole question is not a tick: its tip shows first.
 export const CHECKLIST = [
-  // 8 Nov 2026: first, does it make sense? Its line says what is missing.
+  // First, does it make sense? Its line says what is missing.
   {
     id: 'sense', icon: 'brain', label: 'It makes sense', rules: ['words', 'person', 'topic'],
     detail: "A whole question of 5 words or more, that asks 'you'.", // shown when it passes
@@ -135,10 +125,8 @@ export function questionChecklist(question, options = {}) {
   });
 }
 
-// The check to fix next (8 Nov 2026: the checklist marks it "Fix this
-// next"): the check of the first rule still broken, in the same order as the
-// tips. null when the question passes, or when the first problem has no check
-// (too few words: its tip is shown instead).
+// The check to fix next: the one of the first rule still broken (in the order of the tips).
+// null when the question passes, or when the first problem has no check (too few words).
 export function nextCheck(question, options) {
   const first = questionProblems(question, options)[0];
   if (!first) return null;

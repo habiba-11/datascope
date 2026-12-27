@@ -1,3 +1,4 @@
+// Chart.js settings and chart words for Graph Lab and the teacher view.
 import { compareValues } from './stats.js';
 
 const PALETTE = ['#FF7A6B', '#FFC531', '#38B6FF', '#4CC26B', '#8E7CFF'];
@@ -19,17 +20,15 @@ const COUNT_AXIS = 'Number of kids';
 // With more values than this (reading minutes: 11), "18 min" and "5 kids" would
 // run into each other. Those charts show plain numbers; the axis titles say what they are.
 const CROWDED_LABELS = 7;
-// Prof's comment 2: all chart text is large, bold and dark.
+// All chart text is large, bold and dark.
 const CHART_FONT = { size: 18, weight: 'bold', family: 'Nunito, sans-serif' };
 const CHART_TEXT_COLOUR = '#17324D';
-// One outline for every bar, slice and dot, the same as the app's cards
-// (--border-width in css/theme.css). Part 71 (20 Dec 2026, UI/UX experts):
-// the outlines were 2 or 3 px, and the bars had none along the bottom.
+// One outline for every bar, slice and dot, the same as the app's cards.
 export const CHART_OUTLINE = 3;
 const LINE_COLOUR = '#0E7CC7'; // darker than the bars' blue, so the line stands out on white
 const LINE_FILL = 'rgba(56, 182, 255, 0.18)';
-// f13 (4 Nov 2026): number answers are blue, and the ONE tallest bar or point is
-// gold (the read-out says "tallest" in words too, so colour is not the only signal).
+// Number answers are blue and the ONE tallest bar or point is gold
+// (the read-out also says "tallest", so colour is not the only signal).
 const BLUE = '#38B6FF';
 const GOLD = '#FFC531';
 // A pie's counts sit this far outside the slice, one 18px line each.
@@ -66,10 +65,8 @@ export function directLabelText(count, { kids = false } = {}) {
   return kids ? countText(count) : count;
 }
 
-// Where a pie's counts go: just outside the middle of each slice, the way
-// Habiba's reference picture does it; the names are in the key beside the pie.
-// Counts on the same side are moved up or down just enough never to overlap,
-// and they stay between 0 and `height`.
+// Where a pie's counts go: just outside the middle of each slice (the names are in the key).
+// Counts on the same side move up or down so they never overlap, and stay between 0 and `height`.
 export function pieCountLabels(slices, height) {
   const labels = slices.map((slice) => {
     const middle = (slice.startAngle + slice.endAngle) / 2;
@@ -222,9 +219,8 @@ export function lineFits(labels) {
 
 const greatestDivisor = (a, b) => (b === 0 ? a : greatestDivisor(b, a % b));
 
-// The points of a line chart on a true number line. Values nobody chose count
-// as 0, so a gap really shows (nobody slept 4, 5 or 6 hours). It steps by the
-// answers' own step: Class B answers in 5s, so 6 to 9 minutes are not false dips.
+// The points of a line chart on a true number line. Values nobody chose count as 0, so a gap shows.
+// It steps by the answers' own step (Class B answers in 5s).
 export function linePoints(labels, data) {
   const chosen = labels.filter((_, i) => data[i] > 0);
   const step = chosen.reduce((gap, value, i) => (i === 0 ? gap : greatestDivisor(gap, value - chosen[i - 1])), 0) || 1;
@@ -239,10 +235,9 @@ export function linePoints(labels, data) {
   return points;
 }
 
-const MAX_DOT = 14; // f13: big dots, one per kid
-// How big a dot can be: at most 14px, and never wider than the gap between two
-// neighbouring values on the x-axis (or the height of one stack step), so the
-// dots never overlap. Chart.js asks again when the chart is resized.
+const MAX_DOT = 14; // big dots, one per kid
+// How big a dot can be: at most 14px, and never wider than the gap between two values
+// (or one stack step), so dots never overlap. Chart.js asks again on resize.
 export function dotSize(pixelsPerStep) {
   return Math.max(3, Math.min(MAX_DOT, Math.floor(pixelsPerStep / 2) - 1));
 }
@@ -255,9 +250,8 @@ function dotRadius({ chart }) {
   return dotSize(Math.min(across, up));
 }
 
-// The x-axis of a dot plot or line chart. Numbers get a number line from the
-// first to the last label (so two compared classes share the same line). Text
-// answers (e.g. playground games) get one column per category instead.
+// The x-axis of a dot plot or line chart: a number line for numbers (two classes share it),
+// one column per answer for words (e.g. playground games).
 function dotXAxis(labels, title, shownValue) {
   if (typeof labels[0] === 'string') {
     return { type: 'category', labels, offset: true, title, ticks: bigTicks({ autoSkip: false }) };
@@ -275,8 +269,8 @@ function dotXAxis(labels, title, shownValue) {
 const bigTicks = (extra = {}) => ({ font: CHART_FONT, color: CHART_TEXT_COLOUR, ...extra });
 const axisTitle = (text) => ({ display: true, text, font: CHART_FONT, color: CHART_TEXT_COLOUR });
 
-// A pie, like Habiba's reference picture: counts outside the slices, and a key
-// with the names beside it. Answers nobody chose get no slice and no key row.
+// A pie: counts outside the slices and a key with the names beside it.
+// Answers nobody chose get no slice and no key row.
 function makePieConfig(labels, data, recipe) {
   const shown = labels.map((_, i) => i).filter((i) => data[i] > 0);
   return {
@@ -312,24 +306,16 @@ function makePieConfig(labels, data, recipe) {
   };
 }
 
-// How each kind of graph comes in (10 Nov 2026, Habiba: "movement when I open
-// them"). Bars grow up one after another; a line's points rise left to right;
-// a pie spins open; the dots drop in and bounce, one by one. The number labels
-// follow their bar or dot. Graph Lab uses none of this with reduced motion.
-// Returns options to add to a Chart.js config (Chart.js 4).
-// Bars and the pie are slower and springier since 10 Nov 2026 (Habiba: "not
-// moving": they were too quick to notice next to the bouncing dots).
+// How each kind of graph comes in: bars grow one after another, a line's points rise,
+// the pie pops open, dots drop in. Returns Chart.js options; not used with reduced motion.
 export const ENTRANCE_STEP_MS = { bar: 170, line: 150, dot: 70 };
 
-// `startMs`: wait before starting (the first graph waits until the room is on
-// screen, 10 Nov 2026: Habiba saw no bars growing; they grew while the room
-// was still fading in).
+// `startMs`: wait before starting, so the first graph grows once the room is on screen.
 export function chartEntrance(type, startMs = 0) {
   // Each bar / point / dot starts a little after the one before it.
   const oneByOne = (ms) => (ctx) => (ctx.type === 'data' && ctx.mode === 'default' ? startMs + ctx.dataIndex * ms : 0);
   if (type === 'pie') {
-    // Habiba (10 Nov 2026) did not like the slow spin: the pie pops open from
-    // the middle with a small bounce, quickly.
+    // The pie pops open from the middle with a small bounce.
     return { animation: { animateRotate: false, animateScale: true, duration: 700, easing: 'easeOutBack', delay: oneByOne(0) } };
   }
   if (type === 'dot') {
@@ -486,9 +472,7 @@ export function makeChartConfig(type, labels, data, recipe, yMax) {
   };
 }
 
-// Part 48 (Round 4 pilot: the big chart cards looked like answers): the small
-// counter beside the "Pick a graph to draw" toolbar. Trying graphs is
-// exploring, never a race, so it only counts (no timer, no stars).
+// The small counter beside the "Pick a graph to draw" toolbar. It only counts (no timer, no stars).
 export function triedText(tried, total = 4) {
   return `Graphs tried: ${tried} of ${total}`;
 }

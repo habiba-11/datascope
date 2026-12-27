@@ -1,10 +1,5 @@
-// Layer 3: the instant feedback card at the end of each phase (Part 16).
-// Pure: it gets `facts` (what the child did) and returns the card's content.
-// Tested in Node (tests/feedback.test.js).
-//
-// Stars count REASONING moves (a reason written, a number used as proof,
-// a second graph tried, a mind changed by data). Never speed, never
-// first-try perfection, and using a hint never costs a star.
+// The feedback card at the end of each phase. Stars count reasoning moves, never speed,
+// and using a hint never costs a star.
 
 // Number of words in a text the child typed.
 export function countWords(text = '') {
@@ -27,8 +22,7 @@ const RULES = {
     learned: 'A good question is clear, fair and says when.',
   }),
 
-  // facts: { guessText }. Predicting before looking IS this phase's reasoning
-  // (Part 50: Plan is a PREDICTION; Number Lab makes an ESTIMATE).
+  // facts: { guessText }. Predicting before looking is this phase's reasoning.
   plan: (f) => ({
     stars: 3,
     wins: [`You predicted ${f.guessText} before looking.`, 'Predict first, then check. Just like scientists!'],
@@ -81,8 +75,7 @@ const RULES = {
   number: (f) => {
     const isWords = Array.isArray(f.mode) && f.mean === undefined;
     const close = isWords ? f.mode.includes(f.guess) : Math.abs(f.guess - f.mean) <= 1;
-    // Part 50: an ESTIMATE of the mean, or (games) the Plan PREDICTION checked.
-    // Part 51: the games card never talks about numbers.
+    // An estimate of the mean, or (games) the Plan prediction checked; the games card never talks about numbers.
     let guessWin = close ? `Your estimate ${f.guess} was close to the mean ${f.mean}!` : `You estimated ${f.guess}. The mean was ${f.mean}.`;
     if (isWords) guessWin = close ? `You predicted ${f.guess}. That is the mode!` : `You predicted ${f.guess}. The mode was ${f.mode.join(' and ')}.`;
     return {
@@ -115,9 +108,8 @@ const RULES = {
     };
   },
 
-  // facts: { evidenceCount, evidenceOptions, certaintyReasonWords, teaches }
-  // evidenceOptions = how many proof chips there were. Games (words) have only
-  // one, the mode, so picking it is full proof (Habiba, 4 Nov 2026).
+  // facts: { evidenceCount, evidenceOptions, certaintyReasonWords, teaches }. Games have one proof chip
+  // (the mode), so picking it is full proof.
   conclude: (f) => {
     const onlyMode = f.evidenceOptions === 1;
     const enoughProof = onlyMode ? f.evidenceCount >= 1 : f.evidenceCount >= 2;
@@ -148,8 +140,8 @@ export const STAR_WORDS = { 3: 'Great thinking!', 2: 'Good thinking!', 1: 'Nice 
 
 // Where "Your work" came from, as the small chip on the card says it.
 export const SOURCE_CHIPS = {
-  own: ':pencil: your own words', // :name: = icon (Part 54d)
-  choice: 'your own choice', // no icon (Habiba, 10 Nov 2026)
+  own: ':pencil: your own words', // :name: = icon
+  choice: 'your own choice', // no icon
   hint: ':bulb: a hint',
   'hint-edited': ':bulb: a hint you changed',
   mixed: ':pencil::bulb: your words and a hint',
@@ -164,9 +156,8 @@ export function combineSources(sources) {
   return 'mixed';
 }
 
-// "Your work": the child's own answer in this phase, shown back to them (f7b
-// design), or null when the phase has none. `source` may be null for an
-// answer logged before Round 3 (then no chip). Shown with textContent only.
+// "Your work": the child's own answer in this phase, shown back to them, or null.
+// `source` may be null for an old entry (then no chip). Shown with textContent only.
 const YOUR_WORK = {
   ask: (f) => {
     if (f.ownQuestion) return { label: 'Your question', text: f.ownQuestion, source: 'own' };

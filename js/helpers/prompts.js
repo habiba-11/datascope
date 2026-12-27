@@ -1,20 +1,11 @@
-// Layer 3: the prompt engine. Gentle hints and sentence starters for the
-// open questions (architecture row 8: guided prompts and "I think ___ because ___").
+// The prompt engine: hints and sentence starters for the open questions ("I think ___ because ___").
 import { logEvent } from './log.js';
 import { appendAnswer, answerSource } from './suggestions.js';
 
 import { setIconText, withoutIcons } from '../icon-text.js';
 
-// Tips, one per tap (Question Studio's fix-its: fixing the question is the skill
-// itself, so those hints stay words to read). The button and its list are kept
-// apart: the button goes into the action bar, the hints appear in the task card.
-// `key` names the question in the log. A hint can also be { text, answer, box }:
-// then `answer` shows as a chip the child can tap to put it in `box` (the last
-// fix-it hint, Habiba, 4 Nov 2026). It replaces the box's text (the flawed
-// question) and is logged as hint-picked, so the thesis data knows.
-// A hint can also be { text, answer, onPick, id } (Number Lab's Build it, Habiba
-// 6 Nov 2026): then tapping the chip runs onPick (e.g. fills 5 boxes) and is
-// logged as hint-picked with that id.
+// Tips, one per tap. The button goes into the action bar, the hints into the task card.
+// A hint can also be { text, answer, box } or { text, answer, onPick, id }: its chip fills the box, logged as hint-picked.
 function answerChip(key, room, { answer, box, onPick, id = 'fix' }) {
   const chip = document.createElement('button');
   chip.type = 'button';
@@ -34,9 +25,7 @@ function answerChip(key, room, { answer, box, onPick, id = 'fix' }) {
   return chip;
 }
 
-// 18 Nov 2026 (Habiba): a tap that GIVES the answer (a hint with `answer`:
-// Fix 2's last idea, Build it's "fill it in for me") is not called a hint:
-// the button then says "Show me an example". A tip stays "Need a hint?".
+// A hint that GIVES the answer is called "Show me an example"; a tip stays "Need a hint?".
 function labelFor(hint, tipLabel) {
   return hint && hint.answer ? 'Show me an example' : tipLabel;
 }
@@ -45,7 +34,7 @@ export function createHint(key, room, hints) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn hint-btn';
-  setIconText(button, 'bulb', labelFor(hints[0], 'Need a hint?'), true); // a hint: may move (Part 52e)
+  setIconText(button, 'bulb', labelFor(hints[0], 'Need a hint?'), true); // a hint: may move
 
   const list = document.createElement('ul');
   list.className = 'hint-list';
@@ -58,7 +47,7 @@ export function createHint(key, room, hints) {
     shown += 1;
 
     const item = document.createElement('li');
-    item.textContent = withoutIcons(hint.text || hint); // words only (Habiba, 11 Nov 2026)
+    item.textContent = withoutIcons(hint.text || hint); // words only
     if (hint.answer) item.append(answerChip(key, room, hint));
     list.append(item);
     logEvent(room, 'hint', { prompt: key, hintNumber: shown });
@@ -75,25 +64,15 @@ export function createHint(key, room, hints) {
 // How far (px) a finger must move before a tap becomes a drag.
 const DRAG_START = 8;
 
-// Hints that give answers (Prof's comment 3). The first tap on the button shows
-// the suggested answers. A child can tap one, or drag it into `box`, then change
-// it, or write their own. `suggestions`: [{ id, text }] (helpers/suggestions.js).
-// All text goes in with textContent. Returns { button, list, open, answerFields }:
-// open() shows the answers (a room with one button for two boxes calls it), and
-// answerFields() is what to log with the answer (where it came from).
-// `options.line` (8 Nov 2026, Habiba: "not clear this hint is for the second
-// line"): the words that start the box's line, e.g. "because". The help line
-// names it, and each answer starts with it, faded (it is not put in the box).
-// 16 Nov 2026 (Habiba): this button GIVES answers, so it says so: "Show me
-// examples" (the tips of createHint above stay "Need a hint?"). The log still
-// calls both "hint" (no field renamed).
+// Hints that give answers: the first tap shows suggested answers to tap or drag into `box`.
+// Returns { button, list, open, answerFields }; `options.line` is the words that start the box's line.
 export const EXAMPLES_LABEL = 'Show me examples';
 
 export function createAnswerHint(key, room, suggestions, box, { line = '' } = {}) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn hint-btn';
-  setIconText(button, 'bulb', EXAMPLES_LABEL, true); // a helper: may move (Part 52e)
+  setIconText(button, 'bulb', EXAMPLES_LABEL, true); // a helper: may move
 
   const list = document.createElement('ul');
   list.className = 'hint-list suggestion-list';
@@ -178,11 +157,9 @@ export function createAnswerHint(key, room, suggestions, box, { line = '' } = {}
     if (chips.length) return; // already open
     const help = document.createElement('li');
     help.className = 'suggestion-help';
-    // 11 Nov 2026 (Habiba): one short line for every hint list, no hand icon
-    // (was: 'These finish your "I think …" line.' for the Evidence Board).
     help.textContent = 'Tap one, or drag it into the box. You can change the words.';
     list.replaceChildren(help, ...suggestions.map(chipItem));
-    // Part 60e: answers already used before a page change stay used.
+    // Answers already used before a page change stay used.
     chips.forEach((chip, i) => { if (tapped.includes(suggestions[i].text)) chip.disabled = true; });
     logEvent(room, 'hint', { prompt: key, hintNumber: 1 });
     setIconText(button, 'bulb', 'Examples are below');
@@ -204,8 +181,8 @@ export function createAnswerHint(key, room, suggestions, box, { line = '' } = {}
     return fields;
   }
 
-  // Part 60e: the room saves which answers came from this hint, and gives them
-  // back when the child returns, so a hint answer is not logged as "own" later.
+  // The room saves which answers came from this hint and gives them back on return,
+  // so a hint answer is never logged as "own" later.
   const tappedAnswers = () => [...tapped];
   function restoreTapped(list = []) {
     tapped = [...list];

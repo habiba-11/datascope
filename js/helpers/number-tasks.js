@@ -1,6 +1,5 @@
-// Layer 3: the rules behind Number Lab's tasks (Part 17b). Pure, so they can
-// be tested in Node (tests/number-tasks.test.js). Every answer is worked out
-// here with stats.js, never written into the content files.
+// The rules behind Number Lab's tasks. Every answer is worked out with stats.js,
+// never written into the content files.
 import { mean, median, mode, range, compareValues, formatMean } from './stats.js';
 
 // What kind of Number Lab a scenario gets:
@@ -29,16 +28,15 @@ export function buildTarget(values) {
   return Math.round(mean(values));
 }
 
-// "Build it": a small worked example beside the question (Prof's comment 5). It
-// shows the fair-share idea: 5 of the same number, then one down and one up, so
-// the total and the mean stay the same. Its mean is never the child's target.
+// "Build it": a small worked example beside the question: 5 of the same number, then one down
+// and one up, so the mean stays the same. Its mean is never the child's target.
 export function buildExample(target) {
   const exampleMean = target === 4 ? 5 : 4;
   const start = [1, 2, 3, 4, 5].map(() => exampleMean);
   const moved = [exampleMean - 1, exampleMean + 1, exampleMean, exampleMean, exampleMean];
   const total = moved.reduce((sum, n) => sum + n, 0);
   const shownMean = mean(moved);
-  // 3 steps, each with its sum written out (4 Nov 2026: clearer for the child).
+  // 3 steps, each with its sum written out.
   return {
     mean: shownMean,
     start,
@@ -114,9 +112,7 @@ export function classStats(kind, values, valuesB = null) {
   return stats;
 }
 
-// Round 4 (Habiba, 6 Nov 2026): "Which spreads out more?" shows a reminder of
-// each class's data next to the question, because a child may have forgotten
-// them. Lowest, highest, mean and range, from the real answers (stats.js).
+// "Which spreads out more?" shows each class's lowest, highest, mean and range beside the question.
 export function rangeSummary(values) {
   const low = Math.min(...values);
   const high = Math.max(...values);

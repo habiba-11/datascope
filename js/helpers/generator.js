@@ -1,3 +1,4 @@
+// The seeded generator: builds a pretend class's answers from a recipe and a seed, and checks them against the recipe.
 import { mean, median, mode, range, formatMean } from './stats.js';
 
 const MAX_ATTEMPTS = 2000;

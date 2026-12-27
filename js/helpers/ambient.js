@@ -1,33 +1,19 @@
-// Helper layer: the living background (Part 43a, Round 4 pilot feedback:
-// "it looks boring"). This file only PLANS what moves, where and how slowly;
-// js/ambient.js draws it and css/ambient.css moves it. No DOM here, so the
-// rules below are tested (tests/ambient.test.js).
-//
-// Habiba's choice (6 Nov 2026): only clouds drifting, plus each room's own
-// shapes in the side margins (no birds, sun, flowers or butterfly).
-//
-// Rules (Habiba's Round 4 limits):
-// - Only transform and opacity move, behind the card (never over a question or a button).
-// - Nothing that blinks (changes opacity) is faster than one cycle per second
-//   (the limit is "no flashing faster than 3 times a second").
-// - The room's shapes stay in the side margins (left of 12vw or right of 88vw).
-// - At most MAX_MOVERS moving things, so it stays fast on a school laptop.
+// Plans the moving background (clouds and each room's shapes); js/ambient.js draws it.
+// Only transform and opacity move, nothing blinks faster than once a second, at most MAX_MOVERS move.
 
 export const MAX_MOVERS = 14;
 export const MIN_BLINK_SECONDS = 1;
 
-// Clouds drift from left to right in a loop. `top` in px from the top of the
-// screen, `scale` its size, `seconds` one crossing, `delay` negative so each
-// starts part-way across, `restX` where it rests with reduced motion (vw).
+// Clouds drift left to right in a loop. `delay` is negative so each starts part-way across;
+// `restX` is where it rests with reduced motion (vw).
 const CLOUDS = [
   { top: 6, scale: 1, seconds: 62, delay: -10, restX: 30 },
   { top: 150, scale: 0.7, seconds: 88, delay: -44, restX: 2 },
   { top: 64, scale: 0.5, seconds: 120, delay: -90, restX: 80 },
 ];
 
-// Each room's shapes: small pictures of what the room is about, in its colour.
-// `motion`: 'float' (bobs and tilts), 'spin' (turns slowly) or 'twinkle' (stars).
-// Number Lab shows plain shapes, never digits: the games scenario visits it too.
+// Each room's shapes, in its colour. `motion`: 'float', 'spin' or 'twinkle'.
+// Number Lab shows plain shapes, never digits, because the games scenario visits it too.
 export const ROOM_SHAPES = {
   ask: { colour: 'ask', shapes: ['question', 'speech', 'exclaim', 'magnifier'] },
   plan: { colour: 'plan', shapes: ['bulb', 'pin', 'question', 'star'] },
@@ -43,9 +29,8 @@ export const ROOM_SHAPES = {
 const SPINNERS = new Set(['circle', 'triangle', 'square', 'diamond', 'spinner', 'coin', 'die']);
 const TWINKLERS = new Set(['star']);
 
-// Where the shapes sit, at different heights and sizes (px), each with its own
-// speed, so they never move in step. The bottom of the left margin belongs to
-// Pip (Part 43c, js/pip-stand.js), so the left shapes stay above PIP_TOP_VH.
+// Where the shapes sit, each with its own speed so they never move in step.
+// The bottom of the left margin belongs to Pip, so the left shapes stay above PIP_TOP_VH.
 export const PIP_TOP_VH = 56;
 const SPOTS = [
   { x: 4, y: 24, size: 30, seconds: 4.2, delay: 0 },

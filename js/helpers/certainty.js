@@ -1,6 +1,4 @@
-// Layer 3: the certainty scale, shared by Chance Lab and Evidence Board.
-// The five words come from Papers 12, 13 and 19 (impossible to certain);
-// the gloss under each word is for 10-year-olds.
+// The certainty scale (impossible to certain, Papers 12, 13 and 19), for Chance Lab and Evidence Board.
 export const CERTAINTY = [
   { value: 'impossible', word: 'Impossible', gloss: "can't happen" },
   { value: 'unlikely', word: 'Unlikely', gloss: 'probably not' },

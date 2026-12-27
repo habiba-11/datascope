@@ -1,9 +1,5 @@
-// Layer 3 (Part 58a, 10 Nov 2026): Pip's Wardrobe, the rules. Pure functions
-// (no page), so they are tested in Node (tests/wardrobe.test.js).
-// Items are unlocked by good reasoning (badges) or by finishing a step, never
-// by speed, points or a shop. Using a hint never blocks an item: the badges
-// already count hint answers (see js/helpers/badges.js).
-// An outfit is { slot: itemId }, at most one item per slot.
+// The rules of Pip's Wardrobe: items open with reasoning badges or finished steps, never speed,
+// points or a shop. An outfit is { slot: itemId }, at most one item per slot.
 
 // The slots, drawn back to front on Pip (js/pip.js), with the tab names.
 export const SLOTS = [
@@ -18,9 +14,8 @@ export const SLOT_NAMES = SLOTS.map((s) => s.slot);
 // What Pip wears before a child changes anything: Pip as children know him.
 export const DEFAULT_OUTFIT = Object.freeze({ head: 'explorer', held: 'magnifier' });
 
-// The steps a child has finished in ANY investigation. `progress` is
-// { scenarioId: ['ask', 'plan', ...] } (save.js getAllProgress). Explore is
-// finished when Graph Lab, Number Lab and Chance Lab are all done for one question.
+// The steps a child has finished in ANY investigation. Explore is finished when Graph Lab,
+// Number Lab and Chance Lab are all done for one question.
 export function finishedSteps(progress) {
   const steps = new Set();
   for (const done of Object.values(progress || {})) {
@@ -92,5 +87,5 @@ export function outfitChanges(before, after) {
     .map((slot) => ({ slot, itemId: after[slot] || null }));
 }
 
-// The tabs on the Wardrobe screen, in Habiba's order (not the drawing order).
+// The tabs on the Wardrobe screen, in display order (not the drawing order).
 export const TABS = ['head', 'face', 'neck', 'back', 'held'].map((slot) => SLOTS.find((s) => s.slot === slot));

@@ -1,6 +1,4 @@
-// Layer 3: the rules behind the "sort the cards" puzzle (Part 21c). The child
-// puts Mia's numbers in order to find the median themselves. Pure, tested in
-// Node (tests/sort-cards.test.js).
+// The rules of the "sort the cards" puzzle: the child puts Mia's numbers in order to find the median.
 
 // A new list with the item at `from` moved to `to` (the others shift along).
 export function moveItem(list, from, to) {

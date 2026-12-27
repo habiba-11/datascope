@@ -1,8 +1,5 @@
-// Helper layer: realistic fireworks (Round 4, Habiba 6 Nov 2026: "more
-// realistic, less cartoonish"). A rocket rises, then bursts into sparks that
-// fly out, slow down in the air, droop with gravity and fade, with some gold
-// glitter. Only the physics is here (no DOM), so it is tested
-// (tests/fireworks.test.js); js/fireworks.js draws it on a canvas.
+// The physics of the fireworks: a rocket rises and bursts into sparks that slow down,
+// droop and fade, with some gold glitter. js/fireworks.js draws them.
 
 export const RISE_SECONDS = 0.6; // the rocket climbs, then bursts (the sound's boom is timed to this)
 export const GRAVITY = 150; // px per second², pulls the sparks down

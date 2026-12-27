@@ -1,5 +1,4 @@
-// Layer 3: the reasoning log, a "diary of thinking moments" (architecture section 7).
-// Every entry carries only the anonymous explorer code, never a name.
+// The reasoning log: every thinking moment, saved under the anonymous explorer code only.
 import { getExplorerCode, addLogEntry, getLogEntries } from '../storage/save.js';
 
 // The kinds of moments we record.
@@ -14,7 +13,7 @@ export const EVENT_TYPES = [
   'hint-picked',  // the child tapped or dragged a suggested answer into a box (prompt, suggestionId, how)
   'reflection',   // what a graph tells / does NOT tell
   'claim',        // the final Evidence Board claim
-  'teacher-tag',  // a misconception the teacher tagged (teacher view; removed in Part 83, kept so old entries still read)
+  'teacher-tag',  // a misconception the teacher tagged (no longer made; old entries still read)
   'popup-seen',   // a phase's summary was shown (auto: the pop-up by itself; via: 'tab' from About this room)
   'phase-start',  // the child entered a phase not yet done (time per phase = first start to complete)
   'phase-complete', // the child finished a phase (logged once per code + scenario)
@@ -25,28 +24,25 @@ export const EVENT_TYPES = [
   'cards-sorted', // Number Lab: the child put Mia's numbers in order (the card sort); centre = the median
   'badge-earned', // a badge patch was earned and shown (badgeId, phase; backfill: found in an older log)
   'build-varied', // Number Lab: after 8, 8, 8, 8, 8 the child also made different numbers with the same mean
-  // Round 4 (pilot feedback, 5 Nov 2026): new events only, no field renamed.
-  'mission-seen', // Part 42a: Pip's Mission card was shown after picking a scenario (scenarioId)
-  'idle-help-shown', // Part 43e: no tap for 10 s, Pip offered help (screen, hintButton: a Hint button was there)
-  'idle-help-taken', // Part 43e: the child tapped Pip's "Yes, help me!" (screen)
-  'fixit-choice', // Part 45: Fix 1 "Which question is better?" (scenarioId, picked A or B, correct, tries)
-  'bonus-seen', // Part 46: the bonus step "Write your OWN question" was shown (scenarioId)
-  'bonus-choice', // Part 46: the child tried the bonus or skipped it (scenarioId, taken: true or false)
-  'reallife-sorted', // 8 Nov 2026: Number Lab real life, the child tapped "Put them in order" before finding the centre (scenarioId)
-  'tray-intro-seen', // Part 47b: Pip pointed at a helper (phase, helper: hint, recap or findings; auto: first time, or asked again)
-  'wardrobe-opened', // Part 58b: Pip's Wardrobe was opened (room 'wardrobe'; just for fun, NOT reasoning data)
-  'outfit-changed', // Part 58b: one slot of Pip's outfit changed (slot, itemId; null = taken off; NOT reasoning data)
-  'still-to-find-seen', // Part 64c: before a new investigation, what is not found yet was shown (badges, things; NOT reasoning data)
-  // Part 71 (UI/UX expert focus group, 20 Dec 2026): new events only, no field renamed.
+  'mission-seen', // Pip's Mission card was shown after picking a scenario (scenarioId)
+  'idle-help-shown', // no tap for 10 s, Pip offered help (screen, hintButton: a Hint button was there)
+  'idle-help-taken', // the child tapped Pip's "Yes, help me!" (screen)
+  'fixit-choice', // Fix 1 "Which question is better?" (scenarioId, picked A or B, correct, tries)
+  'bonus-seen', // the bonus step "Write your OWN question" was shown (scenarioId)
+  'bonus-choice', // the child tried the bonus or skipped it (scenarioId, taken: true or false)
+  'reallife-sorted', // Number Lab real life: the child tapped "Put them in order" before finding the centre (scenarioId)
+  'tray-intro-seen', // Pip pointed at a helper (phase, helper: hint, recap or findings; auto: first time, or asked again)
+  'wardrobe-opened', // Pip's Wardrobe was opened (room 'wardrobe'; just for fun, NOT reasoning data)
+  'outfit-changed', // one slot of Pip's outfit changed (slot, itemId; null = taken off; NOT reasoning data)
+  'still-to-find-seen', // before a new investigation, what is not found yet was shown (badges, things; NOT reasoning data)
   'try-once', // Chance Lab "Try once": one single go before the many tests (device, outcome: the one we track, landed, tryNumber)
   'outcomes-explored', // Chance Lab: the child chose to see the other outcomes (device, step: 'once' or 'many')
 ];
 
 export const TASK_RESULTS = ['correct', 'after-hint', 'incorrect'];
 
-// Codes look like "OWL-07": capital letters, digits and dashes, 3 to 10
-// characters, with at least one letter AND one digit. Needing a digit
-// stops a child from typing their real name by mistake.
+// Codes look like "OWL-07": capitals, digits and dashes, 3 to 10 characters, with a letter AND a digit.
+// Needing a digit stops a child from typing their real name by mistake.
 export function normalizeCode(text) {
   return text.trim().toUpperCase().replace(/\s+/g, '');
 }
@@ -67,9 +63,8 @@ export function makeEntry(code, room, type, details = {}, now = new Date()) {
   return { code, time: now.toISOString(), room, type, ...details };
 }
 
-// A random id like "3f2b...-...", so each moment can be sent to the online
-// database once and never twice (Part 22). crypto.randomUUID only works on
-// https or localhost, so there is a fallback that works everywhere.
+// A random id, so each moment is sent to the database once and never twice.
+// crypto.randomUUID only works on https or localhost, so there is a fallback.
 export function newId() {
   if (globalThis.crypto && crypto.randomUUID) return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16));
@@ -94,9 +89,7 @@ export function readLog() {
   return getLogEntries();
 }
 
-// The result of a meaning task (architecture section 7):
-// solved first time = correct, solved after wrong tries (each one shows a
-// hint) = after-hint, left without solving = incorrect.
+// The result of a meaning task: correct (first time), after-hint (after wrong tries), or incorrect.
 export function meaningTaskResult(wrongTries, solved) {
   if (!solved) return 'incorrect';
   return wrongTries === 0 ? 'correct' : 'after-hint';
@@ -105,10 +98,8 @@ export function meaningTaskResult(wrongTries, solved) {
 // Tasks the child started (at least one wrong try) but has not solved yet.
 const unsolvedTasks = new Set();
 
-// Follows one meaning task. Call wrong() after each wrong answer and
-// solved() when it is right. The result is logged only once.
-// `extra` is logged with it too (e.g. { scenarioId }); solved() can add more
-// that is only known at the end (e.g. { allSame }).
+// Follows one meaning task: call wrong() after each wrong answer and solved() when it is right.
+// The result is logged once, with `extra` (solved() can add more).
 export function trackMeaningTask(room, task, extra = {}) {
   let wrongTries = 0;
   let done = false;

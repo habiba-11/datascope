@@ -1,12 +1,7 @@
-// Helper layer: what Pip says and does (Part 43c, Round 4 pilot feedback:
-// Pip should be bigger, alive and talk). The words are in
-// data/content/pip-lines.json so Habiba can edit them. No DOM here, so it is
-// tested (tests/pip-lines.test.js).
+// What Pip says and does. The words are in data/content/pip-lines.json.
 
-// Each event: Pip's move, and the sound that goes with the line. `sound: null`
-// means the moment already has its own sound (the chime for a right answer,
-// the badge stamp, the fireworks), so Pip adds none: the same moment always
-// sounds the same, and two sounds never pile up.
+// Each event: Pip's move and the sound of the line. `sound: null` means the moment has its own
+// sound already (chime, stamp, fireworks), so two sounds never pile up.
 export const PIP_EVENTS = {
   roomOpen: { move: 'wave', sound: 'hoot' },
   correct: { move: 'jump', sound: null },
@@ -14,12 +9,11 @@ export const PIP_EVENTS = {
   badge: { move: 'cheer', sound: null },
   phaseDone: { move: 'dance', sound: null },
   hint: { move: 'wink', sound: 'wink' },
-  // Part 43e: the child has not tapped for a while; Pip wiggles and offers help.
+  // The child has not tapped for a while: Pip wiggles and offers help.
   idle: { move: 'wiggle', sound: 'hoot' },
-  // 8 Nov 2026 (Habiba): no Hint on this screen, so Pip only encourages and
-  // never says "need help?" (there is no help button to offer).
+  // No Hint on this screen, so Pip only encourages (there is no help button to offer).
   idleCalm: { move: 'wiggle', sound: 'hoot' },
-  // Part 47b: the first time a helper appears in a room, Pip points at it.
+  // The first time a helper appears in a room, Pip points at it.
   tray: { move: 'wave', sound: null },
 };
 
@@ -53,8 +47,7 @@ export function idleGap(random = Math.random) {
   return Math.round((min + random() * (max - min)) * 1000);
 }
 
-// Part 43e: idle help (Habiba: after 10 seconds, at most once per screen).
-// Never a countdown and never a penalty: Pip only offers help.
+// Idle help after 10 seconds, at most once per screen. Never a countdown or a penalty.
 export const IDLE_HELP_SECONDS = 10;
 
 // One name per screen: the page and the step the child is on.
@@ -67,10 +60,8 @@ export function shouldOfferHelp(screen, offered) {
   return !offered.has(screen);
 }
 
-// A reaction to a tap (a right answer, a try again, a hint, the pointer line)
-// only makes sense at that moment. If it waited in Pip's line longer than
-// this, it is dropped, so Pip never cheers seconds after the moment (scan,
-// 7 Nov 2026). Room, badge and phase lines still wait their turn.
+// A reaction to a tap only makes sense at that moment: if it waited longer than this in Pip's line,
+// it is dropped. Room, badge and phase lines still wait their turn.
 export const REACTIONS = ['correct', 'tryAgain', 'hint', 'tray'];
 export const STALE_MS = 3000;
 

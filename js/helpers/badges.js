@@ -1,15 +1,7 @@
-// Layer 3: badges reward good REASONING, never speed (architecture row 9, Papers 26, 30).
-// Badges are worked out from the reasoning log itself, so the count can never
-// disagree with what the child actually did.
+// Badges for good reasoning, never speed (Papers 26, 30), worked out from the reasoning log.
 
-// Which reasoning moment (if any) a log entry shows. Returns a key, or null.
-// The key makes each moment count once: rating the same spinner twice, or
-// solving the same task again, does not earn a second badge.
-//
-// A suggested answer kept word for word (answerSource 'hint') is not the child
-// explaining, so it earns no "you explained" badge; own words and an edited hint
-// do. Older entries have no source: nothing could be tapped then, so they count.
-// Stars are different: a hint never costs a star (helpers/feedback.js).
+// Which reasoning moment (if any) a log entry shows, as a key that counts once, or null.
+// A hint kept word for word earns no "you explained" badge; own or edited words do.
 const ownWords = (source) => source !== 'hint';
 
 export function badgeKey(entry) {
@@ -43,8 +35,7 @@ export function earnedBadges(entries, code) {
   return keys;
 }
 
-// The five kinds of badge. Each one names a kind of good thinking, and says
-// where to find it, so the shelf shows children what good reasoning looks like.
+// The five kinds of badge, each naming a kind of good thinking and where to find it.
 // `id` is the start of the badge key ("why:Fair coin" -> "why").
 export const BADGE_TYPES = [
   { id: 'why', icon: 'wizard-hat', name: 'Why-Wizard', earnedFor: 'You explained WHY something is likely or unlikely.', where: ':die: Chance Lab: rate a chance and say why.' },
@@ -67,15 +58,10 @@ export function badgeShelf(keys) {
   }));
 }
 
-// Explorer levels (Paper 30: levels). They only go up with badges, so a child
-// levels up by reasoning, never by speed. Since Part 21b the child's level
-// counts badge patches (12, see BADGES below); the thesis `level` column still
-// counts reasoning moments. There are 19 moments in all: 4 devices,
-// 1 change of mind, 6 Number Lab puzzles (build-mean, find-mias-mistake,
-// real-life-mode, real-life-median, why-no-mean, compare-range; which ones a
-// child meets depends on the scenario), 4 graphs, 4 claim cards.
+// Explorer levels (Paper 30). The level counts badge patches, so it only goes up by reasoning.
+// The thesis `level` column counts reasoning moments instead.
 export const LEVELS = [
-  { min: 0, icon: 'chick', name: 'Rookie Explorer' }, // icon: an illustration name (Part 54g)
+  { min: 0, icon: 'chick', name: 'Rookie Explorer' }, // an illustration name
   { min: 2, icon: 'magnifier', name: 'Junior Detective' },
   { min: 5, icon: 'medal', name: 'Super Detective' },
   { min: 9, icon: 'trophy', name: 'Master Detective' },
@@ -107,45 +93,27 @@ export function badgeMessage(entry) {
   }
 }
 
-// How far the child is from their level to the next one, 0 to 100 (100 at
-// the top level). Drawn as the bar under the badge counter (Part 21b).
+// How far the child is towards the next level, 0 to 100 (the bar under the badge counter).
 export function levelProgress(count) {
   const level = levelFor(count);
   if (!level.next) return 100;
   return Math.round((100 * (count - level.min)) / (level.next.min - level.min));
 }
 
-// ---------------------------------------------------------------------------
-// Badge patches (Part 21b, docs/design/badges-spec.md). Each patch is earned
-// ONCE per child code and shown in the "My Explorer Backpack". The 5 kinds
-// above keep their ids (why, changed-mind, task, not-tell, claim); 7 patches
-// are new. The "moments" above stay as they are: the thesis columns `badges`
-// and `level` (helpers/thesis.js) still count moments.
-//
-// Every rule looks only at the log, and only at reasoning moves (guessing
-// first, explaining, changing your mind, using evidence). Never at speed.
-// `color` is a room colour name from css/theme.css; `icon` is in js/icons.js.
+// Badge patches: each is earned once per code and shown in "My Explorer Backpack".
+// Every rule looks only at reasoning moves in the log. `color` is a room colour, `icon` is in js/icons.js.
 
 // A typed answer that explains: it says "because" (or "so") and is more than a word or two.
 export function explains(text) {
   return typeof text === 'string' && text.trim().length >= 10 && /\b(because|so)\b/i.test(text);
 }
 
-// An answer typed into a "why" box: the box already asks why (its label says
-// "because", "Why do you think so?" or "Why are you that sure?"), so a real
-// answer (10+ characters) explains, with or without the word "because".
-// (16 Nov 2026, badge audit: children typed only the reason after the printed
-// "because", so the change-my-guess, Chance Lab and How sure answers never counted.)
+// An answer typed into a "why" box explains if it is a real answer (10+ characters),
+// because the box already asks why.
 const whyAnswer = (text) => typeof text === 'string' && text.trim().length >= 10;
 
-// How many of the child's answers explain, one per question (typing the same
-// answer again does not count twice). The claim card's "because" box counts:
-// the card reads "I think ... because ...". Only the child's own or edited words.
-// 18 Nov 2026 (Habiba: "this badge doesn't get unlocked even if I did the
-// task"): the badge says "Explain 3 answers in your own words", so the Graph
-// Lab answers count like every other written answer (10+ characters); before,
-// they needed the word "because" or "so". A tapped example kept word for word
-// still never counts.
+// How many questions the child answered with an explanation in their own or edited words
+// (10+ characters, the claim card's "because" box too). The same answer twice counts once.
 function becauseAnswers(entries) {
   const keys = new Set();
   for (const e of entries) {
@@ -162,10 +130,7 @@ const phaseDone = (entries, phase) => entries.some((e) => e.type === 'phase-comp
 const solved = (e) => e.type === 'meaning-task' && (e.result === 'correct' || e.result === 'after-hint');
 const hasMoment = (entries, start) => entries.some((e) => (badgeKey(e) || '').startsWith(start));
 
-// Tested the same coin, dice or spinner with two different numbers of tries
-// (10, 50 or 500), so the child can compare a smaller and a bigger test.
-// (16 Nov 2026, badge audit: it needed exactly 10 AND 500, but Chance Lab is
-// finished after one test, so 10 + 50 or 50 + 500 earned nothing.)
+// Tested the same coin, dice or spinner with two different numbers of tries (10, 50 or 500).
 function testedSmallAndBig(entries) {
   const sizes = {};
   for (const e of entries) {
@@ -213,10 +178,8 @@ export const BADGES = [
     id: 'middle-finder', name: 'Centre Finder', phase: 'Explore', color: 'collect', icon: 'pin',
     why: 'You put the numbers in order to find the centre. That is the median!',
     how: 'Sort the numbers to find the median.',
-    // Earned when the cards are really in order (Part 21c card sort), not
-    // already when the child says "Mia is wrong".
-    // 16 Nov 2026 (badge audit): the Real life sort (Part 56: the child puts
-    // the numbers in order, then taps the centre) counts too, not only Mia's cards.
+    // Earned when the cards are really in order (Mia's cards or the Real life sort),
+    // not already when the child says "Mia is wrong".
     rule: (entries) => entries.some((e) => e.type === 'cards-sorted' || e.type === 'reallife-sorted'),
   },
   {

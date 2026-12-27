@@ -1,6 +1,4 @@
-// Layer 3: the rules for sending the reasoning log to the online database
-// (Part 22). Pure, tested in Node (tests/outbox.test.js). The sending itself
-// is in js/storage/sync.js.
+// The rules for sending the reasoning log to the database; js/storage/sync.js does the sending.
 import { isValidCode, newId } from './log.js';
 
 // The fixed fields; everything else in an entry goes into the row's "details".
@@ -30,7 +28,7 @@ export function fromRow(row) {
   return { ...entry, ...row.details };
 }
 
-// Entries made before Part 22 have no id: they get one (the others stay the same).
+// Old entries without an id get one (the others stay the same).
 export function withIds(entries) {
   return entries.map((entry) => (entry.id ? entry : { id: newId(), ...entry }));
 }
@@ -48,8 +46,7 @@ export function batches(list, size = 50) {
   return groups;
 }
 
-// The teacher dashboard reads all entries from the database and groups them
-// into one "file" per child, the same shape as an imported file (Part 20).
+// The teacher dashboard groups all database entries into one "file" per child.
 export function groupByCode(entries) {
   const byCode = new Map();
   for (const entry of entries) {

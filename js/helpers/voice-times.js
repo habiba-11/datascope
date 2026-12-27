@@ -1,11 +1,5 @@
-// Layer 3 (Part 68, 30 Nov 2026, Habiba: "make their mouths and Pip's beak stop
-// moving once the voice stops"): when Chrome's Google voices are really heard in
-// each story line, as [from, to] in ms after the voice "starts". Google's voices
-// do not say which word they are at, so this was measured once, from the sound
-// that came out of the speakers (30 Nov 2026). Other voices say their words,
-// and Sara's own files are looked at directly, so they need no list.
-// A line that is not here (a changed word): the mouth moves until the voice
-// "ends", a little too long. The keys are the spoken words (joinParts).
+// When Chrome's Google voices are really heard in each story line ([from, to] ms), measured once,
+// so a mouth moves only while the voice is heard. A line not listed: the mouth moves until the voice ends.
 export const VOICE_TIMES = {
   'Google UK English Male': {
     'Hi. I am Pip the owl. Watch Sara solve a mystery, then it will be your turn.': [[342, 683], [943, 2363], [2744, 4582], [4854, 6084]],
@@ -29,7 +23,5 @@ export const VOICE_TIMES = {
   },
 };
 
-// 27 Dec 2026: new words, not measured (there is no tool for it here), so for
-// these the mouth moves until the voice "ends". Only Sara's backup voice: her
-// lead has its own file.
+// Spoken words that were not measured: for these the mouth moves until the voice ends.
 export const NOT_MEASURED = ['Hmm, I wonder.'];

@@ -1,7 +1,4 @@
-// Helper layer: the child's mission (Part 42, Round 4 pilot feedback, 5 Nov 2026).
-// The pilot children did not know what they were trying to reach, so each
-// scenario has a mission (data/content/<scenario>.json, "mission"). No DOM
-// here, so it is tested.
+// The child's mission for each scenario (data/content/<scenario>.json, "mission").
 
 // The words on the Mission card that are the same for every scenario.
 export const MISSION_WORDS = {
@@ -11,10 +8,8 @@ export const MISSION_WORDS = {
   button: 'Start my mission →',
 };
 
-// Part 42c: "Why this room?" (data/content/phases.json). Returns the why line
-// and the bullets for this phase. A words scenario (games, kind 'category')
-// uses its own words where a phase has them, so it never talks about numbers
-// (Part 51: the title too, e.g. Number Lab's "Find the statistics").
+// The "Why this room?" line and bullets for a phase (data/content/phases.json).
+// A words scenario (games) uses its own words, so it never talks about numbers.
 export function roomWhy(intro, kind) {
   const words = kind === 'category';
   return {

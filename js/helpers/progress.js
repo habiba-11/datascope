@@ -1,6 +1,4 @@
-// Layer 3: the rules for which phases a child may open (Part 15).
-// Pure logic: it gets the list of finished phases and answers questions.
-// Tested in Node (tests/progress.test.js).
+// The rules for which phases a child may open.
 
 // The order a child works through. Explore is three rooms, one after another.
 export const PHASES = ['ask', 'plan', 'collect', 'graph', 'number', 'chance', 'conclude'];
@@ -44,9 +42,8 @@ export function visibleSteps(done) {
   return [...new Set(unlockedPhases(done).map((phase) => STEP_OF_PHASE[phase]))];
 }
 
-// The trail ends with ONE locked "More soon" stop while steps are still
-// hidden, so a child knows the journey goes on without seeing it all at once
-// (Prof's comment 2). The teacher preview shows every step, so no stop then.
+// While steps are still hidden, the trail ends with ONE locked "More soon" stop.
+// The teacher preview shows every step, so then there is no such stop.
 export function hasMoreSteps(done, previewAll = false) {
   return !previewAll && visibleSteps(done).length < new Set(Object.values(STEP_OF_PHASE)).size;
 }
@@ -63,15 +60,14 @@ export function guardRedirect(phase, done, previewAll = false) {
   return PAGE_OF_PHASE[furthestPhase(done)];
 }
 
-// "My journey" (Part 19) opens only once Conclude is DONE.
+// "My journey" opens only once Conclude is done.
 export function journeyRedirect(done, previewAll = false) {
   if (previewAll || done.includes('conclude')) return null;
   return PAGE_OF_PHASE[furthestPhase(done)];
 }
 
-// The questions this child has already finished (Conclude done), from the
-// reasoning log. The log is kept when a new investigation starts, so the
-// Question Studio cards can say "✓ Done before" and nudge towards a new one.
+// The questions this child has already finished (Conclude done), so the Question Studio cards
+// can say "Done before" and nudge towards a new one.
 export function finishedScenarios(entries, code) {
   return new Set(entries
     .filter((e) => e.code === code && e.type === 'phase-complete' && e.phase === 'conclude' && e.scenarioId)

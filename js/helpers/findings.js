@@ -1,8 +1,5 @@
-// Layer 3: "My findings", the summary a child sees before writing their
-// claim in Evidence Board (Round 2, Habiba's feedback 26 Oct 2026), laid out
-// like the f11 design (Part 37d, 4 Nov 2026) in 3 parts: our question,
-// the data (drawn), my thinking (the child's own words, in order).
-// Pure, tested in Node (tests/findings.test.js). The numbers come from stats.js.
+// "My findings", the summary a child sees before writing their claim:
+// our question, the data and my thinking. The numbers come from stats.js.
 import { formatMean, compareValues } from './stats.js';
 
 // The short meaning under each number tile (the same kid words as the recap).
@@ -50,8 +47,7 @@ function dataPart(kind, values, stats) {
       kind,
       a,
       b: bTiles,
-      // One row per number, Class A beside Class B, and whether they are the
-      // same (4 Nov 2026: comparing 8 tiles was not clear).
+      // One row per number, Class A beside Class B, and whether they are the same.
       rows: a.map((tile, i) => ({
         label: tile.label,
         meaning: tile.meaning,

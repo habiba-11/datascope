@@ -1,7 +1,5 @@
-// Layer 3: the thesis-metrics table (Part 20). One row per child per scenario,
-// ready for Excel or SPSS, plus a data dictionary that explains every column.
-// Pure, tested in Node (tests/thesis.test.js).
-// DEMO rows are NEVER exported (integrity rule: never invent pilot results).
+// The thesis-metrics table (one row per child per scenario) and its data dictionary.
+// DEMO rows are never exported.
 import { PHASES } from './progress.js';
 import { tableCSV } from '../storage/export.js';
 

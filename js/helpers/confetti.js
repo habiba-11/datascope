@@ -1,8 +1,5 @@
-// Helper layer: the physics of realistic confetti (8 Nov 2026, Habiba: "more
-// realistic", and confetti instead of fireworks in the rooms). Like a party
-// popper: pieces shoot up from the two bottom corners, air slows them down,
-// then they flutter down, flipping like real paper and swaying side to side.
-// No DOM here, so it is tested (tests/confetti.test.js); js/confetti.js draws it.
+// The physics of the confetti: pieces shoot up from the bottom corners, slow down in the air,
+// then flutter down like paper. js/confetti.js draws it.
 
 export const GRAVITY = 650; // px per second², pulls every piece down
 export const DRAG = 3; // air: the bigger, the faster a piece slows down

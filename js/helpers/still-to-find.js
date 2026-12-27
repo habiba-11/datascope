@@ -1,11 +1,7 @@
-// Layer 3 (Part 64c, 30 Nov 2026, Habiba): what a child can still find. Shown
-// when they start a new investigation, so a new question has a goal. Pure, so
-// it is tested in Node (tests/still-to-find.test.js). Only this child's own
-// things: no comparing, no hurry.
+// What a child can still find (badges and Wardrobe things), shown when a new investigation starts.
 
-// `patches`: backpack() of helpers/badges.js (every badge, earned true / false).
-// `items`: Pip's Wardrobe things; `openIds`: the ones this child may wear.
-// `max`: at most this many of each are shown, so the pop-up stays calm.
+// `patches`: backpack() of badges.js; `items`: Pip's Wardrobe things; `openIds`: the ones this child may wear.
+// `max`: at most this many of each are shown.
 export function stillToFind(patches, items, openIds, max = 3) {
   const lockedBadges = patches.filter((b) => !b.earned);
   const badges = lockedBadges.slice(0, max);

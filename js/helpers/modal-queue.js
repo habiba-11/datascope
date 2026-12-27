@@ -1,5 +1,4 @@
-// Layer 3: keeps pop-ups in a line, so only one is open at a time.
-// Pure logic with no page, so it can be tested in Node (tests/modal-queue.test.js).
+// Keeps pop-ups in a line, so only one is open at a time.
 export function createModalQueue() {
   const waiting = [];
   let current = null;

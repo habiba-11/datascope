@@ -1,5 +1,4 @@
-// Layer 3: Chance Lab's numbers and messages (Part 17c). Pure, tested in Node
-// (tests/chance.test.js). Moved here from js/rooms/chance-lab.js.
+// Chance Lab's numbers and messages.
 
 // Percentages with one decimal place (16.7, 30, 57.1).
 export function toPct(part, whole) {
@@ -12,8 +11,8 @@ export function theoryText(weight, totalWeight) {
   return `${weight} in ${totalWeight} (about ${toPct(weight, totalWeight)}%)`;
 }
 
-// Theory as a child sees it, with no brackets (Prof's comment 7): "1 out of 6, about 16.7%".
-// Part 72 (20 Dec 2026, Habiba): "out of" (was "1 in 6"). The log keeps theoryText.
+// Theory as a child sees it, with no brackets: "1 out of 6, about 16.7%".
+// The log keeps theoryText.
 export function theoryWords(weight, totalWeight) {
   return `${weight} out of ${totalWeight}, about ${toPct(weight, totalWeight)}%`;
 }
@@ -23,11 +22,10 @@ export function shownTheory(logged) {
   return logged.replace(/^(\d+) in (\d+)/, '$1 out of $2').replace(' (about ', ', about ').replace(')', '');
 }
 
-// "1 out of 6": how a child reads a chance or a count (Part 72).
+// "1 out of 6": how a child reads a chance or a count.
 export const outOf = (part, whole) => `${part} out of ${whole}`;
 
-// Did the test come out close to the theory? Close = at most 5 percentage
-// points apart (Part 72: the "Close!" line under the two bars).
+// Did the test come out close to the theory? Close = at most 5 percentage points apart.
 export function isClose(didPct, shouldPct) {
   return Math.abs(didPct - shouldPct) <= 5;
 }
@@ -44,7 +42,7 @@ export function outcomeRows(outcomes, weights, results, count) {
       shouldText: theoryWords(weights[i], totalWeight),
       didPct: toPct(times, count),
       didText: `${outOf(times, count)}, ${toPct(times, count)}%`,
-      // The f12 cards: a BIG number and small words under it, no brackets.
+      // A big number with small words under it, no brackets.
       shouldBig: `${toPct(weights[i], totalWeight)}%`,
       shouldSmall: outOf(weights[i], totalWeight),
       didBig: `${toPct(times, count)}%`,
@@ -54,9 +52,8 @@ export function outcomeRows(outcomes, weights, results, count) {
   });
 }
 
-// Honest feedback in Grade 5 words: it says what this test really showed.
-// "Closer" is only claimed if this bigger test really is closer to the theory
-// than the last one. `verb` is the device's own word: flips, rolls, spins.
+// Honest feedback in Grade 5 words. "Closer" is only said if this bigger test really is closer
+// to the theory than the last one. `verb`: flips, rolls or spins.
 export function trialMessage({ count, verb, target, timesHit, pct, theory, previous, gap }) {
   const times = timesHit === 1 ? 'time' : 'times';
   let message = `${count} ${verb}: ${target} came up ${timesHit} ${times}. That is ${pct}%. It should be ${theory}.`;
@@ -73,11 +70,8 @@ export function trialMessage({ count, verb, target, timesHit, pct, theory, previ
   return message;
 }
 
-// Where a spinner's needle should stop so it points into the slice of
-// `outcomeIndex` (Part 21c). Slices go clockwise from the top, sized by weight,
-// like the conic-gradient picture. `fraction` (0 to 1) picks a spot inside the
-// slice, kept away from the edges so the needle never sits on a border line.
-// Returns degrees, plus `turns` full turns so it really spins first.
+// Where a spinner's needle stops inside the slice of `outcomeIndex` (slices go clockwise from the top).
+// `fraction` (0 to 1) keeps it away from the edges; `turns` full turns are added first.
 export function needleAngle(weights, outcomeIndex, fraction, turns = 3) {
   const total = weights.reduce((a, b) => a + b, 0);
   const start = weights.slice(0, outcomeIndex).reduce((a, b) => a + b, 0);
