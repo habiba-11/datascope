@@ -1,7 +1,5 @@
-// Shell layer: the maths recap pop-up (Part 18, Prof's comment 5).
-// Cards for mean, median, mode and range: what each one tells you, 3 steps,
-// and a worked example that appears one step at a time ("Next step").
-// Words: data/content/recap.json. Numbers: helpers/recap.js (stats.js).
+// The maths recap pop-up: cards for mean, median, mode and range, each with 3 steps
+// and a worked example shown one step at a time. Words: data/content/recap.json.
 import { openModal } from './modal.js';
 import { addTitleButton } from './app.js';
 import { logEvent } from './helpers/log.js';
@@ -29,7 +27,7 @@ function cardNode(card, useWords) {
   const example = useWords && card.wordExample ? card.wordExample : card.example;
   const box = el('div', '', 'recap-card');
   const heading = el('h3');
-  setIconText(heading, card.icon, card.title); // recap.json "icon" is an illustration name (Part 54e)
+  setIconText(heading, card.icon, card.title); // recap.json "icon" is an illustration name
   box.append(heading, el('p', card.what, 'recap-what'));
 
   const list = el('ol', '', 'recap-steps');

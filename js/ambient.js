@@ -1,9 +1,5 @@
-// Shell layer: the living background (Part 43a, Round 4 pilot feedback: the
-// children all said "it looks boring"). Clouds drift across the sky, and each
-// room has its own shapes floating in the side margins, in the room's colour
-// (Habiba, 6 Nov 2026: only clouds and the room shapes). The plan (what,
-// where, how slow) is in helpers/ambient.js (tested); the motion is in
-// css/ambient.css. Everything is decoration: aria-hidden, taps go through it.
+// The living background: clouds drift and each room's shapes float in the side margins.
+// The plan is in helpers/ambient.js, the motion in css/ambient.css; it is all decoration.
 import { skyPlan } from './helpers/ambient.js';
 import { FEATURES } from './config.js';
 
@@ -62,7 +58,7 @@ function mover(className, vars, inner) {
 // `room`: 'ask', 'collect', 'graph', ... (see helpers/ambient.js ROOM_SHAPES).
 export function mountSky(room) {
   if (document.querySelector('.sky')) return; // only once per page
-  // Part 59: scenes switched off = a plain background, nothing moving.
+  // Scenes switched off: a plain background with nothing moving.
   if (!FEATURES.richScenes) {
     document.documentElement.classList.add('scenes-off');
     return;

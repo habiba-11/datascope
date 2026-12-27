@@ -1,13 +1,9 @@
-// Shell layer: the action bar under the task card (UI guide, zone 3). Always in
-// the same place: Back (quiet) on the left, the ONE primary button (green) on
-// the right. The Hint button sits under the question (setHint).
+// The action bar under the task card: Back on the left, the one green main button on the right.
 // mountShell() makes the empty bar; each room fills it with setupActionBar().
 import { setIconLine, withoutIcons } from './icon-text.js';
 
-// back:    { label, href } or { label, onClick }, or null for no Back
-// hint:    a button made by prompts.js (placed under the question, see setHint), or null
-// primary: see setPrimary below
-// Returns { setPrimary, setBack }, so the room can change the buttons as the task goes on.
+// back: { label, href } or { label, onClick }, or null. hint: a button from prompts.js, or null.
+// Returns { setPrimary, setBack }, so the room can change the buttons later.
 export function setupActionBar({ back = null, hint = null, primary }) {
   const bar = document.getElementById('action-bar');
   bar.innerHTML = `
@@ -33,13 +29,10 @@ export function setupActionBar({ back = null, hint = null, primary }) {
     left.append(el);
   }
 
-  // label:       what happens next, e.g. "Run survey"
-  // enabled:     false shows `whyDisabled` on the button instead (e.g. "Write your idea first")
-  // onClick:     what the button does
-  // ready:       true gives it the "press me" nudge: a small hop and a ring
-  //              (only once the task is ready; Habiba, 4 Nov 2026)
+  // label: what happens next. enabled: false shows `whyDisabled` on the button instead.
+  // ready: true gives the button a small hop and a ring, once the task is ready.
   function setPrimary({ label, enabled = true, whyDisabled = '', onClick = null, ready = false }) {
-    // Habiba, 11 Nov 2026: the main button shows words only (no icons).
+    // The main button shows words only (no icons).
     setIconLine(primaryBtn, withoutIcons(enabled || !whyDisabled ? label : whyDisabled));
     primaryBtn.disabled = !enabled;
     primaryBtn.classList.toggle('m-nudge', enabled && ready);
@@ -48,9 +41,7 @@ export function setupActionBar({ back = null, hint = null, primary }) {
 
   // The Hint button of the task on screen (or null for none).
   let hintBtn = null;
-  // It goes right under the question, at the top of the hint slot of the task
-  // on screen (so the button and its answers are together; Habiba, 4 Nov 2026).
-  // A page without a hint slot keeps it in the bar.
+  // The Hint button goes right under the question; a page without a hint slot keeps it in the bar.
   function setHint(button) {
     if (hintBtn) hintBtn.remove();
     hintBtn = button;

@@ -1,8 +1,5 @@
-// Shell layer, Part 60c (Habiba, 11 Nov 2026): the "Settings" menu beside the
-// logo replaces the strip under the card. One gear button opens a small panel
-// with the child's code, "Saved online?", Sound, Music, Exit and (Part 60d)
-// "I'm finished". The buttons
-// keep their ids, so celebrate.js (sound), music.js and exit-button.js work as before.
+// The "Settings" menu beside the logo: the child's code, "Saved online?", Sound, Music,
+// Exit and "I'm finished". The buttons keep their ids, so other files still find them.
 import { getExplorerCode } from './storage/save.js';
 import { backendReady } from './config.js';
 import { STATUS_TEXT } from './storage/sync.js';
@@ -42,7 +39,7 @@ export function setupSettingsMenu() {
     button.setAttribute('aria-expanded', String(open));
   };
   button.addEventListener('click', () => setOpen(panel.hidden));
-  setupFinishButton(); // Part 60d: "I'm finished" sits under Exit
+  setupFinishButton(); // "I'm finished" sits under Exit
   document.addEventListener('pointerdown', (e) => {
     if (!panel.hidden && !menu.contains(e.target)) setOpen(false);
   });

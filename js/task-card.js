@@ -1,18 +1,11 @@
-// Shell layer: the ONE task card in the middle of every room screen (UI guide,
-// zone 2): a header strip in the room colour, then Pip's one line, the big
-// question and the task. Styles: css/task-card.css.
-// These build HTML from our own content; anything a child typed goes in
-// later with textContent, never through here.
+// The one task card in the middle of every room screen: a strip in the room colour, Pip's line,
+// the question and the task. Built from our own content; a child's text goes in later with textContent.
 import { pipSVG } from './pip.js';
 import { stepStates } from './helpers/stepper.js';
 import { iconHTML, iconLineHTML, withoutIcons } from './icon-text.js';
 
-// Prof's comment 6: the room's summary is a tab a child can reopen at any time,
-// in the same spot on every card (js/phase-intro.js fills it). It hangs under the
-// strip and is yellow, so it can't be mistaken for an Explore room's tab. It stays
-// hidden on a page with no phase (My journey).
-// Part 42c (Round 4): on its left, "Why?" (a target icon) says what the room is for, in the
-// row's empty space, so it costs no height (js/phase-intro.js fills it).
+// The room's "About" tab (filled by js/phase-intro.js), in the same spot on every card, hidden
+// on My journey. On its left, "Why?" says what the room is for.
 const ABOUT_TAB_HTML = `
   <div class="about-row">
     <p class="why-line" id="why-line" hidden></p>
@@ -29,7 +22,7 @@ const ABOUT_TAB_HTML = `
 export function taskCardHTML({ title, pill = '', tabsHTML = '', bodyHTML }) {
   const strip = tabsHTML
     ? `<div class="task-card-tabs">${tabsHTML}</div>`
-    // Habiba, 11 Nov 2026: no icons on the header (the step bar shows the room).
+    // No icons on the header (the step bar shows the room).
     : `<p class="task-card-title">${withoutIcons(title)}</p>${pill ? `<span class="task-card-pill">${withoutIcons(pill)}</span>` : ''}`;
   return `
     <section class="task-card m-rise">
@@ -39,8 +32,7 @@ export function taskCardHTML({ title, pill = '', tabsHTML = '', bodyHTML }) {
     </section>`;
 }
 
-// The "words, not numbers" box for games (Habiba, 4 Nov 2026): an icon and
-// a title as well as the colour. `text` comes from data/content.
+// The "words, not numbers" box for games: an icon, a title and the colour. `text` comes from data/content.
 export function wordsNoteHTML(text) {
   return `<p class="words-note"><span class="words-note-icon">${iconHTML('letters')}</span>
     <span><strong>Words, not numbers!</strong> ${text}</span></p>`;

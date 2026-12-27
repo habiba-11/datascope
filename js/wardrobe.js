@@ -1,12 +1,5 @@
-// Shell layer (Part 58b, 10 Nov 2026): Pip's Wardrobe, the screen.
-// Looks and behaves like Habiba's approved design (docs/design/pip-wardrobe-ui.html):
-// big Pip on a stage with a speech bubble, tabs (Hats, Face, Neck, Back, Hold),
-// item cards ("wearing" = a tick AND a green frame; locked = a grey silhouette,
-// a lock and how to find it), "Take everything off" and "Surprise me".
-// It is a pop-up over the page, opened only from the backpack or My journey,
-// never inside a task, so nothing the child was doing is lost.
-// Every change is saved at once (no Save button) and logged as "outfit-changed".
-// Pip's words go in as plain text; the item names come from our own content.
+// Pip's Wardrobe: big Pip on a stage, tabs (Hats, Face, Neck, Back, Hold) and item cards
+// (locked ones say how to find them). Every change is saved at once and logged as "outfit-changed".
 import { pipSVG, dressAllPips } from './pip.js';
 import { OUTFIT_ART, OUTFIT_VIEW } from './art/pip-outfits.js';
 import {
@@ -43,14 +36,12 @@ export function itemPicture(item) {
   return `<svg viewBox="${OUTFIT_VIEW[item.id]}" aria-hidden="true" focusable="false">${Object.values(OUTFIT_ART[item.id]).join('')}</svg>`;
 }
 
-// Something new (Part 72, 20 Dec 2026, Habiba; changes Part 71's star): the
-// item says "New!"; its tab only gets a small asterisk in the corner, where
-// "New!" sits on an item (less text: the UI/UX experts' point).
+// Something new: the item says "New!" and its tab gets a small asterisk.
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// `wear` (Part 58d): an item id to put on Pip at once (the badge pop-up's "Try it on Pip").
+// `wear`: an item id to put on Pip at once (the badge pop-up's "Try it on Pip").
 export async function openWardrobe({ wear = '' } = {}) {
   if (!FEATURES.wardrobe) return;
   const items = await loadWardrobeItems();
@@ -121,10 +112,8 @@ export async function openWardrobe({ wear = '' } = {}) {
     fitPreviews();
   }
 
-  // Part 71 (20 Dec 2026, UI/UX experts): centre every picture in its card.
-  // All items of one slot shared one frame (viewBox), so a small item sat
-  // off-centre. Now each picture's frame fits its own drawing, plus a little
-  // room for the outline. Only works once the pop-up is open (a hidden SVG has no size).
+  // Centre every picture in its card: each picture's frame fits its own drawing.
+  // Only works once the pop-up is open (a hidden SVG has no size).
   function fitPreviews() {
     if (!dialog.open) return;
     dialog.querySelectorAll('.wd-preview svg').forEach((svg) => {

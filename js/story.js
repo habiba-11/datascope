@@ -1,16 +1,6 @@
-// Shell layer: the start-page story (Part 44, Round 4). It replaces the old
-// film (Part 34). Pip shows Sara, an original young investigator, solving a
-// mystery in 7 scenes (Ask, Plan, Collect, Explore x2, Conclude), then it is
-// the child's turn. Approved design: the first story design (frames/datascope-story-ui.html, removed 12 Nov 2026; in Git history).
-// Nothing moves on by itself (Habiba: no timer): the child taps Next or Back,
-// or the arrow keys. The first "Start the story" tap also lets the browser
-// play sound. Words: data/content/story.json; rules: helpers/story.js (tested).
-// Part 44c: each line is read aloud (its own switch, on by default; js/voice.js),
-// the speaker's mouth moves only while the voice speaks, the music goes quieter
-// meanwhile, "Hear this again" repeats a line, and each line has the design's
-// scene sound effects (js/story-sounds.js). With read-aloud off, Pip hoots and
-// Sara chirps instead.
-// The HTML is built from our own content; nothing a child typed goes in here.
+// The start-page story: Pip shows Sara solving a mystery in 8 scenes, then it is the child's turn.
+// The child taps Next or Back (no timer). Words: data/content/story.json; rules: helpers/story.js.
+// Each line is read aloud (js/voice.js) with its scene sounds (js/story-sounds.js).
 import { pipSVG } from './pip.js';
 import { playSound } from './sounds.js';
 import { startMusic, stopMusic, duckMusic } from './music.js';
@@ -37,7 +27,7 @@ const TICK = '<svg width="20" height="20" viewBox="0 0 20 20" aria-label="done">
 // The design's read-aloud icon (a speech bubble with lines) and its "hear again" speaker.
 const VOICE_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5 H20 V16 H12 L7 20 V16 H4 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 9.5 H16 M8 12.5 H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const AGAIN_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16 8 Q19 12 16 16 M18.5 5.5 Q23 12 18.5 18.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-// A back arrow (13 Dec 2026, Habiba: top left, in place of the "Back to my code" button).
+// A back arrow, top left.
 const BACK_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 H5 M11 5 L4 12 L11 19" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const MUSIC_ICON ='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18 V6 L20 4 V16" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg>';
 
@@ -46,8 +36,7 @@ export function openStory(words, returnTo) {
   const { scenes, buttons, speakers, start } = words;
   let position = { scene: 0, line: 0 };
   let shownScene = -1;
-  // The voice files of every line (Part 65; 27 Dec 2026: the class and the
-  // leads too), in the order they are heard. (The start page started them already.)
+  // The voice files of every line, in the order they are heard (the start page started them already).
   loadVoiceFiles(storyVoiceLines(scenes).map(({ id }) => id));
 
   const dialog = document.createElement('dialog');
@@ -91,7 +80,7 @@ export function openStory(words, returnTo) {
       </section>
       <div class="story-cover" id="story-cover">
         <div class="story-cover-pip m-float">${pipSVG()}</div>
-        <!-- 11 Nov 2026 (Habiba: "hard to read"): the words sit on a white panel, not on the picture. -->
+        <!-- The words sit on a white panel, not on the picture, so they are easy to read. -->
         <div class="story-cover-panel">
           <h2 class="story-cover-title" id="story-title">${start.title}</h2>
           <p class="story-cover-sub">${start.sub}</p>
@@ -101,7 +90,7 @@ export function openStory(words, returnTo) {
       </div>
     </div>`;
   document.body.append(dialog);
-  mountSceneDefs(); // the shared gradients of the places and the cast (Part 59s)
+  mountSceneDefs(); // the shared gradients of the places and the cast
   const get = (id) => dialog.querySelector(`#${id}`);
   get('story-place').innerHTML = placeHTML(scenes[0].id); // the cover shows the school yard too
 
@@ -151,9 +140,8 @@ export function openStory(words, returnTo) {
     dialog.classList.remove('st-talking-pip', 'st-talking-sara', 'st-talking-kids');
     duckMusic(false);
   }
-  // The sounds and yawn timers of the line on screen. When the child moves on
-  // (or closes the story) before they are over, they stop, so nothing from an
-  // old line plays over the new one (scan, 7 Nov 2026).
+  // The sounds and yawn timers of the line on screen; they stop when the child moves on,
+  // so nothing from an old line plays over the new one.
   let lineSounds = [];
   let lineTimers = [];
   function stopLine() {
@@ -164,9 +152,8 @@ export function openStory(words, returnTo) {
     dialog.classList.remove('st-yawning');
     resetStoryDie(get('story-scene')); // the die is still again, showing its 6
   }
-  // A line's "after" (e.g. a yawn): played once the words are done. The
-  // sleepy classmate opens their mouth wide while it plays (css/story.css).
-  // The die rolls only after "Let's roll it and see!" (18 Nov 2026).
+  // A line's "after" (e.g. a yawn), played once the words are done. The die rolls only
+  // after "Let's roll it and see!".
   function playAfter(line, at = 0) {
     if (!line.after) return;
     lineSounds.push(playStoryEffects([[line.after, at]]));
@@ -177,8 +164,7 @@ export function openStory(words, returnTo) {
     );
   }
 
-  // Part 64a: the parts of a line ("Nine!", then "Eight!"). Both wait, then
-  // showPart(i) shows a part's bubble and words, and plays its pop.
+  // The parts of a line ("Nine!", then "Eight!"): showPart(i) shows a part's bubble and words.
   // The bubbles of the line on screen (not the ones already there):
   const lineBubbles = () => get('story-scene').querySelectorAll(`.st-part[data-line="${position.line}"] .st-bubble`);
   const lineWords = () => get('story-line').querySelectorAll('span');
@@ -207,7 +193,7 @@ export function openStory(words, returnTo) {
     hideParts();
     lineOpen = true;
     const onStart = () => duckMusic(true);
-    // The mouth moves only while the voice is heard (Part 68).
+    // The mouth moves only while the voice is heard.
     const onMouth = (open) => dialog.classList.toggle(`st-talking-${line.who}`, open);
     const ids = lineVoiceIds(scenes[position.scene], position.line);
     const sayWords = () => speak(line.who, lineParts(line.say || line.text), {
@@ -223,7 +209,7 @@ export function openStory(words, returnTo) {
         playAfter(line);
       },
     });
-    // A "lead" ("Hmm...") is said first, from its own file (27 Dec 2026; before: the browser's voice).
+    // A "lead" ("Hmm...") is said first, from its own file.
     if (line.lead) speak(line.who, line.lead, { files: ids.lead, style: line.leadStyle, cutTail: Boolean(line.leadStyle), onStart, onMouth, onPart: showPart, onEnd: sayWords });
     else sayWords();
   }
@@ -247,7 +233,7 @@ export function openStory(words, returnTo) {
     // A new scene: build its picture; then show its parts up to this line.
     if (shownScene !== position.scene) {
       shownScene = position.scene;
-      get('story-place').innerHTML = placeHTML(scene.id); // Part 59s: the school yard or the classroom
+      get('story-place').innerHTML = placeHTML(scene.id); // the school yard or the classroom
       get('story-scene').innerHTML = sceneHTML(scene.id);
     }
     // A part shows from its data-line on, or only before its data-before.
@@ -267,7 +253,7 @@ export function openStory(words, returnTo) {
     const parts = lineParts(line.text);
     if (parts.length === 1) text.textContent = line.text;
     else {
-      // One span per part, so each can wait for its turn (Part 64a).
+      // One span per part, so each can wait for its turn.
       text.replaceChildren(...parts.map((words, i) => Object.assign(document.createElement('span'), {
         textContent: i ? PART_GAP + words : words,
       })));
@@ -283,9 +269,8 @@ export function openStory(words, returnTo) {
     });
   }
 
-  // The sounds of a line: a whoosh when a new scene opens, the scene's sound
-  // effects, and the line read aloud (or, with read-aloud off, a little sound
-  // for who speaks: Pip's rising hoot, Sara's chirp).
+  // The sounds of a line: a whoosh for a new scene, the scene's effects, and the line read aloud
+  // (or, with read-aloud off, Pip's hoot or Sara's chirp).
   function soundsFor(line, newScene) {
     quiet();
     stopLine();
@@ -324,7 +309,7 @@ export function openStory(words, returnTo) {
     soundsFor(scenes[0].lines[0], true);
     get('story-next').focus();
   });
-  // 13 Dec 2026 (Habiba): back to the start page, where the child types their code.
+  // Back to the start page, where the child types their code.
   get('story-cover-back').addEventListener('click', close);
   get('story-next').addEventListener('click', () => {
     const next = nextPosition(scenes, position);

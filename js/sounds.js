@@ -1,6 +1,5 @@
-// Shell layer: every sound effect in DataScope, in one place.
-// Sounds are made by the browser (Web Audio), so there are no sound files.
-// They play unless the child turned sound off (on by default, CLAUDE.md).
+// Every sound effect, made by the browser (Web Audio), so there are no sound files
+// (except My journey's fireworks recording). They play unless the child turned sound off.
 import { getSoundOn } from './storage/save.js';
 import { RISE_SECONDS, seededRandom } from './helpers/fireworks.js';
 
@@ -16,11 +15,8 @@ export const SOUNDS = {
   tick: { wave: 'sine', volume: 0.06, notes: [[880, 0, 0.04]] },
   levelUp: { wave: 'triangle', volume: 0.12, notes: [[392, 0, 0.1], [523, 0.1, 0.1], [659, 0.2, 0.1], [784, 0.3, 0.1], [1047, 0.4, 0.2], [784, 0.6, 0.1], [1047, 0.7, 0.4]] },
   done: { wave: 'triangle', volume: 0.12, notes: [[523, 0, 0.1], [659, 0.1, 0.1], [784, 0.2, 0.1], [1047, 0.3, 0.35]] },
-  // The sounds below follow a motion, so their timing matches it (4 Nov 2026).
-  // The motions are in js/chance-devices.js (MOTION_MS).
-  // Spinner: the needle turns for 2.4 s and slows down (cubic-bezier .12,.7,.15,1).
-  // A tick each time it passes a slice line, so the ticks get further apart,
-  // then a note when it has stopped.
+  // These sounds follow a motion (js/chance-devices.js MOTION_MS), so their timing matches it.
+  // Spinner: a tick each time the needle passes a slice line, then a note when it stops.
   spin: {
     wave: 'triangle',
     volume: 0.07,
@@ -41,19 +37,16 @@ export const SOUNDS = {
   },
   land: { wave: 'triangle', volume: 0.07, notes: [[784, 0, 0.2]] }, // reduced motion: the result just appears
   stamp: { wave: 'sine', volume: 0.2, notes: [[180, 0, 0.12], [120, 0.03, 0.2]] }, // a soft thud
-  // Every confetti burst plays this sparkle (motion.js confetti), so confetti is
-  // never silent (Habiba, 4 Nov 2026: "sometimes it has sound, sometimes not").
+  // Every confetti burst plays this sparkle, so confetti is never silent.
   confetti: { wave: 'triangle', volume: 0.08, notes: [[1047, 0, 0.12], [1319, 0.07, 0.12], [1568, 0.14, 0.12], [2093, 0.21, 0.3]] },
-  // Part 43c: Pip's own sounds with a line (helpers/pip-lines.js PIP_EVENTS).
-  // A soft owl "hoo-HOO" going UP (a room opens). It used to go down, from the
-  // same note to the same note as tryAgain, so a new room sounded like a
-  // mistake (Habiba, 6 Nov 2026). Now only "try again" goes down (tested).
+  // Pip's own sounds (helpers/pip-lines.js). A soft owl "hoo-HOO" going up when a room opens
+  // (only "try again" goes down).
   hoot: { wave: 'sine', volume: 0.1, notes: [[440, 0, 0.18], [587, 0.22, 0.3]] },
-  // Part 44: Sara's little chirp with her lines in the story (when read-aloud is off).
+  // Sara's little chirp with her lines in the story (when read-aloud is off).
   sara: { wave: 'triangle', volume: 0.07, notes: [[620, 0, 0.07], [780, 0.08, 0.07], [700, 0.16, 0.09]] },
   // Pip winks when a hint is used: a quick bright blink of sound.
   wink: { wave: 'triangle', volume: 0.06, notes: [[1319, 0, 0.06], [1568, 0.08, 0.09]] },
-  // Part 43d: a very soft tap for every button press, and a whoosh when a new room opens.
+  // A very soft tap for every button press, and a whoosh when a new room opens.
   tap: { wave: 'sine', volume: 0.04, notes: [[700, 0, 0.05]] },
   whoosh: { wave: 'sine', volume: 0.05, notes: [[300, 0, 0.06], [420, 0.04, 0.06], [560, 0.08, 0.06], [740, 0.12, 0.07], [960, 0.16, 0.1]] },
   // Every badge that lands in the backpack: a soft "pop" in.
@@ -72,14 +65,12 @@ globalThis.document?.addEventListener('pointerdown', () => {
   }
 }, { once: true });
 
-// If the sound is still asleep, it gets a short moment to wake up. It is never
-// played late: the waiting time is taken off every note, and a note whose
-// moment has passed is skipped (so the sound always matches its motion).
+// If the sound is still asleep, it gets a short moment to wake up; a note whose moment
+// has passed is skipped, so the sound always matches its motion.
 const WAKE_MS = 250;
 
-// The only sounds that may end lower than they start: a gentle "try again",
-// and the chance devices and the stamp landing with a thud. Every other sound
-// means "good" or "here we go", so it goes up or stays (tests/sounds.test.js).
+// The only sounds that may end lower than they start; every other sound goes up or stays
+// (tests/sounds.test.js).
 export const FALLING_SOUNDS = ['tryAgain', 'stamp', 'flip', 'roll'];
 
 // The one shared AudioContext (js/music.js plays the music on it too), or null.
@@ -92,13 +83,12 @@ export function audioContext() {
   }
 }
 
-// Part 44c: a little tune made on the spot (the story's scene sound effects,
-// js/story-sounds.js), with the same rules as every sound here.
+// A little tune made on the spot (the story's scene sounds, js/story-sounds.js).
 export function playTune(sound) {
   return play(sound); // { stop() }: the story stops a line's sounds when the child moves on
 }
 
-// Part 44c: claps (the class cheers Sara): short soft bursts of noise.
+// Claps (the class cheers Sara): short soft bursts of noise.
 export function playClaps(at = 0, count = 6) {
   if (!getSoundOn()) return SILENT;
   const c = audioContext();
@@ -112,9 +102,8 @@ export function playClaps(at = 0, count = 6) {
   return stopper(nodes);
 }
 
-// Part 44c: a real-sounding yawn (Habiba, 6 Nov 2026: "do a yawn voice, not
-// read the word"). A buzzy voice tone through a vowel-shaped filter ("haaa"),
-// rising, holding, then sinking ("mmm"), with a little breath of air.
+// A real-sounding yawn: a buzzy voice tone through a "haaa" filter, rising, holding,
+// then sinking ("mmm"), with a little breath.
 export const YAWN_SECONDS = 1.4;
 
 export function playYawn(at = 0) {
@@ -156,11 +145,8 @@ export function playSound(name) {
   return play(SOUNDS[name]);
 }
 
-// The stars on the end-of-phase card (feedback-card.js): all 3 stars pop in,
-// at 0.75 s, 1.05 s and 1.35 s, and each pop has a note: a bright rising one
-// for an earned star, a soft low one for an empty star. So every card has the
-// same rhythm, and the notes are timed together by the sound clock (exact),
-// not by 3 separate timers (they can drift). Reduced motion: one "done" tune.
+// The stars on the end-of-phase card pop in at these times, each with a note (bright for an
+// earned star, soft for an empty one), timed by the sound clock.
 export const STAR_TIMES = [0.75, 1.05, 1.35];
 const STAR_NOTES = [659, 784, 1047];
 
@@ -173,14 +159,8 @@ export function playStars(count) {
   });
 }
 
-// A real firework, heard from a little way off (Round 4; changed 6 Nov 2026,
-// Habiba: the first one, a whistle tone and a bang, was "unrealistic and
-// annoying"). Made from noise, not tones: a soft launch thump and an airy hiss
-// as the rocket climbs, then a deep boom with an echo (reverb), then scattered
-// crackles spread left and right. The crackles come from a fixed pattern, so
-// every firework sounds the same (the same moment always sounds the same).
-// `at`: seconds from now when the rocket LAUNCHES (the boom is FIREWORK_RISE
-// later, when the sparks burst). `far`: true for the gentle, far-off finale loop.
+// A firework heard from a little way off, made from noise: a launch thump, a hiss, a boom with
+// an echo, then crackles. `at`: when it launches. `far`: the quiet far-off finale.
 export const FIREWORK_RISE = RISE_SECONDS;
 const crackleRandom = seededRandom(2026);
 export const FIREWORK_CRACKLES = Array.from({ length: 28 }, () => ({
@@ -243,11 +223,8 @@ function noiseBurst(c, out, t, seconds, volume, type, from, to, pan = 0) {
   return source;
 }
 
-// Far away (13 Dec 2026, Habiba: "the fireworks from far away, the boom too"):
-// a far bang loses its sharp crack (low-pass filter, only the rumble passes),
-// its deep boom is turned down too (low-shelf: 9 dB less below 180 Hz, a soft
-// thud), it is quiet, and it echoes in the open sky. Returns the node to send
-// the sound into. My journey's recording and the made-up far fireworks use it.
+// Far away: the sharp crack and the deep boom are turned down, and it echoes.
+// Returns the node to send the sound into.
 function farAway(c, volume) {
   const dull = c.createBiquadFilter();
   dull.type = 'lowpass';
@@ -321,11 +298,8 @@ export function playFirework(at = 0, far = false) {
   }
 }
 
-// ---------- Part 61b (Habiba, 11 Nov 2026): her fireworks recording ----------
-// My journey's fireworks play a real recording (assets/sounds/fireworks.mp3).
-// It is loaded and decoded once; motion.js times each rocket to its bang
-// (the bang times: assets/sounds/fireworks-bangs.json, made by
-// dev/firework-bangs.mjs). The Sound switch still silences it.
+// ---------- The fireworks recording ----------
+// assets/sounds/fireworks.mp3, loaded once; motion.js times each rocket to its bang.
 let recording = null;
 
 export async function loadRecording(url) {
@@ -340,9 +314,8 @@ export async function loadRecording(url) {
   }
 }
 
-// Plays the recording `at` seconds from now (once). Skipped, never late, if
-// sound is off or the browser has not allowed sound yet (no tap on this page).
-// `seconds` (Part 73): stop after this long, with a soft fade at the end.
+// Plays the recording `at` seconds from now, once (skipped if sound is off or not allowed yet).
+// `seconds`: stop after this long, with a soft fade.
 export function playRecording(at = 0, { seconds = 0 } = {}) {
   if (!recording || !getSoundOn()) return;
   const c = audioContext();
@@ -353,8 +326,7 @@ export function playRecording(at = 0, { seconds = 0 } = {}) {
   }
   const source = c.createBufferSource();
   source.buffer = recording;
-  // 13 Dec 2026 (Habiba: "a bit faded and lower", "from far away, more", then
-  // "the boom too"): far away, quieter than before (was 0.7), see farAway().
+  // Far away and quiet (see farAway()).
   const start = c.currentTime + at;
   if (!seconds) {
     source.connect(farAway(c, 0.3));
@@ -370,9 +342,7 @@ export function playRecording(at = 0, { seconds = 0 } = {}) {
   source.stop(start + seconds);
 }
 
-// Returns { stop() }: a sound whose picture goes away early (the stars of a
-// card closed before they popped in) can be stopped, so no note is heard
-// after its motion is gone (scan of 7 Nov 2026).
+// Returns { stop() }, so a sound whose picture goes away early can be stopped.
 const SILENT = { stop() {} };
 
 // { stop() } for sound nodes made here (the claps, the yawn).
@@ -414,9 +384,8 @@ function play(sound) {
   return handle;
 }
 
-// Each note: [frequency in Hz, start in seconds, length in seconds, volume (optional)].
-// `late`: how many seconds have passed since the sound was asked for.
-// `notes`: each note made is added here, so it can be stopped.
+// Each note: [Hz, start in s, length in s, volume (optional)]. `late`: seconds since the sound
+// was asked for. `notes`: each note made is added here, so it can be stopped.
 function playNotes(sound, late, notes = []) {
   try {
     for (const [frequency, offset, length, noteVolume] of sound.notes) {

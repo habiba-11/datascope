@@ -1,13 +1,5 @@
-// Shell layer: big Pip beside the card (Part 43c, Round 4 pilot feedback:
-// "make Pip bigger, always visible, alive, and let Pip talk").
-// On a laptop screen (1240px or wider) Pip stands on the hills in the left
-// margin with a speech bubble. On a narrower screen there is no margin, so the
-// small Pip in the card talks instead: the line shows for a moment where the
-// instruction is, then the instruction comes back.
-// Words: data/content/pip-lines.json. Moves and sounds: helpers/pip-lines.js.
-// Pip's words are extra cheering: the real feedback is already on the page
-// (and read out to screen readers there), so Pip and the words are aria-hidden;
-// only the idle-help button (Part 43e) is a real button.
+// Big Pip beside the card. On wide screens (1240px+) Pip stands in the left margin with a speech
+// bubble; on narrower ones the small Pip in the card talks. Words: data/content/pip-lines.json.
 import { pipSVG } from './pip.js';
 import { openWardrobe } from './wardrobe.js';
 import { FEATURES } from './config.js';
@@ -20,7 +12,7 @@ import { logEvent } from './helpers/log.js';
 
 import { setIconText, iconHTML, withoutIcons } from './icon-text.js';
 
-const WIDE = '(min-width: 1240px)'; // the same width as in css/shell.css (Part 43c)
+const WIDE = '(min-width: 1240px)'; // the same width as in css/shell.css
 const SAY_MS = 4500; // how long a line stays
 const MODAL_WAIT_MS = 15000; // a line waits for an open pop-up to close, at most this long
 
@@ -49,9 +41,8 @@ function whenNoModal() {
   });
 }
 
-// Pip says one line for an event ('roomOpen', 'correct', 'hint', ...), with
-// its move and (for some events) its sound. Lines wait in a queue with a short
-// pause between them, so two at once (a finished phase AND a badge) are both read.
+// Pip says one line for an event ('roomOpen', 'correct', ...), with its move and sound.
+// Lines wait in a queue with a pause between them, so both are heard.
 const GAP_MS = 2500;
 let queue = Promise.resolve();
 
@@ -88,7 +79,7 @@ function sayInBubble(text, move, { help = null, ms = SAY_MS } = {}) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-quiet pip-help-btn';
-    setIconText(button, 'bulb', 'Yes, help me!', true); // a hint: may move (Part 52e)
+    setIconText(button, 'bulb', 'Yes, help me!', true); // a hint: may move
     button.addEventListener('click', () => {
       bubble.hidden = true;
       help();
@@ -110,7 +101,7 @@ function sayInCard(text, move) {
   if (!line) return;
   // The instruction's own parts (words and maybe an icon) come back after.
   const instruction = [...line.childNodes];
-  line.textContent = withoutIcons(text); // Pip's words only (no owl icon: Habiba, 11 Nov 2026)
+  line.textContent = withoutIcons(text); // Pip's words only
   const said = line.textContent;
   setTimeout(() => { if (line.textContent === said) line.replaceChildren(...instruction); }, SAY_MS);
 }
@@ -128,10 +119,8 @@ function idleLoop() {
   }, idleGap());
 }
 
-// ---------- Part 43e: idle help ----------
-// No tap, key, typing or scrolling for 10 seconds: Pip wiggles and offers
-// help, at most once per screen (Habiba, 6 Nov 2026). Never a countdown, never
-// a penalty; nothing happens while a pop-up is open or the tab is hidden.
+// ---------- Idle help ----------
+// No tap, key, typing or scrolling for 10 seconds: Pip wiggles and offers help, at most once per screen.
 const offered = new Set();
 let idleTimer = null;
 
@@ -168,9 +157,8 @@ function offerHelp() {
   pipTalk(hint ? 'idle' : 'idleCalm', { help, ms: 9000 });
 }
 
-// Puts big Pip on the page and lets Pip react. Called once by js/app.js.
-// The Pip drawing is decoration (hidden from screen readers); the bubble's
-// words are extra cheering (hidden too), but its help button is a real button.
+// Puts big Pip on the page (called once by js/app.js). Pip and his words are decoration
+// (hidden from screen readers); only the help button is a real button.
 export function mountPipStand() {
   if (document.querySelector('.pip-stand')) return;
   const stand = document.createElement('aside');
@@ -181,8 +169,7 @@ export function mountPipStand() {
     <div class="pip-stand-body pip-mascot" aria-hidden="true">${pipSVG()}</div>
     ${FEATURES.wardrobe ? `<button class="btn pip-dress-btn" type="button">${iconHTML('owl')} Dress Pip</button>` : ''}`;
   document.body.append(stand);
-  // Part 58d (Habiba): "Dress Pip" right under Pip, so children find it.
-  // It only opens when tapped, so it never interrupts the task.
+  // "Dress Pip" right under Pip; it only opens when tapped.
   stand.querySelector('.pip-dress-btn')?.addEventListener('click', () => openWardrobe());
   idleLoop();
   ['pointerdown', 'keydown', 'input', 'wheel', 'scroll'].forEach((type) => {

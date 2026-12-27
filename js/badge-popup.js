@@ -1,7 +1,5 @@
-// Shell layer: the "You found a badge!" pop-up (Part 21b, docs/design/badges-spec.md).
-// Built on openModal() (js/modal.js), so it waits its turn in the pop-up line:
-// two badges at once show one after the other. The look and the timeline
-// (drop, flip, stamp, rays, confetti, Pip peeking) are in css/badges.css.
+// The "You found a badge!" pop-up. Built on openModal(), so two badges show one after the other.
+// The look and the timeline are in css/badges.css.
 import { openModal, pauseNextModal, afterAllModals } from './modal.js';
 import { patchSVG, MYSTERY_SVG } from './badge-art.js';
 import { cheer } from './icon-text.js';
@@ -15,9 +13,8 @@ const STAMP_MS = 1350; // when the badge lands after its flip (same as css/badge
 const FLIGHT_MS = 800; // the flight into the backpack
 const ROOM_COLOURS = ['ask', 'plan', 'collect', 'explore', 'conclude'];
 
-// Shows the pop-up for one badge (an entry of BADGES in helpers/badges.js).
-// `onLanded` runs once the badge is in the backpack: after its flight, or
-// straight away with reduced motion. It also runs if the child presses Esc.
+// Shows the pop-up for one badge. `onLanded` runs once the badge is in the backpack
+// (after its flight, at once with reduced motion, or on Esc).
 export function showBadgePopup(badge, onLanded) {
   let flyFrom = null;
 
@@ -59,8 +56,7 @@ export function showBadgePopup(badge, onLanded) {
     body.append(tag);
   }
   body.append(why);
-  // Part 58b: a badge that opens something in Pip's Wardrobe says so here,
-  // once, inside this pop-up (no extra pop-up, never on top of a feedback card).
+  // A badge that opens something in Pip's Wardrobe says so here.
   const item = itemForBadge(badge.id);
   if (item) {
     const line = document.createElement('p');
@@ -76,7 +72,7 @@ export function showBadgePopup(badge, onLanded) {
     body,
     accent: badge.color,
     className: `badge-modal${badge.super ? ' super' : ''}`,
-    // Part 58d: "Try it on Pip" when this badge opened something in the Wardrobe.
+    // "Try it on Pip" when this badge opened a Wardrobe item.
     buttons: [
       ...(item ? [{ label: 'Try it on Pip', value: 'try', icon: 'owl' }] : []),
       { label: 'Put it in my backpack →', value: 'keep', main: true },
@@ -86,7 +82,7 @@ export function showBadgePopup(badge, onLanded) {
       dialog.querySelector('.modal-pip .pip')?.classList.replace('pip--happy', 'pip--cheer');
       // A soft chime when the badge is stamped (only if sound is on: playSound checks).
       chime = setTimeout(() => playSound('badgeFound'), reduceMotion() ? 0 : STAMP_MS);
-      // Part 52e: when the badge lands, its icon does a happy jump.
+      // When the badge lands, its icon does a happy jump.
       cheer(dialog.querySelector('.bp-front'), reduceMotion() ? 0 : STAMP_MS);
     },
     // Before the pop-up goes, remember where the badge is, so a copy can fly from there.

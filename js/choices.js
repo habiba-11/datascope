@@ -1,7 +1,5 @@
-// Shell layer: big choice cards that work like radio buttons (UI guide:
-// choiceCards). One can be chosen; it lifts and gets a ✓ badge (css). Screen
-// readers hear "radio, checked"; the arrow keys move between the cards and
-// choose (like real radio buttons); only the chosen card is a Tab stop.
+// Big choice cards that work like radio buttons: one can be chosen, and it gets a ✓.
+// The arrow keys move between them; only the chosen card is a Tab stop.
 import { nextIndex } from './helpers/choice-keys.js';
 
 // `group`: the element around the cards. `cardSelector`: the cards inside it.

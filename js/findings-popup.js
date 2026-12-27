@@ -1,9 +1,5 @@
-// Shell layer: the "My findings" pop-up in Evidence Board, laid out like
-// the f11 design (Part 37d, 4 Nov 2026): our question, the data (bars
-// for words, tiles and a number line for numbers, two classes side by side),
-// my thinking (a timeline of the child's own words).
-// The content comes from buildFindings() (helpers/findings.js). The child's
-// words go in with textContent only.
+// The "My findings" pop-up in Evidence Board: our question, the data and the child's own thinking.
+// Content: helpers/findings.js. The child's words go in with textContent only.
 import { openModal } from './modal.js';
 import { logEvent } from './helpers/log.js';
 import { pipSVG } from './pip.js';
@@ -21,7 +17,7 @@ function section(icon, title, colour, extraClass = '') {
   const box = el('section', '', `fd-sec ${extraClass} m-rise`);
   box.style.setProperty('--c', `var(--color-${colour})`);
   const head = el('h3', '', 'fd-head');
-  head.append(iconNode(icon), ` ${title}`); // `icon`: an illustration name (Part 54f)
+  head.append(iconNode(icon), ` ${title}`); // `icon`: an illustration name
   const body = el('div', '', 'fd-body');
   box.append(head, body);
   return { box, body };
@@ -71,9 +67,8 @@ function lineNode(line) {
   return ruler;
 }
 
-// Two classes (4 Nov 2026): one row per number, Class A and Class B in their
-// own coloured columns, and "✓ Same" or "≠ Different" in words, so the
-// lesson (same mean, different spread) can be read across each row.
+// Two classes: one row per number, Class A and Class B side by side, with "✓ Same" or
+// "≠ Different" in words.
 function compareNode(rows) {
   const table = el('table', '', 'fd-table');
   const head = el('tr');

@@ -1,9 +1,5 @@
-// Shell layer: small happy motions, paired with their sound.
-// Simple ones are CSS animations (base.css, shell.css), so "reduce motion"
-// switches them all off in one place (base.css). Bigger ones (Part 21) use
-// GSAP (js/vendor/gsap.min.js, loaded by each room page): they also do nothing
-// with reduced motion, and if GSAP is missing the page still works, just still.
-// The sounds still follow the sound toggle.
+// Small happy motions, each with its sound. Simple ones are CSS; bigger ones use GSAP
+// (js/vendor/gsap.min.js). Reduced motion stops them, and without GSAP the page still works.
 import {
   playSound, playFirework, loadRecording, playRecording,
 } from './sounds.js';
@@ -42,22 +38,20 @@ export function animate(element, name) {
 
 // Pip reacts: 'hop' (a happy hop, wings up) or 'think' (a head tilt, eyes up, "?").
 export function pipReacts(name) {
-  // Every Pip on the page: the one in the card and (Part 43c) big Pip beside it.
+  // Every Pip on the page: the one in the card and big Pip beside it.
   document.querySelectorAll('.pip-mascot').forEach((pip) => animate(pip, name));
   pipMoodFor(name === 'think' ? 'think' : 'cheer');
 }
 
-// Part 43c: tells big Pip (js/pip-stand.js) to say a line for this event.
-// An event on the window, so motion.js does not need to know about the stand.
+// Tells big Pip (js/pip-stand.js) to say a line for this event, through an event on the window.
 function pipLine(event) {
   window.dispatchEvent(new CustomEvent('datascope:pip', { detail: { event } }));
 }
 
-// ---------- GSAP helpers (Part 21a) ----------
+// ---------- GSAP helpers ----------
 
-// Elements spring in one after another (stat cards, list items, stars...).
-// `keepStyle`: true when the elements have their own inline style that must
-// stay afterwards (e.g. a bar's width); otherwise the motion styles are cleared.
+// Elements spring in one after another. `keepStyle`: true when their own inline style
+// (e.g. a bar's width) must stay afterwards.
 export function stagger(elements, { each = 0.08, from = { y: 16, scale: 0.85 }, keepStyle = false } = {}) {
   const gsap = gsapOrNull();
   if (!gsap || !elements.length) return;
@@ -94,8 +88,8 @@ export function pulse(element) {
   gsap.fromTo(element, { scale: 1 }, { scale: 1.08, duration: MOTION.fast, yoyo: true, repeat: 3, ease: 'sine.inOut', clearProps: 'scale' });
 }
 
-// A step (or Explore tab) opens: it springs in while a lock shakes, becomes a key,
-// turns, becomes an open lock and floats away (Part 21b). Without motion it just appears.
+// A step opens: it springs in while a lock shakes, turns into a key and an open lock, and floats away.
+// Without motion it just appears.
 export function unlockStep(element) {
   const gsap = gsapOrNull();
   if (!gsap || !element) return;
@@ -103,7 +97,7 @@ export function unlockStep(element) {
   const lock = document.createElement('span');
   lock.className = 'unlock-badge';
   lock.setAttribute('aria-hidden', 'true');
-  lock.innerHTML = iconHTML('lock'); // our icons (Part 54g)
+  lock.innerHTML = iconHTML('lock'); // our icons
   holder.append(lock);
 
   gsap.timeline({ onComplete: () => lock.remove() })
@@ -135,24 +129,16 @@ export function stamp(element) {
 
 // ---------- big moments ----------
 
-// Confetti in the five room colours (big moments only: a finished phase, a
-// level up, the stamped Evidence Card, My journey). Realistic since 8 Nov 2026
-// (Habiba): two party-popper blasts on a canvas (js/confetti.js). Skipped with
-// reduced motion.
-// It ALWAYS plays a sound with it (the sparkle, or e.g. 'levelUp'), even with
-// reduced motion, so the same moment always sounds the same (4 Nov 2026).
+// Confetti for big moments (a finished phase, a level up, the Evidence Card, My journey).
+// It always plays a sound, also with reduced motion (then without the confetti).
 export function confetti({ sound = 'confetti' } = {}) {
   playSound(sound);
   if (reduceMotion()) return;
   blastConfetti();
 }
 
-// Fireworks (Part 43b; changed 6 Nov 2026, Habiba: in the background, and
-// realistic): rockets rise and burst on a canvas BEHIND the cards (js/fireworks.js),
-// each with a firework sound (sounds.js playFirework). They burst where they can
-// be seen: the side margins and the band above the card, in turn.
-// Since 8 Nov 2026 (Habiba) only My journey has fireworks: a gentle, far-off
-// loop (fireworksLoop). The rooms have confetti only. Reduced motion: only the sound, once.
+// Fireworks behind the cards (js/fireworks.js), only on My journey; each rocket bursts where
+// it can be seen. Reduced motion: only the sound, once.
 export const BURST_GAP = 0.45; // seconds between two rockets
 
 const BURST_ZONES = [
@@ -162,8 +148,7 @@ const BURST_ZONES = [
 ];
 let burstCount = 0;
 
-// One rocket, `delay` seconds from now, in the next zone; returns nothing.
-// `sound`: false when the recording already has its bang (Part 61b).
+// One rocket, `delay` seconds from now. `sound`: false when the recording already has its bang.
 function rocket(delay, far, sound = true) {
   const zone = BURST_ZONES[burstCount % BURST_ZONES.length];
   const between = ([from, to]) => from + Math.random() * (to - from);
@@ -181,25 +166,15 @@ export function fireworks({ bursts = 3 } = {}) {
   for (let b = 0; b < bursts; b++) rocket(b * BURST_GAP, false);
 }
 
-// The finale on My journey. Part 61b (Habiba, 11 Nov 2026): her fireworks
-// recording, repeated for as long as the page is open (she chose "repeat").
-// Each rocket launches RISE_SECONDS before its bang, so it bursts exactly on
-// it (bang times: assets/sounds/fireworks-bangs.json, from dev/firework-bangs.mjs).
-// The sound starts a moment after the show (lead), so even the first bang
-// has its rocket, and the first rocket rises at once. It rests while the tab is hidden. Reduced motion: the recording
-// once, no rockets. Without the file: the made-up far-off loop as before.
+// The finale on My journey: the fireworks recording on repeat, each rocket timed to burst on a bang
+// (assets/sounds/fireworks-bangs.json). Reduced motion: the recording once, no rockets.
 export const LOOP_GAP_MS = 2200; // the old loop (only without the recording)
 const SHOW = new URL('../assets/sounds/fireworks-bangs.json', import.meta.url);
-// 16 Nov 2026 (Habiba: "a huge silent time between the loop and each firework"):
-// the recording is 6.02 s, but its last bang is at 4.16 s, so repeating it
-// every 6.02 s left about 2.3 s of quiet. Now the next show starts so that its
-// first bang comes this long after the last bang (the tail of the old one
-// still fades out underneath).
+// The next show starts so its first bang comes this long after the last bang of the one before
+// (the recording ends with about 2 s of quiet).
 export const SHOW_GAP = 0.6;
 
-// Part 73 (20 Dec 2026, Habiba): the fireworks are HEARD only for the first
-// few seconds, then the sound fades out; the rockets go on without sound, and
-// the background music is not touched.
+// The fireworks are heard only for the first few seconds; the rockets go on without sound.
 export const FIREWORKS_SOUND_SECONDS = 3.5;
 
 // How often the show repeats (seconds): from the first bang to the last, plus the gap.
@@ -207,9 +182,7 @@ export function showPeriod(bangs) {
   return bangs[bangs.length - 1] - bangs[0] + SHOW_GAP;
 }
 
-// 16 Nov 2026 (Habiba: "the fireworks are delayed in the beginning"): the bang
-// times and the recording start loading as soon as My journey starts (with a
-// preload in its HTML), not after the rest of the page is built.
+// The bang times and the recording start loading as soon as My journey starts.
 let showLoading = null;
 export function prepareFireworks() {
   showLoading = showLoading || (async () => {
@@ -231,8 +204,7 @@ export async function fireworksLoop() {
     playRecording(0, { seconds: FIREWORKS_SOUND_SECONDS });
     return () => {};
   }
-  // The sound starts just late enough for the first rocket to launch at once
-  // (11 Nov 2026, Habiba: fireworks immediately): 0.6 - 0.44 = 0.16 s.
+  // The sound starts just late enough for the first rocket to launch at once.
   const lead = Math.max(0, RISE_SECONDS - show.bangs[0]);
   let first = true;
   const playShow = () => {
@@ -247,8 +219,7 @@ export async function fireworksLoop() {
   return () => clearInterval(timer);
 }
 
-// Before Part 61b: one made-up firework about every 2.2 s, far off and quiet.
-// Part 73: heard only for the first few seconds, like the recording.
+// Without the recording: one made-up far-off firework about every 2.2 s, heard only at first.
 function madeUpLoop() {
   if (reduceMotion()) {
     playFirework(0, true);

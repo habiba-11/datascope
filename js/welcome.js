@@ -1,5 +1,4 @@
-// Welcome page: the child makes an anonymous explorer code (Part 60d), or
-// types the code they already have to come back.
+// Welcome page: the child makes an anonymous explorer code, or types the code they have.
 import { normalizeCode, isValidCode } from './helpers/log.js';
 import {
   getExplorerCode, setExplorerCode, getLastCode, hasSeenTutorial, markTutorialSeen,
@@ -21,9 +20,9 @@ import { watchKeyboard } from './keyboard-focus.js';
 
 watchKeyboard();
 
-// Part 59g: the school yard behind the page (scenes off: plain; Part 43a sky as a fallback).
+// The school yard behind the page (scenes off: a plain sky).
 if (!mountScene('welcome')) mountSky('welcome');
-fillIcons(); // Part 54b: our icons instead of emoji
+fillIcons(); // our icons instead of emoji
 
 // Pip greets the child on the start page (cheering, wings up).
 document.getElementById('mascot').innerHTML = pipSVG('Pip the owl explorer');
@@ -35,12 +34,10 @@ const input = document.getElementById('code-input');
 const help = document.getElementById('code-help');
 const mainButton = document.getElementById('code-main');
 
-// The story (Part 44, Round 4; it replaced the film of Part 34): by itself the
-// first time in this browser, then from "Watch the story again" under the
-// green button. When it ends, the child types their code.
+// The story: plays by itself the first time in this browser, then from "Watch the story again".
+// When it ends, the child types their code.
 const storyWords = fetch('data/content/story.json').then((r) => r.json());
-// 27 Dec 2026: the story's voice files start loading now, first lines first,
-// so they are there when a line is said.
+// The story's voice files start loading now, first lines first.
 storyWords.then(({ scenes }) => loadVoiceFiles(storyVoiceLines(scenes).map(({ id }) => id)));
 const seeHow = document.getElementById('see-how');
 seeHow.addEventListener('click', async () => openStory(await storyWords, seeHow));
@@ -50,9 +47,8 @@ if (!hasSeenTutorial()) {
   storyWords.then((words) => openStory(words, input));
 }
 
-// Part 59g: the code box shows how it is going (the look of
-// datascope-welcome-ui.html): red with a tip when something is wrong, green
-// with a tick when the code is right. Words and a tick, not only colour.
+// The code box shows how it is going: red with a tip when wrong, green with a tick when right
+// (in words too, not only colour).
 const box = document.getElementById('code-box');
 const HELP_TEXT = help.textContent;
 
@@ -65,8 +61,8 @@ function showCodeState(state, icon, text) {
   else help.textContent = text;
 }
 
-// ---------- Part 60d (Habiba, 11 Nov 2026): the child makes the code ----------
-// ONE green button: "Make me a code" while the box is empty, then "Start exploring".
+// ---------- The child makes the code ----------
+// One green button: "Make me a code" while the box is empty, then "Start exploring".
 const boxIsEmpty = () => normalizeCode(input.value) === '';
 function showMainButton() {
   mainButton.textContent = boxIsEmpty() ? 'Make me a code' : 'Start exploring →';
@@ -152,8 +148,7 @@ form.addEventListener('submit', async (event) => {
   }
   if (!takeCode()) return;
 
-  // Part 58e (Habiba): the first time, a pop-up introduces Pip's Wardrobe,
-  // here at the start, so it never interrupts a task.
+  // The first time, a pop-up introduces Pip's Wardrobe here at the start, not during a task.
   if (FEATURES.wardrobe && !hasSeenWardrobeIntro()) {
     markWardrobeIntroSeen();
     if (await introduceWardrobe() === 'dress') {
@@ -164,7 +159,7 @@ form.addEventListener('submit', async (event) => {
   window.location.href = 'rooms/question-studio.html';
 });
 
-// ---------- Part 58e: Pip's Wardrobe on the start page ----------
+// ---------- Pip's Wardrobe on the start page ----------
 
 // "Dress Pip" under Pip. Pip remembers his outfit per explorer code, so the
 // code is needed first.
@@ -172,16 +167,15 @@ if (FEATURES.wardrobe) {
   const dress = document.createElement('button');
   dress.type = 'button';
   dress.className = 'btn pip-dress-btn pip-dress-btn--big';
-  dress.textContent = 'Dress Pip'; // Part 60b (Habiba): bigger, words only
+  dress.textContent = 'Dress Pip'; // words only
   dress.addEventListener('click', () => {
     if (takeCode('Make your code first (the green button), so Pip can remember his outfit!')) openWardrobe();
   });
   document.getElementById('dress-slot').append(dress);
 }
 
-// Part 60b (Habiba: "after Exit the background comes late, it feels glitchy"):
-// the page stayed hidden over a sky colour (css/welcome.css) until now. Pip,
-// the yard, the logo and the button are drawn, so everything shows at once.
+// The page stayed hidden over a sky colour until now, when Pip, the yard and the button
+// are drawn, so everything shows at once.
 document.documentElement.classList.remove('is-loading');
 
 // The one-time pop-up: Pip dressed up, three short lines, two buttons.
@@ -200,8 +194,7 @@ function introduceWardrobe() {
     list.append(item);
   }
   body.append(list);
-  // 11 Nov 2026 (Habiba): no owl in the title bar (Pip is big in the body) and
-  // no owl icon on "Dress Pip now".
+  // No owl in the title bar (Pip is big in the body).
   return openModal({
     pip: false,
     title: "New: Pip's Wardrobe!",

@@ -1,7 +1,5 @@
-// Shell layer: the speaker's small round picture in the story's dialog card.
-// Part 59s: cropped from the cast of the rooms and the story (js/characters.js,
-// the look of docs/design/datascope-story-ui-v2.html). Pip is the app's own
-// Pip (js/pip.js). Decoration only: the words are in the dialog card.
+// The speaker's small round picture in the story's dialog card, cropped from the cast
+// (js/characters.js) or Pip (js/pip.js). Decoration only.
 import { pipSVG } from './pip.js';
 import { saraSVG, kidSVG } from './characters.js';
 

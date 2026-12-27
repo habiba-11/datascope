@@ -1,7 +1,5 @@
-// Shell layer: Pip's Mission card (Part 42a). It opens after the child picks a
-// scenario, so they know what they are trying to find out and what they make
-// at the end. Words: data/content (mission) and helpers/mission.js.
-// Text goes in with textContent only.
+// Pip's Mission card: opens after the child picks a scenario, so they know what to find out.
+// Words: data/content and helpers/mission.js; text goes in with textContent only.
 import { openModal } from './modal.js';
 import { logEvent } from './helpers/log.js';
 import { MISSION_WORDS } from './helpers/mission.js';
@@ -14,7 +12,7 @@ function el(tag, text, className) {
   return element;
 }
 
-// The same, with one of our illustrations before the words (Part 54b).
+// The same, with one of our illustrations before the words.
 function withIcon(tag, icon, text, className) {
   const element = el(tag, '', className);
   setIconText(element, icon, text);

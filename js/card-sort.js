@@ -1,10 +1,5 @@
-// Shell layer: "sort the cards" (Part 21c). The child puts number cards in
-// order, smallest to biggest, by dragging them (mouse or touch) OR with the
-// ← → buttons on each card (keyboard and tap). When the cards are in order, the
-// card(s) in the centre light up: that is the median. With `pickCentre`
-// (Part 56, Habiba: "he finds the centre by himself"), the child taps the
-// centre card instead; a wrong tap shows each card's place (1, 2, 3...).
-// The rules are in helpers/sort-cards.js.
+// "Sort the cards": the child puts number cards in order by dragging them or with the ← → buttons.
+// When sorted, the centre card(s) light up: the median. Rules: helpers/sort-cards.js.
 import { moveItem, isSorted, centreIndexes, dropIndex } from './helpers/sort-cards.js';
 import { pulse } from './motion.js';
 
@@ -17,9 +12,8 @@ function el(tag, text = '', className = '') {
   return element;
 }
 
-// Builds the puzzle inside `container`. `onSorted()` runs once, when sorted.
-// `pickCentre(index, value, isCentre)`: optional; when sorted, the child taps
-// a card and this decides what to say; it returns true when the tap was right.
+// Builds the puzzle in `container`; `onSorted()` runs once. `pickCentre` (optional): the child
+// taps the centre card, and it returns true when the tap was right.
 export function mountCardSort(container, numbers, onSorted, { pickCentre = null } = {}) {
   // Each card keeps its id, so it can glide from its old place to its new one.
   let cards = numbers.map((value, id) => ({ id, value }));
@@ -74,7 +68,7 @@ export function mountCardSort(container, numbers, onSorted, { pickCentre = null 
     onSorted(centre.map((i) => cards[i].value));
   }
 
-  // Part 56: every card becomes one big tap target; the child picks the centre.
+  // Every card becomes one big tap target; the child picks the centre.
   function askForCentre(centre) {
     status.textContent = 'In order! Now tap the card in the centre.';
     [...row.children].forEach((card, i) => {
@@ -109,7 +103,7 @@ export function mountCardSort(container, numbers, onSorted, { pickCentre = null 
   function cardNode({ id, value }, index) {
     const card = el('li', '', 'sort-card');
     card.dataset.id = String(id);
-    // Text arrows (kept as text, Part 54e); the aria-labels say what they do.
+    // Text arrows; the aria-labels say what they do.
     const left = el('button', '←', 'btn sort-left');
     const right = el('button', '→', 'btn sort-right');
     left.type = 'button';

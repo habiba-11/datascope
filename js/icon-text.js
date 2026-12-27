@@ -1,23 +1,17 @@
-// Shell layer (Part 54a, 8 Nov 2026): puts one of our illustrations
-// (js/illustrations.js) in front of a text, where an emoji used to be.
-// The icon is our own SVG; the text always goes in as plain text, so a
-// child's own words can never be read as code. Sized by css/base.css (.ds-icon):
-// 1.25 times the text, on the text line, like the emoji it replaces.
+// Puts one of our illustrations in front of a text, where an emoji used to be.
+// The text always goes in as plain text, so a child's words can never become code.
 import { illustration, ILLUSTRATIONS, installIllustrationStyles } from './illustrations.js';
 
-// Part 52a (10 Nov 2026): every page imports this file, so the icons' motion
-// styles are added here, once. Icons next to words stay STILL (a child is
-// reading); pass animate = true only for rewards, headers, hints and Pip.
+// Every page imports this file, so the icons' motion styles are added here, once.
+// Icons next to words stay still; animate = true only for rewards, headers, hints and Pip.
 installIllustrationStyles();
 
-// Part 54c: OUR texts (code and data/content, never a child's words) may name
-// an icon anywhere as :name:, e.g. ":crystal-ball: Predict!" or "Next: :star: Bonus".
-// Only a real icon name counts; anything else stays as it is.
+// Our own texts (never a child's words) may name an icon as :name:, e.g. ":crystal-ball: Predict!".
+// Only a real icon name counts.
 const TOKEN = /:([a-z]+(?:-[a-z]+)*):/g;
 
-// Fewer icons (Habiba, 11 Nov 2026): a page may show only some icons. The
-// teacher view is an adult tool, so it keeps only the warning icon
-// (js/teacher/calm-icons.js). null = every icon.
+// A page may show only some icons (the teacher view keeps only the warning icon,
+// js/teacher/calm-icons.js). null = every icon.
 let onlyIcons = null;
 export function showOnlyIcons(names) { onlyIcons = names ? new Set(names) : null; }
 const shown = (name) => !onlyIcons || onlyIcons.has(name);
@@ -37,8 +31,7 @@ export function iconParts(text) {
   return parts;
 }
 
-// The same text with its :name: shown as icons, as HTML (for our HTML templates).
-// `animate` (Part 52e): true only for room headers, Pip and hints.
+// The same text with its :name: tokens as icons, as HTML. `animate`: true only for headers, Pip and hints.
 export function iconLineHTML(text, animate = false) {
   return iconParts(text).map((p) => (p.icon ? iconHTML(p.icon, '', animate) : p.text)).join('');
 }
@@ -84,11 +77,10 @@ export function setIconText(element, name, text, animate = false) {
   element.replaceChildren(iconNode(name, '', animate), document.createTextNode(` ${text}`));
 }
 
-// ---------- Part 52e (10 Nov 2026): motion, kept calm ----------
+// ---------- Motion, kept calm ----------
 
-// A reward moment: the icons inside `root` do their happy jump (twice), after
-// `delay` ms, then go back to their own small motion. Reduced motion: the CSS
-// switches every animation off, so nothing moves.
+// A reward moment: the icons in `root` do their happy jump after `delay` ms.
+// Reduced motion switches every animation off.
 export function cheer(root, delay = 0) {
   if (!root) return;
   setTimeout(() => {
@@ -99,9 +91,8 @@ export function cheer(root, delay = 0) {
   }, delay);
 }
 
-// Habiba's rule: never more than 12 icons moving on one screen. Icons in an
-// open pop-up come first (they are on top); every moving icon after the 12th
-// gets "ds-calm" (no motion) until there is room again.
+// Never more than 12 icons moving on one screen. Icons in an open pop-up come first;
+// the rest get "ds-calm" (still).
 export const MAX_MOVING = 12;
 
 // Which icons may move: the first `max`, pop-up icons first. No DOM here, so it is tested.
@@ -111,10 +102,8 @@ export function pickMoving(icons, max = MAX_MOVING) {
   return new Set([...inPopUp, ...rest].slice(0, max));
 }
 
-// Habiba chose A (10 Nov 2026): an icon moves for 8 seconds after it appears,
-// then rests ("ds-rest": its still pose). It moves again while the pointer is on
-// it (or a finger has just tapped it), and cheer() wakes it for another 8 seconds.
-// Lively when it matters, and it saves the Chromebook's battery.
+// An icon moves for 8 seconds after it appears, then rests. It moves again under the pointer
+// or after a tap, and cheer() wakes it. This saves the laptop's battery.
 export const MOVE_MS = 8000;
 const restTimers = new WeakMap();
 function restLater(svg) {

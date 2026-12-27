@@ -1,8 +1,5 @@
-// Shell layer: realistic confetti on a canvas over the page (8 Nov 2026,
-// Habiba). Two party-popper blasts from the bottom corners; each piece is
-// paper, a ribbon or a dot, flips (its back is darker) and sways as it falls.
-// The physics is in helpers/confetti.js (tested). The canvas never takes a tap,
-// only draws while pieces are in the air, and is emptied when they are gone.
+// Realistic confetti on a canvas: two party-popper blasts from the bottom corners.
+// The physics is in helpers/confetti.js; the canvas never takes a tap.
 import { createPiece, stepPiece, pieceAlpha, flipSquash, isGone } from './helpers/confetti.js';
 
 const COLOURS = ['ask', 'plan', 'collect', 'explore', 'conclude']; // the 5 step colours

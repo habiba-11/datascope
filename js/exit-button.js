@@ -1,8 +1,5 @@
-// Shell layer: the "Exit" button in the quiet status line (Habiba, 4 Nov 2026).
-// It asks first, sends any work that is still waiting, then forgets the code on
-// this device and goes back to the start page. The work stays online, so the
-// same code later carries on. Anything not sent yet stays in the browser and
-// goes the next time a room opens (storage/sync.js).
+// The "Exit" button: asks first, sends any waiting work, forgets the code on this device and
+// goes to the start page. The same code later carries on.
 import { openModal } from './modal.js';
 import { sendWaiting } from './storage/sync.js';
 import { clearExplorerCode, clearChildData, getExplorerCode } from './storage/save.js';
@@ -39,12 +36,8 @@ export function setupExitButton() {
   });
 }
 
-// ---------- Part 60d (Habiba, 11 Nov 2026): "I'm finished" ----------
-// For shared computers: the child says they are done for good. A big warning
-// shows their code to write down, then the work still waiting is sent, and
-// this computer forgets the child (save.js clearChildData: work not sent yet
-// stays and goes later). The same code typed again later carries on online,
-// but the trail starts again at Ask (children cannot read the database).
+// ---------- "I'm finished" (for shared computers) ----------
+// A big warning shows the child's code to write down; then the waiting work is sent and this computer forgets the child.
 export const FINISH_BUTTON_HTML = `<button class="btn btn-quiet finish-btn" id="finish-btn" type="button">${iconHTML('flag')} I'm finished</button>`;
 
 export function setupFinishButton(button = document.getElementById('finish-btn')) {
@@ -52,9 +45,8 @@ export function setupFinishButton(button = document.getElementById('finish-btn')
   button.addEventListener('click', () => finishNow(button));
 }
 
-// The big warning, then (if the child says yes) send, forget, and go to the
-// start page. `button` (optional) shows "Saving..." meanwhile. Also used by
-// My journey's "What next?" pop-up (16 Nov 2026).
+// The big warning, then (if the child says yes) send, forget and go to the start page.
+// `button` (optional) shows "Saving..." meanwhile. Also used by My journey.
 export async function finishNow(button = null) {
   if (await askFinished() !== 'finish') return;
   if (button) {

@@ -1,5 +1,5 @@
-// Shell layer: follows the child through the phases (Parts 15 and 16).
-// The rules are in helpers/progress.js; this file saves, logs and tells the page.
+// Follows the child through the phases: saves, logs and tells the page.
+// The rules are in helpers/progress.js.
 import { logEvent } from './helpers/log.js';
 import { guardRedirect, journeyRedirect } from './helpers/progress.js';
 import { buildPhaseFeedback } from './helpers/feedback.js';
@@ -30,9 +30,8 @@ export function guardJourney() {
 
 let lastPhase = null;
 
-// Phase events made while the teacher preview is on are marked, so the
-// teacher dashboard can tell them apart. They are still logged: My journey
-// needs them to show "Done" and the stars (bug found by Habiba, 26 Oct 2026).
+// Phase events made in the teacher preview are marked, so the dashboard can tell them apart.
+// They are still logged, because My journey needs them.
 function phaseDetails(phase) {
   const details = { phase, scenarioId: getSelectedScenarioId() };
   if (getPreviewAll()) details.preview = true;
@@ -43,9 +42,8 @@ function phaseDetails(phase) {
 // yet) and show its intro pop-up the first time.
 export function enterPhase(phase) {
   if (phase === lastPhase) return;
-  // Part 82 (Habiba): on the Pick screen no question is chosen yet, so the
-  // start would be stamped with the default (sleep) and make an empty sleep
-  // row on the teacher dashboard. It is logged once a question is chosen.
+  // On the Pick screen no question is chosen yet, so the phase start is logged once one is
+  // (otherwise the dashboard would show an empty sleep row).
   if (!hasChosenScenario()) {
     setIntroPhase(phase);
     return;
@@ -64,10 +62,8 @@ export function isPhaseDone(phase) {
   return getDonePhases().includes(phase);
 }
 
-// The child finished this phase. The first time only: save it (straight away,
-// so a reload can't lose it), log it, show the feedback card, and when the
-// child taps "Unlock next phase", tell the shell to show the newly opened step.
-// `facts` describe what the child did (see helpers/feedback.js).
+// The child finished this phase. The first time only: save, log and show the feedback card;
+// "Unlock next phase" then shows the new step. `facts`: see helpers/feedback.js.
 export async function finishPhase(phase, facts = {}) {
   if (!markPhaseDone(phase)) return; // done before: nothing new happens
   const card = buildPhaseFeedback(phase, facts);

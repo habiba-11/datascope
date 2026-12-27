@@ -1,9 +1,5 @@
-// Shell layer: the Chance Lab devices as real-looking objects (f12 design,
-// 4 Nov 2026): a thick gold coin (owl / feather), a white die with pips, and a
-// glossy spinner with a metal needle. Pure CSS 3D + SVG (css/chance-lab.css),
-// sized in em, so one drawing makes the small picker version and the big one.
-// The devices are decorative (aria-hidden): the result is always in words too.
-// playDevice() moves a device to the real result, with its sound at the same time.
+// The Chance Lab devices as real-looking objects: a gold coin, a die and a spinner (CSS 3D and SVG).
+// They are decoration; playDevice() moves one to the real result, with its sound.
 import { needleAngle } from './helpers/chance.js';
 import { playSound } from './sounds.js';
 
@@ -13,8 +9,7 @@ export const isSpinner = (device) => device.outcomes.every((o) => SPINNER_COLOUR
 // How long each motion takes (the sounds in sounds.js have the same timing).
 const MOTION_MS = { coin: 1300, dice: 1400, spinner: 2400 };
 
-// Part 76 (Habiba): the coin's faces are a big H (Heads) and T (Tails), like
-// the die's numbers, so the face IS the name (the owl and feather were unclear).
+// The coin's faces are a big H (Heads) and T (Tails).
 const coinLetter = (letter) => `<svg viewBox="0 0 100 100"><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="72" fill="#8A5A00" stroke="#FFF2B0" stroke-width="2" paint-order="stroke">${letter}</text></svg>`;
 const HEADS = coinLetter('H');
 const TAILS = coinLetter('T');
@@ -24,7 +19,7 @@ const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6,
 // How to turn the cube so face n looks at the child.
 const DIE_TURN = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
 // The coin's resting tilt, so it looks like a thick coin, not a flat circle.
-const COIN_TILT = 0; // Part 76: flat at rest (was -18), so the coin looks centred
+const COIN_TILT = 0; // flat at rest, so the coin looks centred
 
 const shadow = '<span class="cl-shadow"></span>';
 
@@ -39,17 +34,14 @@ function coinHTML() {
 // Turns the cube so `n` looks at the child.
 const dieTransform = (n) => `rotateX(${DIE_TURN[n][0]}deg) rotateY(${DIE_TURN[n][1]}deg)`;
 
-// `flat` (Part 71, 20 Dec 2026, UI/UX experts): the Chance Lab's die is not
-// tilted, so at rest only ONE face (one number) looks at the child. Tilted, it
-// showed three numbers at once and it was unclear which one was rolled.
+// `flat`: the Chance Lab's die is not tilted, so only one number faces the child.
 // The story keeps the tilted die.
 function dieHTML(start = 1, flat = false) {
   const face = (n) => `<span class="cl-pips cl-f${n}">${Array.from({ length: 9 }, (_, i) => (PIPS[n].includes(i) ? `<i${n === 1 ? ' class="red"' : ''}></i>` : '<span></span>')).join('')}</span>`;
   return `<span class="cl-dev">${shadow}<span class="cl-persp"><span class="cl-dtilt${flat ? ' cl-flat' : ''}"><span class="cl-cube" style="transform: ${dieTransform(start)}">${[1, 2, 3, 4, 5, 6].map(face).join('')}</span></span></span></span>`;
 }
 
-// One small, flat die face with its dots (Part 71): shown next to its number
-// ("[dots] 3"), so a child sees that the number of dots IS the number.
+// One small flat die face with its dots, shown next to its number.
 export function dieFaceHTML(n) {
   const dots = Array.from({ length: 9 }, (_, i) => (PIPS[n].includes(i) ? `<i${n === 1 ? ' class="red"' : ''}></i>` : '<span></span>')).join('');
   return `<span class="cl-face-mini" aria-hidden="true">${dots}</span>`;
@@ -106,7 +98,7 @@ export function tokenHTML(outcome) {
   const colour = SPINNER_COLOURS[outcome];
   let inside = '';
   const coin = outcome === 'Heads' || outcome === 'Tails';
-  if (coin) inside = outcome[0]; // Part 76: H / T, the same letters as on the coin
+  if (coin) inside = outcome[0]; // H / T, the same letters as on the coin
   if (/^[1-6]$/.test(outcome)) inside = outcome;
   return `<span class="cl-token" style="--c: ${colour || (coin ? '#FFD84A' : '#FFFFFF')}" aria-hidden="true">${inside}</span>`;
 }
@@ -114,9 +106,8 @@ export function tokenHTML(outcome) {
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let needleTurn = 0; // where the needle stopped last time, so it spins on from there
 
-// Moves the device in `box` to `outcome`. Returns a promise that resolves when
-// it has stopped (at once with reduced motion). The sound starts with the motion.
-// `sound: false`: the caller plays the sound (the story, js/story-die.js).
+// Moves the device in `box` to `outcome`; the promise resolves when it stops.
+// `sound: false`: the caller plays the sound (the story's die).
 export function playDevice(box, device, outcome, { sound = true } = {}) {
   const kind = deviceKind(device);
   const still = reduceMotion() || !Element.prototype.animate;

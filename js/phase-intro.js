@@ -1,10 +1,5 @@
-// Shell layer: what each phase is about (Part 14, Part 33). A pop-up opens by
-// itself the first time a child reaches a phase; the "About this room" tab on
-// the task card shows the same words, and more, at any time (Prof's comment 6).
-// Texts: data/content/phases.json.
-// Part 42c (Round 4): each phase also says WHY the room exists ("Why?"), in
-// the pop-up and next to the tab; games get their own words. Not in the tab's
-// panel: the line is right above it (Habiba, 6 Nov 2026: "repetitive").
+// What each phase is about: a pop-up opens the first time a child reaches a phase, and the
+// "About this room" tab shows the same words at any time. Texts: data/content/phases.json.
 import { openModal } from './modal.js';
 import { logEvent } from './helpers/log.js';
 import { hasSeenIntro, markIntroSeen, getSelectedScenarioId } from './storage/save.js';
@@ -50,8 +45,7 @@ function el(tag, text, className) {
   return element;
 }
 
-// "Why? Graphs help us SEE the answer." (a bold "Why?", then the line; no icon
-// since 11 Nov 2026, Habiba)
+// "Why? Graphs help us SEE the answer." (a bold "Why?", then the line)
 function whyNodes(why) {
   const label = el('strong', '', '');
   label.textContent = 'Why? ';
@@ -64,7 +58,7 @@ function whyParagraph(why) {
   return line;
 }
 
-// "Step 3 of 5", then the bullets rise in one after another (UI guide f2).
+// "Step 3 of 5", then the bullets rise in one after another.
 function introNodes(phase, intro) {
   const where = el('p', `Step ${STEP_ORDER.indexOf(STEP_OF_PHASE[phase]) + 1} of ${STEP_ORDER.length}`, 'intro-step');
   const list = el('ul', '', 'intro-list');
@@ -79,10 +73,8 @@ function introNodes(phase, intro) {
 async function showPhaseIntro(phase) {
   const intro = await loadIntro(phase);
   if (!intro) return;
-  // Badges earned by the same tap join the pop-up line one turn later
-  // (js/celebrate.js, setTimeout 0). The intro waits that turn too, so it comes
-  // AFTER them: Ask card, then the Question Fixer badge, then the Plan intro
-  // (bug found by Habiba, 6 Nov 2026: the badge showed after Plan had opened).
+  // Badges earned by the same tap join the pop-up line one turn later, so the intro waits
+  // that turn too and comes after them.
   await new Promise((resolve) => { setTimeout(resolve, 0); });
 
   const body = document.createElement('div');
@@ -102,17 +94,16 @@ async function showPhaseIntro(phase) {
 async function fillAboutPanel(panel, phase) {
   const intro = await loadIntro(phase);
   if (!intro) return;
-  // Part 54b: the room's icon (phases.json "icon" is an illustration name).
+  // The room's icon (phases.json "icon" is an illustration name).
   const title = el('p', '', 'about-title');
-  setIconText(title, intro.icon, intro.title, true); // the room's header icon may move (Part 52e)
+  setIconText(title, intro.icon, intro.title, true); // the header icon may move
   const done = el('p', '', 'about-done');
   done.append(iconNode('check'), document.createTextNode(` You are done when: ${intro.doneWhen}`));
   panel.replaceChildren(title, ...introNodes(phase, intro), done);
 }
 
-// Tells the shell which phase the child is in now. Shows its intro if this
-// child has never seen it. "Seen" is saved straight away (before the texts
-// load), so two quick calls can never open the same intro twice.
+// Tells the shell which phase the child is in, and shows its intro if never seen.
+// "Seen" is saved at once, so two quick calls never open it twice.
 export function setIntroPhase(phase) {
   currentPhase = phase;
   // A room with a phase has the tab. One room covers two phases (Ask, then

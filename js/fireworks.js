@@ -1,10 +1,5 @@
-// Shell layer: realistic fireworks on a canvas behind the cards (Round 4;
-// changed 6 Nov 2026, Habiba: the first ones looked cartoonish). A rocket
-// rises with a glowing trail, then bursts into sparks that streak out, slow
-// down, droop and fade, with gold glitter. No outlines. The physics is in
-// helpers/fireworks.js (tested); the sound in sounds.js playFirework.
-// The canvas sits behind the cards (z-index -1) and never takes a tap. It only
-// draws while something is in the air, and the browser pauses it in a hidden tab.
+// Realistic fireworks on a canvas behind the cards: rockets rise and burst into sparks.
+// The physics is in helpers/fireworks.js, the sound in sounds.js playFirework.
 import {
   createBurst, stepSpark, sparkAlpha, rocketY, RISE_SECONDS,
 } from './helpers/fireworks.js';
@@ -58,8 +53,7 @@ function frame(now) {
 
   // Rockets: a bright head with a fading gold trail; at the top, they burst.
   rockets = rockets.filter((r) => {
-    // By the real clock (11 Nov 2026): a busy page (My journey still loading)
-    // must not slow the rocket down, or it would burst after its bang.
+    // By the real clock, so a busy page cannot slow a rocket down (it must burst on its bang).
     r.age = (now - r.launched) / 1000;
     const y = rocketY(r.fromY, r.toY, r.age);
     const trail = ctx.createLinearGradient(r.x, y, r.x, y + 46);

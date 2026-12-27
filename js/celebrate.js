@@ -1,8 +1,5 @@
-// Shell layer: celebrates good reasoning. When the log earns a NEW badge patch
-// (helpers/badges.js checkBadges), it is logged once as "badge-earned", the
-// "You found a badge!" pop-up shows it (js/badge-popup.js), and when it lands
-// in the backpack the counter goes up. A level-up gets Pip's words, confetti
-// and a fanfare. All sounds live in js/sounds.js (on by default, with a toggle).
+// Celebrates good reasoning: a new badge is logged once, shown in the badge pop-up and
+// added to the backpack. A level-up gets Pip's words, confetti and a fanfare.
 import {
   BADGES, checkBadges, earnedPatches, findBadge, levelFor,
 } from './helpers/badges.js';
@@ -24,10 +21,8 @@ export function countBadges() {
   return earnedPatches(readLog(), getExplorerCode()).length;
 }
 
-// What the backpack button in the top bar shows: the backpack, the words "My
-// badges" (Part 64c, Habiba: it was not clear that these are the badges) and
-// the badge count. Its name for screen readers says it in words (backpackLabel).
-// The level and its bar are inside the backpack shelf (js/badge-shelf.js).
+// What the backpack button shows: the backpack, the words "My badges" and the count.
+// Its screen-reader name says it in words (backpackLabel).
 export function counterHTML(count) {
   return `${BACKPACK_SVG}<span class="badge-words">My badges<span class="badge-of"><span class="badge-count">${count}</span> of ${BADGES.length}</span></span>`;
 }
@@ -41,13 +36,11 @@ export function setupCelebrations() {
   const code = getExplorerCode();
   setupSoundToggle();
   setupBadgeShelf();
-  // Part 58b: load Pip's Wardrobe items now, so a badge pop-up can say which
-  // new thing it opened for Pip (it is built at once and cannot wait).
+  // Load the Wardrobe items now, so a badge pop-up can say which new thing it opened.
   if (FEATURES.wardrobe) loadWardrobeItems().catch(() => {});
   if (!code) return;
 
-  // An older log may already have earned patches (from before Part 21b).
-  // They go in the backpack quietly, marked "backfill", with no pop-up.
+  // An older log may already have earned badges: they go in the backpack quietly ("backfill").
   for (const badgeId of checkBadges(readLog(), code)) {
     logEvent('shell', 'badge-earned', { badgeId, phase: currentPhase(), backfill: true });
   }
@@ -87,7 +80,7 @@ function landInBackpack(count) {
   playSound('badgeLand'); // every badge lands with the same pop
 
   if (level.name !== levelBefore) {
-    pipSays(`Level up: you are now a :${level.icon}: ${level.name}!`); // :name: = icon (Part 54g)
+    pipSays(`Level up: you are now a :${level.icon}: ${level.name}!`); // :name: is an icon
     // Only now: the badge pop-up (and its own confetti) is closed. The fanfare
     // comes just after the badge's landing pop, with the confetti.
     setTimeout(() => confetti({ sound: 'levelUp' }), 400);

@@ -1,7 +1,5 @@
-// Shell layer: "My badges" (in the explorer's backpack), the badge shelf. Tapping the backpack
-// button opens a window with every badge patch: the ones earned, and the
-// locked ones with how to earn them, so children can see what good reasoning
-// looks like (Part 21b, docs/design/badges-spec.md).
+// "My badges": the backpack window with every badge patch, earned and still locked
+// (with how to earn them).
 import { backpack, levelFor, levelProgress } from './helpers/badges.js';
 import { readLog } from './helpers/log.js';
 import { getExplorerCode } from './storage/save.js';
@@ -24,7 +22,7 @@ export function setupBadgeShelf() {
     dialog.innerHTML = shelfHTML(backpack(readLog(), getExplorerCode()));
     const closeBtn = dialog.querySelector('.shelf-close');
     closeBtn.addEventListener('click', () => dialog.close());
-    // Part 58b: "Dress Pip" closes the backpack and opens Pip's Wardrobe.
+    // "Dress Pip" closes the backpack and opens Pip's Wardrobe.
     dialog.querySelector('.shelf-dress')?.addEventListener('click', () => {
       dialog.close();
       openWardrobe();
@@ -60,7 +58,7 @@ function shelfHTML(patches) {
       </li>
     `;
   };
-  // Found badges first, then the ones still to find (Part 64c).
+  // Found badges first, then the ones still to find.
   const group = (title, list) => (list.length
     ? `<h3 class="shelf-group">${title}</h3><ul class="shelf-grid">${list.map(slotHTML).join('')}</ul>`
     : '');

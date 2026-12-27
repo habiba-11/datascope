@@ -1,13 +1,6 @@
-// Shell layer: read-aloud for the story (Part 44c, Round 4). Part 65 (30 Nov
-// 2026, Habiba: "the voice is not clear"): a line can have its own voice files
-// (js/voice-files.js); Part 66: only Sara's lines do. Any other line, or one
-// whose files cannot be loaded, is said by the browser's own voice, with a
-// different voice and pitch for Pip, Sara and the class. Its choice and the spoken words are in helpers/voice.js (tested). onStart and onEnd come from the voice itself, so
-// a mouth moves only while that line is really being said.
-// Part 64a (30 Nov 2026, Habiba: "the voice sometimes doesn't work, sometimes
-// it is late"): a line waits for the browser's list of voices, and a voice that
-// fails or stays silent is tried again. A line can have parts ("Nine!",
-// "Eight!"): onPart(i) is called as the voice reaches each one.
+// Read-aloud for the story: a line's own voice files (js/voice-files.js), or else the browser's
+// voice, with a different voice for Pip, Sara and the class. Rules: helpers/voice.js (tested).
+// onStart and onEnd come from the voice, so a mouth moves only while the line is really said.
 import {
   rankVoices, pickVoice, joinParts, speakingTime, talkTimes, wordTime, VOICE_STYLE, PART_MS,
   VOICES_WAIT, START_WAIT, CANCEL_WAIT, FILES_WAIT, PART_PAUSE,
@@ -49,11 +42,8 @@ function clearTimers() {
   partTimers = [];
 }
 
-// Says `parts` (a text, or a list of texts said one after the other) as `who`
-// ('pip', 'sara' or 'kids'). `files`: the ids of the parts' voice files.
-// `style`: another way to say it ("excited": VOICE_STYLE). onMouth(true / false):
-// the voice is really heard now, or it is quiet (Part 68). `cutTail`: the line is
-// over when the voice is quiet (it does not wait for the silence at its end).
+// Says `parts` (a text or a list) as `who` ('pip', 'sara' or 'kids'). `files`: the parts' voice files.
+// `style`: e.g. "excited". onMouth(open): the voice is heard or quiet. `cutTail`: end when quiet.
 export function speak(who, parts, {
   files = [], style = '', cutTail = false, onStart = () => {}, onMouth = () => {}, onPart = () => {}, onEnd = () => {},
 } = {}) {
@@ -102,10 +92,8 @@ export function speak(who, parts, {
     later(finish, at);
   }
 
-  // Says the line in ONE go: every sentence has silence at its end, so four
-  // short answers said apart were slow (Part 67). Tries 1 and 2 use the speaker's
-  // own voice: Pip must always sound like Pip. Only then, for this line alone,
-  // a voice stored on the computer (the internet may be off).
+  // Says the line in one go (short parts said apart were slow). Tries 1 and 2 use the speaker's own
+  // voice; only then a voice stored on the computer (the internet may be off).
   function attempt(number) {
     if (isOld()) return;
     clearTimers();

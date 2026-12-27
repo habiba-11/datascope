@@ -1,11 +1,5 @@
-// Shell layer (Part 65, 30 Nov 2026, Habiba): the story's own voice files
-// (assets/voice/, made by dev/make-voice.mjs). They start at once and sound the
-// same on every computer. js/voice.js plays them, and uses the browser's voice
-// only for a line whose files could not be loaded.
-// 27 Dec 2026 (Habiba: "sometimes the voice doesn't read"): on the live site a
-// file took 2 s, and all of them loaded at once. Now they load in the order of
-// the story, a few at a time, a failed one is tried again, and a sound player
-// that does not start in time no longer leaves the line silent for ever.
+// The story's own voice files (assets/voice/, made by dev/make-voice.mjs). They load in story
+// order, a few at a time, and a failed one is tried again. js/voice.js plays them.
 
 const folder = new URL('../assets/voice/', import.meta.url);
 const clips = new Map(); // "scene-line-part" -> a promise of the sound (or null)

@@ -1,8 +1,5 @@
-// Shell layer: Pip, our original mascot (Part 21b): a round owl explorer with a
-// yellow explorer hat and a magnifying glass. Drawn as SVG, so it is sharp at
-// any size and its parts can move. Moods: 'happy' (default), 'think', 'cheer'.
-// The mood styles and the blink are in base.css; reduced motion stops the movement.
-// Part 59p: redrawn in the rooms mockup's look (see pipSVG below).
+// Pip, our original mascot: a round owl explorer with a hat and a magnifying glass, drawn as SVG.
+// Moods: 'happy', 'think', 'cheer'; the mood styles are in css/base.css.
 import { withoutIcons } from './icon-text.js';
 import { OUTFIT_ART } from './art/pip-outfits.js';
 import { DEFAULT_OUTFIT } from './helpers/wardrobe.js';
@@ -10,9 +7,8 @@ import { getOutfit } from './storage/save.js';
 import { FEATURES } from './config.js';
 import { mountSceneDefs } from './scenes/defs.js';
 
-// Part 58a (10 Nov 2026): Pip wears the child's outfit (Pip's Wardrobe) on
-// every screen. With the wardrobe switched off (js/config.js), or before the
-// child changes anything, Pip wears his explorer hat and magnifier.
+// Pip wears the child's outfit (Pip's Wardrobe) on every screen; with no outfit, or the
+// wardrobe switched off, his explorer hat and magnifier.
 export function currentOutfit() {
   if (!FEATURES.wardrobe) return { ...DEFAULT_OUTFIT };
   return getOutfit() || { ...DEFAULT_OUTFIT };
@@ -28,19 +24,9 @@ function layer(outfit, slot) {
   return (clasp ? `<g class="pip-item">${clasp}</g>` : '') + (art ? `<g class="pip-item pip-item-${id}">${art}</g>` : '');
 }
 
-// `label`: '' when Pip is decoration next to text (hidden from screen readers).
-// `outfit`: { slot: itemId } (the wardrobe screen passes the one being tried).
-// Layers, back to front: back, Pip's body and eyes, neck, face, head, the beak
-// (after every item, so nothing ever covers it), then the right wing with the
-// held item inside it (so it moves when Pip waves or cheers).
-// Part 59p (Habiba, 10 Nov 2026): Pip in the richer look of the rooms mockup
-// (docs/design/datascope-rooms-ui.html): soft brown outlines, shading, amber
-// eyes, a two-part beak. The mockup draws him in a 140 x 150 box; here every
-// number is that drawing at 85% size, moved so his eyes, body and beak sit
-// exactly where they were. So all Wardrobe items still fit him unchanged.
-// The colours are written in the drawing; the gradients (url(#ds-pip-...))
-// are in js/scenes/defs.js. Class names stay the same, so every mood and
-// move in css/base.css and css/shell.css still works.
+// `label`: '' when Pip is decoration. `outfit`: { slot: itemId }. Layers, back to front: back,
+// body and eyes, neck, face, head, beak, then the right wing with the held item (so it moves with him).
+// The gradients (url(#ds-pip-...)) are in js/scenes/defs.js.
 const LINE = 'stroke="#4A2D14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
 const SOFT = 'stroke="#4A2D14" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".55"';
 const feather = (x, y) => `M${x} ${y} q5.1 6 10.2 0`;
@@ -52,12 +38,7 @@ const iris = (cx) => `<circle cx="${cx}" cy="59.7" r="10.2" fill="url(#ds-pip-ir
 // A small arched upper eyelid: its lower edge curves UP, so Pip looks alert
 // and friendly (not sleepy). Static: the blink lids (.pip-lids) close over it.
 const eyelid = (cx) => `<path d="M${cx - 13} 49.9 A15.3 15.3 0 0 1 ${cx + 13} 49.9 Q${cx} 46.5 ${cx - 13} 49.9Z" fill="#B98456" stroke="#4A2D14" stroke-width="1.7" stroke-linejoin="round"/>`;
-// Pip's face (Habiba's own Pip SVG, pasted 10 Nov 2026, drawn here at 85%
-// like the rest of him): rounded ear tufts, a small arched eyelid on each eye,
-// the iris a little low, soft eyebrows and pink cheeks. It replaces the
-// versions tried before (droopy lids, lines or light cheeks under the eyes, a
-// smile under the beak). Her SVG's blur filter and wing-flap animation are
-// left out: soft see-through cheeks instead, and Pip's moods move his wings.
+// Pip's face: ear tufts, arched eyelids, soft eyebrows and see-through pink cheeks.
 
 const WING_LEFT = `<path d="M26 61.4 Q2.2 80.1 12.4 112.4 Q29.4 107.3 34.5 83.5Z" fill="#7C4E27" ${LINE}/><path d="M12.4 112.4 Q15.8 100.5 20.9 93.7 M19.2 110.7 Q22.6 98.8 26.9 92" ${SOFT}/>`;
 const WING_RIGHT = `<path d="M94 61.4 Q117.8 80.1 107.6 112.4 Q90.6 107.3 85.5 83.5Z" fill="#7C4E27" ${LINE}/><path d="M107.6 112.4 Q104.2 100.5 99.1 93.7 M100.8 110.7 Q97.4 98.8 93.1 92" ${SOFT}/>`;
@@ -124,18 +105,14 @@ export function pipMoodFor(mood, ms = 1400) {
   moodTimer = setTimeout(() => setPipMood('happy'), ms);
 }
 
-// Pip says something: in the Pip line of the task card (marked with
-// data-pip-text; big Pip beside the card follows it, js/pip-stand.js).
-// `icon` (Part 54b): the name of an illustration shown before the words.
-// Habiba, 11 Nov 2026: Pip's lines are words only (Pip stands right there).
+// Pip says something in the Pip line of the task card (big Pip beside the card follows it).
 export function pipSay(text) {
   document.querySelectorAll('[data-pip-text]').forEach((el) => {
     el.textContent = withoutIcons(text);
   });
 }
 
-// Part 58b: after the Wardrobe closes, every Pip on the page wears the new
-// outfit at once (same place, same mood). The Wardrobe's own Pip is left alone.
+// After the Wardrobe closes, every Pip on the page wears the new outfit at once.
 export function dressAllPips(outfit = currentOutfit()) {
   const fresh = document.createElement('template');
   fresh.innerHTML = pipSVG('', outfit).trim();

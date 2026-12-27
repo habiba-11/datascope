@@ -1,9 +1,5 @@
-// Part 59a: the cast that stands in the room scenes (our own SVG, after
-// docs/design/datascope-rooms-ui.html). Sara is an original girl character
-// (not a real person); the seat kids are simple invented classmates.
-// Pip is not here: there is one Pip for the whole app, pipSVG() in js/pip.js.
-// All of it is decoration (aria-hidden): the words stay in the task card.
-// The gradients (url(#ds-...)) come from js/scenes/defs.js.
+// The cast in the room scenes (our own SVG): Sara, an invented girl, and the seat kids.
+// All decoration; the gradients come from js/scenes/defs.js.
 
 const SKIN = '#D49A66';
 const SKIN_DARK = '#B07845';
@@ -19,9 +15,8 @@ const PAPER = '<g transform="rotate(-8 100 180)"><rect x="70" y="158" width="62"
 const PENCIL = '<path d="M110 180 L130 158" stroke="#17324D" stroke-width="6" stroke-linecap="round"/><path d="M110 180 L130 158" stroke="#FFC531" stroke-width="3" stroke-linecap="round"/>';
 const POINTER = '<path d="M218 97 L276 62" stroke="#8C5B2D" stroke-width="5" stroke-linecap="round"/><path d="M268 67 L278 61" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
 
-// What Sara does with her arms. `behind` is drawn before her head, `front` after it.
-// idle: arms down · clip: holds her clipboard · write: writes on a paper ·
-// think: hand on her chin · point: points with a stick · cheer: both arms up.
+// Sara's arm poses: idle, clip, write, think, point, cheer.
+// `behind` is drawn before her head, `front` after it.
 const LEFT_DOWN = arm('M66 128 Q50 170 58 206') + hand(58, 213);
 const RIGHT_DOWN = arm('M134 128 Q150 170 142 206') + hand(142, 213);
 const POSES = {
@@ -66,10 +61,8 @@ const saraHead = (story) => `
   <circle cx="76" cy="96" r="7" fill="#F07A6A" opacity=".3"/><circle cx="124" cy="96" r="7" fill="#F07A6A" opacity=".3"/>
   <path${story ? ' class="st-mouth-closed"' : ''} d="M88 102 Q100 113 112 102" stroke="#8A3B2E" stroke-width="3.2" fill="none" stroke-linecap="round"/>${story ? SARA_MOUTH_OPEN : ''}`;
 
-// Sara, 200 x 340, standing on her shadow. `mood`: one of SARA_MOODS.
-// `story`: true in the story (js/story-scenes.js): she bobs, blinks, talks and
-// points with the story's classes (css/story.css). `viewBox`: a crop, e.g. her
-// face for the story's dialog card.
+// Sara, 200 x 340. `mood`: one of SARA_MOODS. `story`: true in the story, where she bobs,
+// blinks and talks. `viewBox`: a crop, e.g. her face for the dialog card.
 export function saraSVG(mood = 'idle', { story = false, viewBox = '0 0 200 340' } = {}) {
   const pose = POSES[mood] || POSES.idle;
   const front = story && mood === 'point' ? `<g class="st-point">${pose.front}</g>` : pose.front;
@@ -94,9 +87,8 @@ const SEAT_HAIR = {
   scarf: 'M10 20 Q8 4 24 4 Q40 4 38 20 Q36 12 24 12 Q12 12 10 20Z',
 };
 
-// One small classmate in a Data Hub seat (48 x 54). Before answering: a grey
-// shape with a "?". After: a face, and a shirt in the colour of the answer's
-// tally bar (CSS variable --seat, set by js/rooms/data-hub.js).
+// One small classmate in a Data Hub seat: a grey "?" shape before answering, then a face
+// and a shirt in the colour of the answer's tally bar (--seat).
 export function seatKidSVG(index, answered) {
   const kid = KIDS[index % KIDS.length];
   const body = `<path d="M5 50 Q4 30 24 29 Q44 30 43 50Z" ${answered ? 'style="fill: var(--seat)"' : 'fill="#D5DEE8"'} stroke="#17324D" stroke-width="2"/>`;
@@ -106,10 +98,7 @@ export function seatKidSVG(index, answered) {
   return `<svg class="seat-kid" viewBox="0 0 48 54" aria-hidden="true" focusable="false"><ellipse cx="24" cy="50" rx="17" ry="3.4" fill="#17324D" opacity=".16"/>${body}${face}</svg>`;
 }
 
-// A classmate in the story (120 x 170): kid `index` of KIDS. `mood`: idle,
-// sleepy (eyes shut, a yawning mouth, a "z") or clap. The classes are the
-// story's (css/story.css): the body bobs, the mouth opens while the class
-// speaks, the sleepy one yawns, the hands clap. `delay` starts the bob later.
+// A classmate in the story: `mood` is idle, sleepy or clap. `delay` starts the bob later.
 export function kidSVG(index, mood = 'idle', { delay = 0, viewBox = '0 0 120 170' } = {}) {
   const kid = KIDS[index % KIDS.length];
   const sk = kid.skin;

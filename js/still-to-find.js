@@ -1,6 +1,5 @@
-// Shell layer (Part 64c, 30 Nov 2026, Habiba): before a new investigation, a
-// pop-up shows the badges and the Wardrobe things this child has not found
-// yet, with how to find them. The rules: helpers/still-to-find.js (tested).
+// Before a new investigation, a pop-up shows the badges and Wardrobe things not found yet,
+// and how to find them. The rules: helpers/still-to-find.js.
 import { openModal } from './modal.js';
 import { patchSVG } from './badge-art.js';
 import { iconHTML } from './icon-text.js';

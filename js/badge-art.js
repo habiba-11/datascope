@@ -1,13 +1,9 @@
-// Shell layer: how a badge patch looks (Part 21b, docs/design/badges-spec.md).
-// A round explorer patch: an outer circle in the badge colour, a white dashed
-// "stitch" ring, a light centre and our colourful illustration (Part 54g; was a
-// navy line icon), with a gentle shine sweeping across. Super badges get a gold ring.
-// Colours come from css/theme.css through CSS variables (css/badges.css).
+// How a badge patch looks: a round patch in the badge colour, a dashed "stitch" ring
+// and our illustration in the centre. Super badges get a gold ring.
 import { illustration } from './illustrations.js';
 
-// `badge` is one entry of BADGES (helpers/badges.js).
-// `locked`: grey patch with a lock (the words under it say how to earn it).
-// `animate`: the icon moves (Part 52a: the shelf shows many badges, so still by default).
+// `badge`: one entry of BADGES (helpers/badges.js). `locked`: a grey patch with a lock.
+// `animate`: the icon moves (off by default, as the shelf shows many badges).
 export function patchSVG(badge, locked = false, animate = false) {
   const isSuper = badge.super && !locked;
   const colour = locked

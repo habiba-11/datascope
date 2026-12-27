@@ -1,13 +1,5 @@
-// Shell layer: Pip points at the helpers (Part 47b, Round 4 pilot feedback:
-// the children did not notice the Hint, Maths recap and My findings buttons).
-// The helpers stay where they are (Habiba, 7 Nov 2026): the Hint under the
-// question, Maths recap and My findings in the top bar. The first time
-// each one appears in a room, a yellow arrow bounces next to it, pointing at
-// it, with its "when to use me" line, and Pip says a line. Maths recap and My
-// findings: once per room, per child. Every Hint button: the first time it
-// is on screen (8 Nov 2026). Logged as "tray-intro-seen". (The About tab's "Show me
-// the helpers" button was removed, Habiba, 8 Nov 2026.) Words and the arrow's
-// spot: helpers/pointers.js (tested).
+// Pip points at the helpers (Hint, Maths recap, My findings): the first time each one appears,
+// a yellow arrow bounces next to it with its "when to use me" line. Words: helpers/pointers.js.
 import { helperId, whenLine, pointerSpot } from './helpers/pointers.js';
 import { logEvent } from './helpers/log.js';
 import { hasSeenIntro, markIntroSeen, getSelectedScenarioId } from './storage/save.js';
@@ -29,9 +21,8 @@ function visibleHelpers() {
     .filter((h) => h.id);
 }
 
-// One arrow, pointing at `button`, with the helper's line in a little bubble.
-// 8 Nov 2026 (Habiba: "not well placed when scrolling"): it follows its
-// button on every frame while it shows, so it scrolls with the page.
+// One arrow pointing at `button`, with the helper's line. It follows the button on every frame,
+// so it scrolls with the page.
 function place(pointer, button) {
   const spot = pointerSpot(button.getBoundingClientRect(), innerHeight, 120, innerWidth);
   pointer.className = `helper-pointer helper-pointer--${spot.dir}`;
@@ -57,8 +48,7 @@ function pointAt({ id, button }) {
     requestAnimationFrame(follow);
   };
   requestAnimationFrame(follow);
-  // It goes after a few seconds, or at once when the child taps the button
-  // (13 Dec 2026, Habiba: "Stuck?" stayed after pressing "Show me examples").
+  // It goes after a few seconds, or at once when the child taps the button.
   const hide = () => {
     pointer.remove();
     button.classList.remove('helper-glow');
@@ -76,8 +66,8 @@ function point(helpers, auto) {
   pipTalk('tray');
 }
 
-// Every Hint button gets its arrow the first time it is on screen (8 Nov
-// 2026, Habiba: "on all hint buttons"); Maths recap and My findings once per room.
+// Every Hint button gets its arrow the first time it is on screen; Maths recap and My findings
+// once per room.
 const pointedHints = new WeakSet();
 
 function isFresh({ id, button }) {

@@ -1,3 +1,4 @@
+// Builds the frame of every room page: top bar, step bar, task card, action bar and big Pip.
 import { getDonePhases, getPreviewAll } from './storage/save.js';
 import { countBadges, counterHTML, backpackLabel, setupCelebrations } from './celebrate.js';
 import { setupAboutTab } from './phase-intro.js';
@@ -21,7 +22,7 @@ import { settingsMenuHTML, setupSettingsMenu, showSyncStatus } from './settings-
 
 // `icon` is a line icon from icons.js (step bar).
 const STEPS = [
-  // Part 80: Ask and Plan share one room; the # says which screen to open.
+  // Ask and Plan share one room; the # in the address says which screen to open.
   { id: 'ask', label: 'Ask', icon: 'question', color: 'ask', href: 'question-studio.html#ask' },
   { id: 'plan', label: 'Plan', icon: 'map', color: 'plan', href: 'question-studio.html#plan' },
   { id: 'collect', label: 'Collect', icon: 'clipboard', color: 'collect', href: 'data-hub.html' },
@@ -31,7 +32,7 @@ const STEPS = [
 
 // The ids are the same as the phase ids in helpers/progress.js.
 const EXPLORE_ROOMS = [
-// `icon`: an illustration (js/illustrations.js) before the name (Part 54b).
+// `icon`: an illustration (js/illustrations.js) shown before the name.
   { id: 'graph', icon: 'chart', label: 'Graph Lab', href: 'graph-lab.html' },
   { id: 'number', icon: 'numbers', label: 'Number Lab', href: 'number-lab.html' },
   { id: 'chance', icon: 'die', label: 'Chance Lab', href: 'chance-lab.html' },
@@ -42,18 +43,14 @@ const LOCKED_MESSAGE = 'That room is still locked. Finish this step first, then 
 let currentStep = null;
 let currentExplorePage = null;
 
-// `phase` is this page's phase (see helpers/progress.js), e.g. 'collect' or
-// 'graph'. It drives the route guard, the phase-start log and the intro pop-up.
-// Every room has the 3-zone layout of the UI guide: the top bar, ONE task card,
-// the action bar. (The old "sidebar" layout was removed on 12 Nov 2026.)
+// `phase` is this page's phase (helpers/progress.js), e.g. 'collect'. It drives the route guard,
+// the phase-start log and the intro pop-up.
 export function mountShell({ step, accent, contentHTML, explorePage, phase }) {
   const root = document.getElementById('shell');
   currentStep = step;
   currentExplorePage = explorePage;
 
-  // Sent here from a locked room? Pip explains (after the room has said its
-  // own first line), and the address is tidied up. (12 Nov 2026: this message
-  // was only drawn in the old sidebar, so the card layout never showed it.)
+  // Sent here from a locked room? Pip explains, and the address is tidied up.
   if (new URLSearchParams(location.search).has('locked')) {
     history.replaceState(null, '', location.pathname);
     setTimeout(() => pipSay(LOCKED_MESSAGE), 0);
@@ -90,13 +87,12 @@ export function mountShell({ step, accent, contentHTML, explorePage, phase }) {
   // child having to look for it. Done here once for every room.
   root.querySelectorAll('.feedback').forEach((el) => el.setAttribute('aria-live', 'polite'));
 
-  // Part 43a: the living background, with this room's own touch (My journey has no phase).
-  // Part 59: rooms that are already a place get their scene instead.
+  // The living background, or the room's scene if it has one.
   if (!mountScene(phase || step)) mountSky(phase || step);
-  mountPipStand(); // Part 43c: big Pip beside the card, alive and talking
-  // Part 47b: the first time each helper appears in a room, Pip points at it.
+  mountPipStand(); // big Pip beside the card
+  // The first time each helper appears in a room, Pip points at it.
   if (phase) startHelperPointers(phase);
-  // Part 43d: a whoosh as the room opens, a soft tap for every button, and the music.
+  // A whoosh as the room opens, a soft tap for every button, and the music.
   playSound('whoosh');
   document.addEventListener('pointerdown', (e) => {
     const button = e.target.closest('.btn');
@@ -111,8 +107,7 @@ export function mountShell({ step, accent, contentHTML, explorePage, phase }) {
   setupExitButton();
   setupSettingsMenu();
   centreStepBarOverCard();
-  // Part 22: send the log to the online database (only when it is switched on).
-  // Part 60c: the status is shown in the Settings menu.
+  // Sends the log to the online database (only when it is switched on); the status shows in Settings.
   startSync(showSyncStatus);
   // Looping motions rest while the tab is hidden (css/motion.css).
   document.addEventListener('visibilitychange', () => {
@@ -122,10 +117,8 @@ export function mountShell({ step, accent, contentHTML, explorePage, phase }) {
   if (phase) enterPhase(phase);
 }
 
-// The trail (Part 15 + UI guide). Only the open steps are shown (Prof's
-// comment 2), then ONE locked "More soon" stop. Done steps are green with a ✓
-// and stay clickable, so a child can go back and look. The current step has a
-// breathing ring. `newStep` springs in (motion.js unlockStep).
+// The step bar: the open steps, then one locked "More soon" stop. Done steps are green with a ✓
+// and stay clickable. `newStep` springs in (motion.js unlockStep).
 function stepBarHTML(newStep = null) {
   const done = getDonePhases();
   const shown = getPreviewAll() ? STEPS : STEPS.filter((s) => visibleSteps(done).includes(s.id));
@@ -157,20 +150,15 @@ function stepBarHTML(newStep = null) {
   return stops.join('');
 }
 
-// Zone 2 and zone 3 of the card layout: the room's task card and the action
-// bar (filled by the room with setupActionBar). Part 60c (Habiba, 11 Nov 2026):
-// the status strip under them is gone; the code, "Saved online?", Sound, Music
-// and Exit are in the Settings menu beside the logo (js/settings-menu.js).
+// The room's task card and the action bar (the room fills it with setupActionBar).
 function cardBodyHTML(accent, contentHTML) {
   return `
     <main class="room-content card-layout" style="--accent: var(--color-${accent})">${contentHTML}</main>
     <nav class="action-bar" id="action-bar" aria-label="What to do next"></nav>`;
 }
 
-// Part 60c (Habiba): on laptop screens big Pip pushes the card to the right,
-// so the step bar moves right too, until its centre is over the card's centre.
-// It stops 16px before the buttons on the right, so it never covers them
-// (at 1366 that is almost the whole way; on narrower laptops a bit less).
+// On laptop screens big Pip pushes the card right, so the step bar moves right too until it is
+// centred over the card, but it stops 16px before the buttons on the right.
 function centreStepBarOverCard() {
   const header = document.querySelector('.shell-header');
   const bar = header.querySelector('.step-bar');
@@ -191,9 +179,8 @@ function centreStepBarOverCard() {
   [header, bar, actions].forEach((el) => watch.observe(el));
 }
 
-// The Explore rooms as tabs on the task card's header (card layout, UI guide):
-// done rooms get a ✓, the current room is white, then ONE "More soon" tab (a lock)
-// while a room is still locked (its name stays hidden, Prof's comment 2).
+// The Explore rooms as tabs on the task card's header: done rooms get a ✓, then one
+// "More soon" tab with a lock while a room is still locked.
 export function exploreCardTabsHTML(newTab = null) {
   const done = getDonePhases();
   const open = EXPLORE_ROOMS.filter((r) => getPreviewAll() || isUnlocked(r.id, done));
@@ -208,9 +195,7 @@ export function exploreCardTabsHTML(newTab = null) {
   return `<nav class="card-tab-row" aria-label="Explore rooms">${tabs.join('')}</nav>`;
 }
 
-// A phase was just finished (the child closed its end-of-room card): confetti,
-// every time (8 Nov 2026, Habiba: "after completing each room", also when
-// nothing new opens); then redraw the bar so the new step (or Explore room)
+// A phase was just finished: confetti, then the step bar is redrawn so the new step
 // slides in, and Pip announces it.
 function showUnlocked() {
   confetti(); // a room is finished: a big moment (fireworks only on My journey)
@@ -238,8 +223,7 @@ function showUnlocked() {
   }
 }
 
-// Draws the step bar again (Question Studio: a question picked that was done
-// before opens all the steps it reached, 16 Nov 2026).
+// Draws the step bar again (e.g. when a question done before is picked again).
 export function refreshStepBar() {
   const bar = document.querySelector('.step-bar');
   if (bar) bar.innerHTML = stepBarHTML();
@@ -257,9 +241,8 @@ export function setCurrentStep(stepId) {
     link.classList.toggle('done', isDone);
     const icon = link.querySelector('.step-icon');
     icon.classList.toggle('m-ring', isCurrent);
-    // A done step shows its ✓, also while the child is on it (Part 69, 30 Nov
-    // 2026, Habiba); its ring and line still say "you are here". Only redrawn on
-    // a change, so an unlock animation inside the icon is not cut short.
+    // A done step shows its ✓, also while the child is on it. Redrawn only on a change,
+    // so an unlock animation is not cut short.
     if (isDone !== Boolean(icon.querySelector('.step-check'))) {
       const step = STEPS.find((s) => s.id === link.dataset.step);
       icon.innerHTML = isDone ? '<span class="step-check" aria-hidden="true">✓</span>' : lineIcon(step.icon);
@@ -272,8 +255,7 @@ export function setCurrentStep(stepId) {
   });
 }
 
-// Puts a room's own tool (e.g. "Maths recap") in the top bar, so it never
-// crowds the task text (UI guide: at most 3 buttons there).
+// Puts a room's own tool (e.g. "Maths recap") in the top bar.
 export function addTitleButton(button) {
   button.classList.add('btn-secondary', 'room-tool');
   document.getElementById('room-tools').append(button);

@@ -1,9 +1,5 @@
-// Shell layer: the end-of-phase summary card (Part 16; design f7b,
-// frame f7b-phase-summary, removed 12 Nov 2026; in Git history). One pop-up after each of the 7
-// phases: big stars with words, the child's own work, the wins, one tip, one
-// thing learned, the 7-stop trail and ONE button. Content: helpers/feedback.js.
-// Text goes in with textContent only (a child's answer is shown here); the SVG
-// drawings are our own. Motion: css/modal.css; reduced motion shows it all at once.
+// The end-of-phase card: stars with words, the child's own work, the wins, one tip and one button.
+// Content: helpers/feedback.js. Text goes in with textContent only.
 import { openModal } from './modal.js';
 import { STEP_OF_PHASE, PHASES } from './helpers/progress.js';
 import { SOURCE_CHIPS } from './helpers/feedback.js';
@@ -55,13 +51,8 @@ function starsNode(count) {
   return row;
 }
 
-// The stars' sound (sounds.js playStars): one note as each star pops in. The
-// stars' CSS delay (css/modal.css) is 600 ms + 300 ms each; each note comes
-// when its star is at its biggest. It runs when the card is really on screen
-// (it may wait in line behind a badge pop-up). Reduced motion: the stars are
-// all there at once, so one "done" tune. Returns { stop() }: if the card is
-// closed before the stars pop in, their notes are stopped (scan, 7 Nov 2026:
-// a quick tap on "Unlock" left star notes ringing over the next screen).
+// One note as each star pops in (timed by the sound clock). Returns { stop() }, so the notes
+// stop if the card closes first. Reduced motion: one "done" tune.
 function playStarSound(count) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     playSound('done');
@@ -109,7 +100,7 @@ export function showFeedbackCard(phase, card) {
   if (card.yourWork) {
     const work = at(el('div', '', 'ps-box ps-you'), 1800);
     const workTitle = el('h3');
-    workTitle.textContent = card.yourWork.label; // words only (Habiba, 11 Nov 2026)
+    workTitle.textContent = card.yourWork.label; // words only
     work.append(workTitle, el('p', `"${card.yourWork.text}"`, 'ps-quote'));
     if (SOURCE_CHIPS[card.yourWork.source]) {
       const chip = el('span', '', 'ps-source');
@@ -149,7 +140,7 @@ export function showFeedbackCard(phase, card) {
     const done = at(el('div', '', 'ps-box ps-done-all'), 3200);
     const doneTitle = el('h3');
     setIconText(doneTitle, 'party', 'Your whole journey is done!', true);
-    cheer(doneTitle, 3400); // the finale: a happy jump when the box appears (Part 52e)
+    cheer(doneTitle, 3400); // a happy jump when the box appears
     done.append(doneTitle, el('p', 'You asked, planned, collected, explored and concluded.'));
     body.append(done);
   }

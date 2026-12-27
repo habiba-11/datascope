@@ -1,12 +1,6 @@
-/* DataScope illustrations: colourful 3D-style inline SVG, replaces every keyboard emoji.
-   (Separate from the line icons in js/icons.js, which stay as they are.)
-   Style: Explorer's Toolkit, now with volume: soft gradients, a bright top-left light, darker bottom-right,
-   glossy highlights, bevelled edges, extruded sides on blocky shapes, and a soft floor shadow under every icon.
-   Navy outline (#17324D) keeps them in the same family as Pip.
-   Usage: illustration('trophy', { size: 64, label: 'Trophy' })  -> returns an SVG string.
-   Every icon MOVES (idle animation, playful faces on some, hover jump). Options: { animate:false } keeps it still.
-   No label  -> decorative (aria-hidden). With label -> role="img" + aria-label.
-   Gradient ids are made unique per icon instance (the "~" in the source), so many icons can share one page. */
+// Our colourful 3D-style SVG illustrations, used in place of emoji (the line icons are in js/icons.js).
+// illustration('trophy', { size: 64, label: 'Trophy' }) returns an SVG string; no label = decoration.
+// The "~" in the gradient ids is made unique per icon, so many icons can share one page.
 const O = '#17324D';
 const N = O;
 const ln = (w = 2.6) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -20,7 +14,7 @@ const METAL_H = [[0, '#FFFFFF'], [0.3, '#DCE6EF'], [0.7, '#A9B9C9'], [1, '#7C8FA
 const marble = (id, l, m, d) => RG(id, [[0, l], [0.5, m], [1, d]], 0.35, 0.3, 0.75);
 const STAR = 'M32 5 L39.5 22 L58 23.8 L44 36 L48.2 54 L32 44.6 L15.8 54 L20 36 L6 23.8 L24.5 22Z';
 const HEART = 'M32 56 C10 40 5 28 8 20 C11 11 22 8 29 16 Q32 19 32 19 Q32 19 35 16 C42 8 53 11 56 20 C59 28 54 40 32 56Z';
-// Part 52b (10 Nov 2026): shapes used twice (a darker copy behind = the extruded side).
+// Shapes used twice (a darker copy behind gives the 3D side).
 const HAND = 'M26 34 V12 Q26 6 31 6 Q36 6 36 12 V30 H44 Q52 30 52 38 V46 Q52 58 40 58 H30 Q20 58 16 48 L12 40 Q10 35 15 34 Q19 33 22 38 L26 42Z';
 const MASK = 'M6 12 Q20 6 34 12 V30 Q34 44 20 46 Q6 44 6 30Z';
 const TRI = 'M32 6 L60 52 Q61 56 57 56 H7 Q3 56 4 52Z';
@@ -152,7 +146,6 @@ flame: `<defs>${LG('o', [[0, '#FF9A6B'], [1, '#E8402F']])}${LG('m', [[0, '#FFEB8
 sparkle: `<defs>${LG('s', [[0, '#FFF3A6'], [0.5, '#FFC531'], [1, '#DE8D0F']], 0, 0, 1, 1)}</defs>
 <path d="M32 4 Q35 28 60 32 Q35 36 32 60 Q29 36 4 32 Q29 28 32 4Z" fill="${U('s')}" ${ln(2.8)}/><path d="M32 6 Q29.4 28 6 32 L32 32Z" fill="#fff" fill-opacity=".38"/><path d="M32 58 Q34.6 36 58 32 L32 32Z" fill="#B8650A" fill-opacity=".26"/><path d="M32 6 V58 M6 32 H58" stroke="#fff" stroke-opacity="0" stroke-width="1"/>
 <path d="M52 8 Q53 13 58 14 Q53 15 52 20 Q51 15 46 14 Q51 13 52 8Z" fill="#fff" stroke="#FFC531" stroke-width="1.5" stroke-linejoin="round"/>`,
-// ---------- Part 52b (10 Nov 2026): batch 1 of the 44, redrawn in 3D ----------
 tap: `<defs>${LG('sk', [[0, '#FFE6CF'], [0.5, '#F5C29A'], [1, '#D48A55']], 0, 0, 1, 1)}</defs>
 <path class="il-tring" d="M17 13 Q14 6 19 2 M45 13 Q48 6 43 2" fill="none" stroke="#38B6FF" stroke-width="3" stroke-linecap="round"/>
 <g class="il-finger"><path d="${HAND}" fill="#B06A3B" transform="translate(2 2.5)" ${ln()}/><path d="${HAND}" fill="${U('sk')}" ${ln()}/><path d="M36 37 V44 M44 37 V44" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><path d="M28 9.5 Q31 7.5 34 9.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.8" stroke-linecap="round"/>${shine(29.5, 19, 1.8, 5, 0, 0.75)}</g>`,
@@ -208,7 +201,6 @@ cloud: `<defs>${RG('c', [[0, '#FFFFFF'], [0.55, '#E3F4FF'], [1, '#9CCDEE']], 0.3
 <path d="M4 22 V18 Q4 12 10 12 H54 Q60 12 60 18 V22Z" fill="${U('h')}" ${ln()}/><path d="M10 16.5 H30" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
 <rect x="10" y="27" width="16" height="19" rx="3" fill="${U('p')}" stroke="${O}" stroke-width="2.4"/><circle cx="18" cy="34" r="4" fill="#9A6334"/><path d="M12 45 Q18 38 24 45Z" fill="#9A6334"/>
 <path d="M32 31 H52 M32 38 H48 M32 45 H52" stroke="#9CC6E6" stroke-width="3" stroke-linecap="round"/>`,
-// ---------- Part 52c (10 Nov 2026): batch 2 of the 44, redrawn in 3D ----------
 brain: `<defs>${LG('p', [[0, '#FFD3E0'], [0.5, '#FF9AB5'], [1, '#D9577D']], 0, 0, 1, 1)}</defs>
 <path d="${BRAIN}" fill="#B8456A" transform="translate(2 2.5)" ${ln()}/><path d="${BRAIN}" fill="${U('p')}" ${ln()}/><path d="M32 10 V50" stroke="${O}" stroke-width="2.4"/>
 <path d="M18 22 Q24 20 24 28 M14 34 Q20 32 22 38 M46 22 Q40 20 40 28 M50 34 Q44 32 42 38" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
@@ -265,7 +257,6 @@ tools: `<defs>${LG('m', METAL_H, 0, 0, 1, 1)}${marble('b', '#C9EEFF', '#38B6FF',
 <path d="M7 15 Q19 10 32 18 V54 Q19 47 7 50Z" fill="${U('pg')}" ${ln(2.4)}/><path d="M57 15 Q45 10 32 18 V54 Q45 47 57 50Z" fill="${U('pr')}" ${ln(2.4)}/>
 <path d="M12 22 Q20 21 27 24 M12 30 Q20 29 27 32 M12 38 Q20 37 27 40 M37 24 Q44 21 52 22 M37 32 Q44 29 52 30 M37 40 Q44 37 52 38" fill="none" stroke="#7FCF92" stroke-width="2.2" stroke-linecap="round"/>
 <path d="M9 52 Q19 49 31 56 M33 56 Q45 49 55 52" fill="none" stroke="#9BDDAA" stroke-width="2" stroke-linecap="round"/>`,
-// ---------- Part 52d (10 Nov 2026): batch 3, the last of the 44, redrawn in 3D ----------
 bricks: `<defs>${LG('r', [[0, '#FFB3A8'], [1, '#E2513F']], 0, 0, 1, 1)}${LG('o', [[0, '#FFD0C7'], [1, '#FF7A6B']], 0, 0, 1, 1)}</defs>
 ${bk(6, 38, 22, 16, U('r'), '#FFD9D2', '#B63A2C')}${bk(34, 38, 22, 16, U('r'), '#FFD9D2', '#B63A2C')}
 <g class="il-drop">${bk(20, 17, 22, 16, U('o'), '#FFE6E1', '#C9493A')}</g>`,
@@ -526,7 +517,7 @@ function installIllustrationStyles() {
   el.setAttribute('data-ds-illustrations', '');
   el.textContent = ILLUSTRATION_CSS;
   document.head.appendChild(el);
-  // Part 52a: a hidden tab does not keep the icons moving (saves the battery).
+  // A hidden tab does not keep the icons moving (saves the battery).
   const pause = () => document.documentElement.classList.toggle('ds-paused', document.hidden);
   document.addEventListener('visibilitychange', pause);
   pause();

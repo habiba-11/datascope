@@ -1,9 +1,5 @@
-// Shell layer: the story's scene sound effects (Part 44c), from the approved
-// first story design (frames/datascope-story-ui.html, removed 12 Nov 2026;
-// in Git history): pops as things appear,
-// a ding, Sara writing, a yawn, the bars growing, the die rolling, the stamp,
-// a fanfare, claps and a chime. Which line gets which: STORY_EFFECTS in
-// helpers/story.js (tested). They follow the sound switch like every sound.
+// The story's scene sound effects: pops, a ding, writing, a yawn, growing bars, the die,
+// the stamp, a fanfare, claps and a chime. Which line gets which: helpers/story.js.
 import {
   SOUNDS, playTune, playClaps, playSound, playYawn, YAWN_SECONDS,
 } from './sounds.js';
@@ -18,7 +14,7 @@ const EFFECTS = {
   ding: (at) => playTune({ wave: 'sine', volume: 0.12, notes: [[880, at, 0.4], [1320, at + 0.02, 0.4, 0.06]] }),
   // The bars grow: five notes going up.
   grow: (at) => playTune({ wave: 'sine', volume: 0.09, notes: [262, 330, 392, 523, 660].map((f, i) => [f, at + i * 0.2, 0.18]) }),
-  // The die rolls: the Chance Lab's own sound, in step with its motion (Part 66).
+  // The die rolls with the Chance Lab's own sound, in step with its motion.
   roll: (at) => playTune({ ...SOUNDS.roll, notes: SOUNDS.roll.notes.map(([f, start, length]) => [f, at + start, length]) }),
   stamp: () => playSound('stamp'),
   fanfare: (at) => playTune({
@@ -31,9 +27,8 @@ const EFFECTS = {
   chime: (at) => playTune({ wave: 'sine', volume: 0.1, notes: [523, 659, 784, 1047, 1318].map((f, i) => [f, at + i * 0.09, 0.3]) }),
 };
 
-// Plays a line's effects: a list of [effect, seconds from now, (pop) note].
-// Returns { stop() }: when the child moves on before they are over, the story
-// stops them, so no sound of an old line plays over the new one (scan, 7 Nov 2026).
+// Plays a line's effects: a list of [effect, seconds from now, (pop) note]. Returns { stop() },
+// so no sound of an old line plays over the new one.
 export function playStoryEffects(effects = []) {
   const playing = effects.map(([name, at, note]) => EFFECTS[name](at, note));
   return { stop: () => playing.forEach((sound) => sound?.stop()) };

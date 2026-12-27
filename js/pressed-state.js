@@ -1,12 +1,11 @@
-// Shell layer: screen readers hear which answer is picked. The rooms mark a
-// picked button with the class "active" (or a picked card with "selected");
-// this keeps aria-pressed in step with that class, everywhere, in one place.
+// Screen readers hear which answer is picked: this keeps aria-pressed in step with
+// the "active" or "selected" class, everywhere.
 const PICKABLE = '.choice-btn, .certainty-btn, .scenario-card, .device-card';
 
 function sync(element) {
   // Choice cards that are radios (js/choices.js) say "checked" themselves.
   if (element.getAttribute('role') === 'radio') return;
-  // is-right / is-wrong: an answer picked and marked green or red (13 Dec 2026).
+  // is-right / is-wrong: an answer picked and marked green or red.
   const picked = ['active', 'selected', 'is-right', 'is-wrong'].some((name) => element.classList.contains(name));
   if (element.getAttribute('aria-pressed') !== String(picked)) {
     element.setAttribute('aria-pressed', String(picked));

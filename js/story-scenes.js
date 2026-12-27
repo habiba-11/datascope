@@ -1,19 +1,6 @@
-// Shell layer: the pictures of the story's 8 scenes (7 until 11 Nov 2026,
-// when "How Sara found them", the median and the mean worked out, came in). Part 59s (10 Nov 2026,
-// Habiba): the look of docs/design/datascope-story-ui-v2.html, with the same
-// 7 scenes and words (data/content/story.json). Each scene has a PLACE (the
-// school yard or the classroom of the rooms, js/scenes/) drawn on the stage,
-// so the props sit where they should (the graph on the whiteboard), and drawn
-// wider than the stage, so it reaches the edges of any window.
-// A part marked data-line="n" shows from line n on, and data-before="n" only
-// before line n (js/story.js), so things pop in as the story goes on.
-// data-says="n-p" marks who talks on part p of line n (their mouths move).
-// The motions are in css/story.css ("st-" names); reduced motion stops them.
-// Changed from v2, on purpose: no sun, birds, flowers or butterfly (Round 4);
-// no slow camera push-in and no film grain (Part 59 motion and speed rules);
-// no class size ("a pretend class", Habiba 6 Nov 2026); the graph keeps the
-// story's numbers, so "the centre number is 9" stays true.
-// Our own drawings only: no child text ever goes through here.
+// The pictures of the story's 8 scenes, each drawn in a place (js/scenes/) wider than the stage.
+// data-line="n" shows a part from line n on, data-before="n" only before it; data-says marks who talks.
+// Our own drawings only: no child text goes in here.
 import { pipSVG } from './pip.js';
 import { saraSVG, kidSVG, KIDS } from './characters.js';
 import { classroom } from './scenes/classroom.js';
@@ -76,16 +63,10 @@ const numCard = (x, y, colour, title, value, delay = 0) => pop(`<g transform="tr
   <path d="M0 22 a14 14 0 0 1 14 -14 H110 a14 14 0 0 1 14 14 V34 H0Z" fill="${colour}" stroke="${NAVY}" stroke-width="3.4" stroke-linejoin="round"/>
   ${T(62, 29, 15, NAVY, title)}${T(62, 98, 46, NAVY, value)}</g>`, delay);
 
-// The story's pretend class (Habiba chose 10 kids, 11 Nov 2026: before, the
-// graph had 17 kids and Sara said "the mean is 7.8", but their mean was 8.3).
-// 18 Nov 2026 (Habiba): only ONE bar may have 1 kid (the 3 hours), so the
-// "Only 1!" bar is clear; the 7 became an 8 (was 3, 7, 8, 8, ...: mean 8.2).
-// 10 answers: the centre number (median) is 9 (the two middle cards are both 9),
-// the total is 83 and the mean 83 / 10 = 8.3 (dividing by 10 is easy at Grade 5).
+// The story's pretend class of 10 kids: the median is 9, the mean 83 / 10 = 8.3.
 // The one kid with 3 hours pulls the mean below the median: the sleep lesson.
 export const STORY_CLASS = [3, 8, 8, 8, 9, 9, 9, 9, 10, 10];
-// The graph shows the same 10 answers, so the graph and the sums agree (tested).
-// 20 px per kid, so "4 kids" stays inside the green box (11 Nov 2026).
+// The graph shows the same 10 answers (tested), 20 px per kid.
 const PX_PER_KID = 20;
 const BARS = [[3, 1, '#FF7A6B'], [8, 3, '#4CC26B'], [9, 4, '#4CC26B'], [10, 2, '#38B6FF']];
 const BAR_X = (i) => 480 + i * 94; // 4 bars, far enough apart for "Only 1!" beside the green box
@@ -159,9 +140,8 @@ const SCENES = {
       <g transform="translate(${BAR_X(0) + 26} 154)"><rect x="-46" y="-14" width="92" height="28" rx="14" fill="#FF7A6B" stroke="${NAVY}" stroke-width="3"/>${T(0, 6, 17, NAVY, 'Only 1!')}</g>`)))}
     ${part('data-line="2"', pip(800, 120))}`,
 
-  // 11 Nov 2026 (Habiba): how Sara found the median and the mean. The 10
-  // answers in order; the two middle cards are both 9 (the median); the sum
-  // 83; shared fairly by 10 kids: 8.3 (the mean); then Pip.
+  // How Sara found the median and the mean: the 10 answers in order, the two middle ones (9),
+  // the sum 83, and 83 shared by 10 kids (8.3); then Pip.
   calc: () => `
     ${sara('point', 150, 0.85)}
     ${svg(calcCards())}
@@ -171,11 +151,8 @@ const SCENES = {
     ${part('data-line="3"', svg(pop(`<g transform="translate(651 230)"><rect x="-112" y="-16" width="224" height="32" rx="16" fill="#38B6FF" stroke="${NAVY}" stroke-width="3"/>${T(0, 7, 18, NAVY, `Mean = ${sum(STORY_CLASS)} ÷ ${STORY_CLASS.length} = ${sum(STORY_CLASS) / STORY_CLASS.length}`)}</g>`)))}
     ${part('data-line="4"', pip(800, 120))}`,
 
-  // The centre number and the mean; then Sara's guess; then how sure (chance);
-  // then a die, still; it rolls only when Pip has said "Let's roll it and see!"
-  // (18 Nov 2026, Habiba: it rolled before Pip's line, and chance was not
-  // explained). The roll is the line's "after" (js/story.js).
-  // (11 Nov 2026: the how-sure bar and its words sit higher, off the marker tray.)
+  // The centre number and the mean, Sara's guess, how sure (chance), then a still die.
+  // It rolls only after Pip says "Let's roll it and see!" (the line's "after").
   numbers: () => `
     ${part('data-before="1"', sara('point', 150, 0.85))}
     ${part('data-line="1"', sara('think', 150, 0.85))}
@@ -203,9 +180,7 @@ const SCENES = {
     ${part('data-line="1"', svg(`<g transform="translate(804 174)"><g class="st-stamp-in"><rect x="-62" y="-20" width="124" height="40" rx="9" fill="#fff" fill-opacity=".92" stroke="#217A3B" stroke-width="4"/>${T(0, 9, 28, '#217A3B', 'LIKELY!')}</g></g>`))}
     ${part('data-line="2"', svg(`<g>${Array.from({ length: 24 }, (_, i) => `<rect class="st-confetti" x="${(i * 41 + 17) % 940}" y="-30" width="${8 + (i % 3) * 3}" height="${12 + (i % 4) * 2}" rx="2" fill="${KIDS[i % 4].shirt}" style="animation-delay: -${(i * 0.37) % 3.6}s; animation-duration: ${3 + (i % 5) * 0.4}s"/>`).join('')}</g>`))}`,
 
-  // From here on the child is the investigator, so Sara is gone and Pip is the
-  // main character, big (Habiba, 10 Nov 2026). The pretend class (no number);
-  // then "Your mission!" and Pip cheers.
+  // From here the child is the investigator: Sara is gone and Pip is big. Then "Your mission!".
   mission: () => `
     ${part('data-before="2"', pip(170, 260))}
     ${part('data-line="2"', pip(170, 260, true))}
