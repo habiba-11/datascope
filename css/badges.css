@@ -1,5 +1,4 @@
-/* Badge patches, the badge pop-up and the backpack (Part 21b).
-   Look and timeline: docs/design/badges-spec.md. Colours come from theme.css.
+/* Badge patches, the badge pop-up and the backpack. Colours come from theme.css.
    Only transform and opacity are animated. Reduced motion: see the end. */
 
 /* ---------- The patch (js/badge-art.js) ---------- */
@@ -42,9 +41,8 @@
 }
 
 /* ---------- The badge pop-up (js/badge-popup.js, built on js/modal.js) ---------- */
-/* openModal() makes header + body + actions. Here the header and body "melt"
-   into the card (display: contents), so their parts can be put in the order
-   of the design: title letters, badge, super tag, name, why, button. */
+/* openModal() makes header + body + actions; here they "melt" into the card (display: contents),
+   so their parts can be put in order: title, badge, super tag, name, why, button. */
 .badge-modal[open] {
   display: flex;
   flex-direction: column;
@@ -208,7 +206,7 @@
   font-size: 22px;
 }
 
-/* Only the one main button pulses (Part 58d: "Try it on Pip" may sit beside it). */
+/* Only the one main button pulses ("Try it on Pip" may sit beside it). */
 .badge-modal .modal-actions .btn-main {
   animation: bp-pulse 1.6s ease-in-out 2.6s infinite;
 }
@@ -222,9 +220,9 @@
 }
 
 .badge-modal .modal-pip .pip-wing-right {
-  /* A fixed point (the wing may hold an item, Part 58a): the bottom of the wing. */
+  /* A fixed point (the wing may hold an item): the bottom of the wing. */
   transform-box: view-box;
-  transform-origin: 104px 110px; /* Part 59p: the new wing's tip */
+  transform-origin: 104px 110px; /* the wing's tip */
   animation: bp-wave 0.5s ease-in-out 2.4s 3;
 }
 
@@ -272,7 +270,7 @@
   padding: 8px 12px;
 }
 
-/* Part 64c: how many, and the two groups (found, still to find). */
+/* How many, and the two groups (found, still to find). */
 .shelf-count {
   margin-left: 8px;
   padding: 2px 14px;
@@ -327,7 +325,7 @@
   color: var(--color-muted-text);
 }
 
-/* ---------- Part 64c: what can you find next? (js/still-to-find.js) ---------- */
+/* ---------- What can you find next? (js/still-to-find.js) ---------- */
 .modal.find-modal {
   max-width: 760px;
   max-height: calc(100vh - 24px);
@@ -429,17 +427,15 @@
 @keyframes bp-count { 0% { transform: scale(1); } 50% { transform: scale(1.6); } 100% { transform: none; } }
 
 /* ---------- Reduced motion: the same information, no movement ----------
-   base.css already switches every animation off. Here the badge shows its
-   front straight away (no flip), and the rays and confetti are not drawn. */
+   The badge shows its front at once (no flip), and the rays and confetti are not drawn. */
 @media (prefers-reduced-motion: reduce) {
   .bp-flip-inner { transform: rotateY(180deg); }
   .bp-rays,
   .bp-burst { display: none; }
 }
 
-/* ---------- Part 54g: our illustration in the patch, and a gentle shine ----------
-   The patch is round, so it is clipped to its circle; a soft white band sweeps
-   across about every 5 seconds. Reduced motion stops it (css/base.css). */
+/* ---------- Our illustration in the patch, and a gentle shine ----------
+   The patch is clipped to its circle; a soft white band sweeps across about every 5 seconds. */
 .patch { clip-path: circle(50%); }
 .patch--locked .patch-illo { filter: grayscale(1); opacity: 0.75; }
 

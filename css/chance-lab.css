@@ -1,11 +1,10 @@
-/* Chance Lab, laid out like the f12 design (Part 38c, 4 Nov 2026):
-   real-looking devices (js/chance-devices.js), a lab table for the test,
+/* Chance Lab: real-looking devices (js/chance-devices.js), a lab table for the test,
    10 / 50 / 500 as round dials, and one card per outcome (should vs did). */
 
 /* ---------- the devices: their box and the die are in css/die.css ---------- */
 
 /* Coin: 9 thin gold discs make the thick edge; a big H on Heads, a T on Tails.
-   Part 76: flat at rest (like the die), so it sits in the middle of its box. */
+   Flat at rest (like the die), so it sits in the middle of its box. */
 .cl-coin {
   position: relative;
   width: 5.6em;
@@ -200,7 +199,7 @@
   font-size: 14px; /* the device's size */
 }
 
-/* Chosen (a radio choice card; Part 73): it lifts and turns yellow, no ✓. */
+/* Chosen (a radio choice card): it lifts and turns yellow, no ✓. */
 .device-card.selected {
   background: var(--color-picked);
   transform: translateY(-4px);
@@ -373,8 +372,7 @@
   background: repeating-linear-gradient(135deg, var(--color-theory) 0 6px, #BFE6FF 6px 12px);
 }
 
-/* The last results as small tokens, popping in one after another (Part 72:
-   more room around them, under the "Show only" button). */
+/* The last results as small tokens, popping in one after another, under "Show only". */
 .recent {
   display: flex;
   flex-wrap: wrap;
@@ -415,17 +413,16 @@
   gap: 10px;
 }
 
-/* Part 71 (20 Dec 2026, UI/UX experts): at first only the goal's card shows,
-   on its own; "See all" (js/rooms/chance-lab.js) shows every card again. */
+/* At first only the goal's card shows; "See all" (js/rooms/chance-lab.js) shows every card. */
 .outcome-rows:not(.show-all) {
   grid-template-columns: minmax(0, 520px);
 }
 
-/* "See all" (Part 72): 2 cards across, the tracked one first; the other cards
-   leave out the small "the theory / your test" words. */
+/* "See all": 2 cards across, the tracked one first; the others leave out the small
+   "the theory / your test" words. */
 .outcome-rows.show-all {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 14px; /* Part 74: room for the tracked card's gold ring, so no card covers another */
+  gap: 22px 14px; /* room for the tracked card's gold ring, so no card covers another */
 }
 
 .outcome-rows .outcome-card.goal {
@@ -442,18 +439,18 @@
   flex-wrap: nowrap;
 }
 
-/* "We are tracking: 6", big, above the cards (Part 72). */
+/* "We are tracking: 6", big, above the cards. */
 .many-goal {
-  margin-bottom: 18px; /* Part 76: clear of the tracked card's gold ring */
+  margin-bottom: 18px; /* clear of the tracked card's gold ring */
 }
 
-/* Part 76: the tracked card's gold ring (8px) never touches what is above or below. */
+/* The tracked card's gold ring (8px) never touches what is above or below. */
 .outcome-rows {
   padding: 6px;
   margin-bottom: 18px;
 }
 
-/* Close or not yet, in words AND an icon (Part 72). */
+/* Close or not yet, in words AND an icon. */
 .close-line {
   display: flex;
   align-items: center;
@@ -474,7 +471,7 @@
   display: none;
 }
 
-/* ---------- Part 71: Try once ---------- */
+/* ---------- Try once ---------- */
 .once-side {
   display: flex;
   flex-direction: column;
@@ -498,13 +495,13 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 18px 6px 8px; /* Part 78: roomier, so the die face is not squeezed */
+  padding: 6px 18px 6px 8px; /* roomier, so the die face is not squeezed */
   border: 2px solid var(--color-navy);
   border-radius: 999px;
   background: var(--color-plan-light);
 }
 
-/* Part 78: a bigger die face (and coin / colour token) inside the pill. */
+/* A bigger die face (and coin / colour token) inside the pill. */
 .once-goal-mark .cl-face-mini {
   width: 40px;
   height: 40px;
@@ -686,7 +683,7 @@
   white-space: nowrap;
 }
 
-/* The words of each bar in its own colour (Part 73). */
+/* The words of each bar in its own colour. */
 .bar-line.should .bar-word,
 .bar-line.should .bar-value,
 .should-text {
@@ -725,9 +722,8 @@
 .bar-line.should .bar-pct { color: var(--color-theory-text); }
 .bar-line.did .bar-pct { color: var(--color-test-text); }
 
-/* Part 72: "Should happen / the theory" on the left, "1 out of 6" on the
-   right, the long bar under them; the same for "Did happen / your test".
-   Both bars use the same 0 to 100% scale. */
+/* "Should happen / the theory" on the left, "1 out of 6" on the right, the long bar under them;
+   the same for "Did happen / your test". Both bars use the same 0 to 100% scale. */
 .bar-line {
   margin: 10px 0 2px;
 }
@@ -815,7 +811,7 @@
 
 }
 
-/* The run button, under the device on the lab table (Habiba, 4 Nov 2026). */
+/* The run button, under the device on the lab table. */
 .run-btn {
   min-width: 220px;
   min-height: 60px;

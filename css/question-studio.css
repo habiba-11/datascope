@@ -1,3 +1,4 @@
+/* Question Studio (Ask and Plan): the scenario cards, the fix-its and the bonus question. */
 .predict-row {
   display: flex;
   gap: 10px;
@@ -40,7 +41,7 @@
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
-/* Chosen (Part 73): it lifts a little and turns yellow, no ✓. */
+/* Chosen: it lifts a little and turns yellow, no ✓. */
 .scenario-card.selected {
   background: var(--color-picked);
   transform: translateY(-4px);
@@ -86,8 +87,7 @@
   margin-bottom: 4px;
 }
 
-/* Part 78: the bonus question's label sits ABOVE its box, with room for the
-   box's blue focus ring (7px), which covered the label's ":" before. */
+/* The bonus question's label sits ABOVE its box, with room for the box's focus ring (7px). */
 .bonus-write label {
   margin-bottom: 12px;
 }
@@ -104,7 +104,7 @@
   box-sizing: border-box;
 }
 
-/* ---------- Part 45 (Round 4): clearer fix-its ---------- */
+/* ---------- Clearer fix-its ---------- */
 /* Fix 1: two big answer buttons, A and B, each with its letter in a circle. */
 .fixit-choices {
   display: grid;
@@ -137,8 +137,8 @@
 }
 
 /* Right: green with a tick; not quite: greyed out (the words say it too). */
-/* 13 Dec 2026 (Habiba): like every answer, green if right, red if wrong, no extra ✓
-   (the feedback says "Yes!" or "Not quite"). Both stay bright when they can no longer be tapped. */
+/* Like every answer: green if right, red if wrong (the feedback says "Yes!" or "Not quite").
+   Both stay bright when they can no longer be tapped. */
 .fixit-choice.correct { background: var(--color-explore); }
 .fixit-choice.wrong { background: var(--color-ask); }
 .fixit-choice.correct:disabled,
@@ -170,15 +170,13 @@
   background: #E4F7E8;
 }
 
-/* 8 Nov 2026: a heading, then each check as a small row: ✓/○, a bold title
-   with its icon, and one line that explains it. */
+/* A heading, then each check as a small row: ✓/○, a bold title with its icon, and one line. */
 .fixit-checklist-title {
   margin: 10px 0 6px;
   font-weight: 800;
 }
 
-/* 8 Nov 2026, less crowded: one column of short rows with no boxes; only the
-   check to fix next is a yellow box, with its explaining line. */
+/* One column of short rows with no boxes; only the check to fix next is a yellow box. */
 .fixit-checklist {
   display: grid;
   gap: 4px;
@@ -273,7 +271,7 @@
   font-size: 20px;
 }
 
-/* Part 46: the bonus is its own optional step: a big offer, then the box. */
+/* The bonus is its own optional step: a big offer, then the box. */
 .bonus-offer {
   padding: var(--space-3);
   border: 3px dashed var(--color-plan);

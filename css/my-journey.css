@@ -1,5 +1,4 @@
-/* "My journey" (Part 19), laid out like the f10 design (Part 37c, 4 Nov 2026):
-   a slim celebration line, then 3 tabs: What I learned, My journey, My ID. */
+/* "My journey": a slim celebration line, then 3 tabs: What I learned, My journey, My ID. */
 .j-body {
   display: flex;
   flex-direction: column;
@@ -624,7 +623,7 @@
   }
 
   .j-dot {
-    font-size: 14px; /* short labels may be 14px (decided 3 Nov 2026) */
+    font-size: 14px; /* short labels may be 14px */
   }
 
   .j-dot-circle {
@@ -667,7 +666,7 @@
   }
 }
 
-/* Part 54g: the level, big (96 px) in a white medallion, with the gentle shine. */
+/* The level, big (96 px) in a white medallion, with the gentle shine. */
 .j-level-pic {
   margin-left: auto;
   padding: 10px;

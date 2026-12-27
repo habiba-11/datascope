@@ -146,7 +146,7 @@ body.modal-open {
 }
 /* Reduced motion: the global rule in base.css switches modal-pop off. */
 
-/* The phase intro (UI guide f2): where you are, and how to see it again. */
+/* The phase intro: where you are, and how to see it again. */
 .intro-step {
   display: inline-block;
   margin: 0 0 var(--space-1);
@@ -164,10 +164,8 @@ body.modal-open {
   font-weight: 700;
 }
 
-/* ---------- The end-of-phase summary card (js/feedback-card.js, design f7b) ----------
-   It scrolls inside on a small screen, with its one button pinned at the bottom.
-   Each part rises at its moment (--d, in ms); with reduced motion, base.css turns
-   every animation off and everything is shown at once. */
+/* ---------- The end-of-phase card (js/feedback-card.js) ----------
+   It scrolls inside on a small screen; each part rises at its moment (--d, in ms). */
 .modal.phase-summary {
   max-width: 620px;
   max-height: 90vh;
@@ -479,8 +477,7 @@ body.modal-open {
 }
 
 
-/* Part 42c: "Why?" at the top of a phase's pop-up and the About panel,
-   the first thing read: what the room is for. */
+/* "Why?" at the top of a phase's pop-up and the About panel: what the room is for. */
 .intro-why {
   margin: 0 0 var(--space-2);
   padding: var(--space-1) var(--space-2);
@@ -495,8 +492,8 @@ body.modal-open {
   font-weight: 800;
 }
 
-/* My journey's "What next?" (16 Nov 2026, Habiba): two big choices side by
-   side, each with a short line saying what it does. Below 560px they stack. */
+/* My journey's "What next?": two big choices side by side, each with a short line.
+   Below 560px they stack. */
 .modal.what-next {
   max-width: 660px;
 }

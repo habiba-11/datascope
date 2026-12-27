@@ -1,8 +1,5 @@
-/* The start page. Part 59g: the look of docs/design/datascope-welcome-ui.html.
-   The school yard is behind (js/scenes/schoolyard.js); Sara and Pip stand on
-   the left with "Dress Pip"; on the right a light panel holds the words and
-   the code card. They stack on a narrow screen (Pip and Sara first).
-   No background blur (slow on school laptops): the panel is see-through white. */
+/* The start page: the school yard behind, Sara and Pip on the left with "Dress Pip", and a light
+   panel with the words and the code card on the right. They stack on a narrow screen. */
 .welcome-top {
   position: relative;
   padding: var(--space-2) clamp(16px, 3vw, 44px) 0;
@@ -16,8 +13,7 @@
   font-weight: 800;
   font-size: 34px;
   color: var(--color-navy);
-  /* Part 60c/60d (Habiba): on a white pill, like in the rooms, so the word
-     can be read over the tree and the sky. */
+  /* On a white pill, like in the rooms, so the word can be read over the tree and the sky. */
   background: rgba(255, 255, 255, 0.94);
   border: var(--border-width) solid var(--color-navy);
   border-radius: 999px;
@@ -43,8 +39,7 @@
 }
 
 /* ---------- left: big Pip, the main character, "Dress Pip" under him ---------- */
-/* Part 60b: until js/welcome.js has drawn Pip, the yard and the logo, the
-   window shows only the yard's sky and grass, so nothing pops in piece by piece.
+/* Until js/welcome.js has drawn Pip, the yard and the logo, only the sky and grass show.
    If that script ever fails, a timer in index.html shows the page after 1.5 s. */
 html.is-loading {
   background: linear-gradient(#5DB8F2 0%, #A9DCFA 45%, #E4F5FF 58%, #7CCB7A 58%, #4FA85A 100%) fixed;
@@ -54,7 +49,7 @@ html.is-loading body {
   visibility: hidden;
 }
 
-/* Part 60b (Habiba): "Dress Pip" on the start page is big and has no icon. */
+/* "Dress Pip" on the start page is big and has no icon. */
 .pip-dress-btn.pip-dress-btn--big {
   min-height: 60px;
   padding: 10px 32px;
@@ -97,10 +92,8 @@ html.is-loading body {
   box-shadow: 0 5px 0 rgba(23, 50, 77, 0.25);
 }
 
-/* The tail: a navy triangle with a white one on top (13 Dec 2026, Habiba:
-   "what is the white dot?"). The old tail was a turned square whose white
-   corner cut a notch in the bubble's outline. Now the white triangle covers
-   the outline where the tail joins, so tail and bubble are one shape. */
+/* The tail: a navy triangle with a white one on top, which covers the outline where the tail
+   joins, so tail and bubble are one shape. */
 .welcome-pill::before,
 .welcome-pill::after {
   content: '';
@@ -160,7 +153,7 @@ html.is-loading body {
   font-size: 22px;
 }
 
-/* Part 60d: the label and, on the same line, "I already have a code". */
+/* The label and, on the same line, "I already have a code". */
 .code-label-row {
   display: flex;
   flex-wrap: wrap;

@@ -1,10 +1,8 @@
-/* Part 59 (scenes): each room is a place. js/scenes/index.js draws the scene
-   behind the task card and Sara beside big Pip. Only transform and opacity
-   move; reduced motion stops everything (css/base.css); a hidden tab pauses it. */
+/* Each room is a place: js/scenes/index.js draws the scene behind the task card and Sara
+   beside big Pip. Reduced motion stops everything; a hidden tab pauses it. */
 
-/* The scene covers the window like a photo: always full width and full
-   height, keeping its shape, standing on the bottom edge (the floor shows,
-   the top of the wall may be cut). */
+/* The scene covers the window like a photo: full width and height, keeping its shape,
+   standing on the bottom edge (the top of the wall may be cut). */
 .scene {
   position: fixed;
   left: 50%;
@@ -68,7 +66,7 @@
   50% { transform: skewY(6deg) scaleX(0.9); }
 }
 
-/* Start page (Part 59g): clouds drift across the sky, very slowly. */
+/* Start page: clouds drift across the sky, very slowly. */
 .scene-cloud {
   position: absolute;
   left: var(--x);
@@ -105,9 +103,8 @@
   animation-play-state: paused;
 }
 
-/* ---------- the left column: big Pip, the main character (Habiba, 10 Nov 2026) ----------
-   Only on laptop screens (1240px and wider), like big Pip (Part 43c).
-   Narrower: no column; the small Pip in the card talks instead. */
+/* ---------- The left column: big Pip, the main character ----------
+   Only on laptop screens (1240px and wider); narrower, the small Pip in the card talks. */
 @media (min-width: 1240px) {
   .has-cast .pip-stand {
     left: 24px;
@@ -121,12 +118,10 @@
     margin-right: auto;
   }
 
-  /* Part 75 (Habiba): Pip stands in the middle of a rug. It belongs to Pip's
-     column (not the stretched background), so Pip is centred on it on every
-     screen size. Part 77: every room has one, in the room's own colour
-     (the step bar's colour: Ask coral, Collect blue, Explore green, Conclude purple). */
+  /* Pip stands in the middle of a rug in the room's step colour (Ask coral, Collect blue,
+     Explore green, Conclude purple). It belongs to Pip's column, so Pip is always centred on it. */
   .has-cast[data-scene='ask'] { --rug: var(--color-ask); }
-  /* Part 81 (Habiba): Plan shares the Question Studio, but its rug is yellow. */
+  /* Plan shares the Question Studio, but its rug is yellow. */
   .has-cast[data-scene='ask'][data-phase='plan'] { --rug: var(--color-plan); }
   .has-cast[data-scene='collect'] { --rug: var(--color-collect); }
   .has-cast:is([data-scene='graph'], [data-scene='number'], [data-scene='chance']) { --rug: var(--color-explore); }

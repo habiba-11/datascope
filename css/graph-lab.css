@@ -1,10 +1,7 @@
-/* Graph Lab (3-zone layout), laid out like the f13 design (4 Nov 2026). */
+/* Graph Lab: the graph toolbar, the chart and the question panel. */
 
 /* ---------- "Pick a graph to draw": the toolbar on top of the chart ----------
-   Part 48 (Round 4 pilot): the 4 big tiles under the question looked like
-   answers. Now they are small tabs in a toolbar that belongs to the chart; the
-   graph drawn now is navy (not a green ✓, which means "right answer"), pressed
-   down and underlined, so colour is never the only signal. */
+   Small tabs that belong to the chart, so they do not look like answers. */
 .graph-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -60,8 +57,7 @@
   border-radius: 10px;
 }
 
-/* The graph drawn now (Part 73, Habiba; was navy and underlined): the one
-   "picked" look of the app, yellow and pressed down. */
+/* The graph drawn now: the one "picked" look of the app, yellow and pressed down. */
 .kind-tab.selected {
   background: var(--color-picked);
   box-shadow: none;
@@ -94,9 +90,8 @@
   gap: var(--space-3);
 }
 
-/* Steps 2 and 3 (Habiba, 4 Nov 2026: the question beside the chart was
-   squeezed): the question panel goes on TOP, full width, and the chart under
-   it, a little shorter, so the child reads, looks, then writes. */
+/* Steps 2 and 3: the question panel goes on TOP, full width, and the chart under it,
+   a little shorter, so the child reads, looks, then writes. */
 .graph-layout--asking {
   grid-template-columns: minmax(0, 1fr);
 }

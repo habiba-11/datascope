@@ -1,5 +1,5 @@
-/* The Chance Lab's devices: the box every device stands in, and the die. In
-   its own file (Part 66) because the story shows the same die (js/story-die.js). */
+/* The Chance Lab's devices: the box every device stands in, and the die.
+   In its own file because the story shows the same die (js/story-die.js). */
 
 /* ---------- the devices (sized in em: set font-size on the box around them) ---------- */
 .cl-dev {
@@ -35,7 +35,7 @@
   transform: rotateX(-24deg) rotateY(-30deg);
 }
 
-/* Part 71 (Chance Lab): no tilt, so only the face with the result shows. */
+/* Chance Lab: no tilt, so only the face with the result shows. */
 .cl-dtilt.cl-flat {
   transform: none;
 }

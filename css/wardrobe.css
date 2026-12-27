@@ -1,7 +1,5 @@
-/* Pip's Wardrobe (Part 58b, 10 Nov 2026), js/wardrobe.js.
-   Copied from Habiba's approved design (docs/design/pip-wardrobe-ui.html):
-   Pip on a stage at the left, the tabs and item cards in a white panel at the
-   right. Reduced motion: the global rule in base.css stops every animation. */
+/* Pip's Wardrobe (js/wardrobe.js): Pip on a stage at the left, the tabs and item cards
+   in a white panel at the right. */
 
 .wardrobe {
   width: min(980px, calc(100vw - 32px));
@@ -212,8 +210,7 @@
   text-underline-offset: 4px;
 }
 
-/* Something new on this tab: a small asterisk in the top-left corner, like an
-   item's "New!" (Part 72, Habiba). Screen readers still hear "1 new". */
+/* Something new on this tab: a small asterisk in the top-left corner. Screen readers hear "1 new". */
 .wd-dot {
   position: absolute;
   top: -9px;
@@ -265,8 +262,7 @@
 
 .wd-card:active { transform: translateY(2px); }
 
-/* Every picture gets the same box, centred in the card (Part 71: the frames are
-   fitted to each drawing in js/wardrobe.js, so small things are centred too). */
+/* Every picture gets the same box, centred in the card (js/wardrobe.js fits each frame). */
 .wd-preview {
   display: flex;
   align-items: center;
@@ -311,7 +307,7 @@
 
 .wd-tick svg { width: 18px; height: 18px; }
 
-/* New! on the item (Part 72: the word is back, on items only). */
+/* "New!" on the item. */
 .wd-new {
   position: absolute;
   top: -8px;
@@ -400,9 +396,8 @@
 
 .bp-wardrobe svg { width: 48px; height: 48px; overflow: visible; }
 
-/* Part 58d (Habiba): "Dress Pip" right under big Pip beside the card (laptop
-   screens; narrower screens use the backpack). Yellow so it is easy to see, but
-   not green: green is each screen's one main action. */
+/* "Dress Pip" right under big Pip (laptop screens; narrower screens use the backpack).
+   Yellow so it is easy to see, but not green: green is each screen's one main action. */
 .pip-dress-btn {
   margin-top: 6px;
   min-height: 48px;
@@ -413,7 +408,7 @@
   pointer-events: auto; /* the stand lets taps through; this button takes them */
 }
 
-/* Part 58e: the pop-up that introduces the Wardrobe (start page, once per child). */
+/* The pop-up that introduces the Wardrobe (start page, once per child). */
 .wd-intro-pip {
   width: 150px;
   margin: 0 auto var(--space-2);

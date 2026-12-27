@@ -40,13 +40,12 @@
   --font-size-base: 18px;
   --font-size-h1: 32px;
 
-  /* A pick with no right or wrong answer (Part 73, 20 Dec 2026, Habiba): ONE
-     colour everywhere, yellow, never green (green = right answer). The
-     picked button is also pressed down, so colour is not the only signal. */
+  /* A pick with no right or wrong answer: ONE colour everywhere, yellow, never green (green = right).
+     The picked button is also pressed down, so colour is not the only signal. */
   --color-picked: #FFC531;
 
-  /* Chance Lab (Part 73): the theory is blue, your test is green, on the
-     bars AND on their numbers. The dark ones are for text (good contrast). */
+  /* Chance Lab: the theory is blue, your test is green, on the bars AND their numbers.
+     The dark ones are for text (good contrast). */
   --color-theory: #38B6FF;
   --color-theory-text: #0B5C99;
   --color-test: #4CC26B;
@@ -65,15 +64,14 @@
   --shadow-button-active: 0 1px 0 var(--color-navy);
   --press-depth: 4px;
 
-  /* motion (Part 21a): CSS animations use these; js/motion.js has the same
-     values for GSAP, in its MOTION list. */
+  /* motion: CSS animations use these; js/motion.js has the same values for GSAP (MOTION). */
   --duration-fast: 0.25s;
   --duration-medium: 0.45s;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots a little: bouncy */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --stagger: 90ms; /* the gap between items that enter one after another */
 
-  /* spacing (UI guide): only these four steps */
+  /* spacing: only these four steps */
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;

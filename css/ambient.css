@@ -1,9 +1,5 @@
-/* The living background (Part 43a, Round 4): js/ambient.js draws it,
-   helpers/ambient.js plans it (tested). Habiba's choice: clouds drifting, and
-   each room's own shapes in the side margins. Only transform and opacity move.
-   The sky sits behind the hills and the task card; taps go through it.
-   Reduced motion: base.css stops every animation, and the clouds rest in view
-   (a still picture). */
+/* The living background (drawn by js/ambient.js): drifting clouds and each room's shapes in the
+   side margins, behind the card; taps go through it. Reduced motion: the clouds rest in view. */
 
 .sky {
   position: fixed;

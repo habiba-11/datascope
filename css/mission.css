@@ -1,5 +1,4 @@
-/* The mission (Part 42, Round 4): Pip's Mission card (js/mission.js).
-   Colours and sizes come from theme.css. */
+/* Pip's Mission card (js/mission.js). Colours and sizes come from theme.css. */
 
 .mission-hello {
   margin: 0 0 var(--space-2);

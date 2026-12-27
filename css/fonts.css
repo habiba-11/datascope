@@ -1,8 +1,7 @@
-/* The app's two fonts, stored with the app (Part 36), so pages never wait for
-   Google Fonts and work offline. Baloo 2 (headings) and Nunito (body text), both
-   under the SIL Open Font License 1.1, which allows bundling them. Only the Latin
-   and Latin Extended letters are kept (the app is in English). Taken from
-   fonts.googleapis.com on 3 Nov 2026; every weight of a family shares one file. */
+/* The app's two fonts, stored with the app, so pages never wait for Google Fonts and work offline.
+   Baloo 2 (headings) and Nunito (body text), both under the SIL Open Font License 1.1, which allows
+   bundling them. Only the Latin and Latin Extended letters are kept (the app is in English).
+   Taken from fonts.googleapis.com; every weight of a family shares one file. */
 
 /* Baloo 2 600, latin-ext */
 @font-face {

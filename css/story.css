@@ -1,7 +1,5 @@
-/* The start-page story (Part 44, js/story.js), from the approved design
-   the first story design (frames/datascope-story-ui.html, removed 12 Nov 2026; in Git history). A 960 x 600 stage, scaled to fit
-   the window. Colours and fonts come from theme.css. Reduced motion: base.css
-   switches every animation off, so each scene simply shows. */
+/* The start-page story (js/story.js): a 960 x 600 stage, scaled to fit the window.
+   Colours and fonts come from theme.css. Reduced motion: each scene simply shows. */
 
 .story {
   width: 100vw;
@@ -30,10 +28,8 @@
   color: var(--color-navy);
 }
 
-/* ---------- Part 59s: the place (the school yard or the classroom) ----------
-   Drawn on the stage, wider and taller than it (js/story-scenes.js
-   PLACE_AREA), so it reaches the edges of any window; the dialog cuts off what
-   sticks out. Only the clouds and the school flag move (css/scenes.css). */
+/* ---------- The place (the school yard or the classroom) ----------
+   Drawn wider and taller than the stage, so it reaches the edges of any window. */
 .story-scene {
   position: absolute;
   inset: 0;
@@ -46,9 +42,8 @@
   pointer-events: none;
 }
 
-/* 11 Nov 2026 (Habiba: "they overlap"): the place and the characters sit
-   16 px lower, so the trail at the top no longer covers the classroom's window
-   and whiteboard (the place is drawn taller than the stage, so no edge shows). */
+/* The place and the characters sit 16 px lower, so the trail at the top does not cover
+   the classroom's window and whiteboard. */
 .story-scene,
 .st-place {
   transform: translateY(16px);
@@ -69,9 +64,9 @@
 .story-top {
   position: absolute;
   inset: 0 0 auto;
-  height: 64px; /* 11 Nov 2026: was 72; the trail sits higher, clear of the room */
+  height: 64px; /* the trail sits high, clear of the room */
   padding: 0 28px;
-  z-index: 11; /* 13 Dec 2026: above the cover (10), so the switches work there too */
+  z-index: 11; /* above the cover (10), so the switches work there too */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -174,7 +169,7 @@
 .st-part { display: contents; }
 .st-part[hidden] { display: none; }
 
-/* Part 59s: the people and props of a scene, placed on the 960 x 600 stage. */
+/* The people and props of a scene, placed on the 960 x 600 stage. */
 .st-char {
   position: absolute;
 }
@@ -223,11 +218,10 @@
   animation: st-popin 0.4s ease-out both;
 }
 
-/* Part 64a: a bubble, and its words in the dialog, wait for the voice. */
+/* A bubble, and its words in the dialog, wait for the voice. */
 .st-bubble[hidden] { display: none; }
 
-/* The words are above the tail: the tail is a white square, and it covered the
-   end of the "y" in "Only 3..." (30 Nov 2026, Habiba). */
+/* The words sit above the tail (a white square), so it cannot cover their ends. */
 .st-bubble span {
   position: relative;
   z-index: 1;
@@ -249,8 +243,8 @@
   transform: rotate(45deg);
 }
 
-/* Part 66: the Chance Lab's die (css/die.css, sized in em) on a desk. It waits
-   still, and rolls only once Pip has said "Let's roll it and see!". */
+/* The Chance Lab's die (css/die.css, sized in em) on a desk. It rolls only once Pip
+   has said "Let's roll it and see!". */
 .st-die {
   position: absolute;
   left: 544px;
@@ -302,7 +296,7 @@
 .story-card {
   position: absolute;
   left: 28px;
-  top: 446px; /* 11 Nov 2026: was 436, follows the characters down (feet on the card) */
+  top: 446px; /* follows the characters down (feet on the card) */
   width: 904px;
   height: 140px;
   box-sizing: border-box;
@@ -467,7 +461,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  /* see-through: the school yard shows behind the cover (Part 59s) */
+  /* see-through: the school yard shows behind the cover */
 }
 
 /* While the cover is up, the story behind it waits out of sight. */
@@ -484,8 +478,7 @@
   margin-bottom: -10px; /* Pip stands on the panel */
 }
 
-/* 11 Nov 2026 (Habiba: the words were hard to read over the school yard):
-   a white panel behind them, like the start page's panel. */
+/* A white panel behind the words, so they are easy to read over the school yard. */
 .story-cover-panel {
   display: flex;
   flex-direction: column;
@@ -522,8 +515,7 @@
   font-size: 26px;
 }
 
-/* 13 Dec 2026 (Habiba): the back arrow, top left, only on the cover (it takes
-   the child back to the code box). Once the story starts, the trail is there. */
+/* The back arrow, top left, only on the cover (it takes the child back to the code box). */
 .story-cover-back {
   color: var(--color-navy);
 }
@@ -554,7 +546,7 @@
 @keyframes st-stamp { 0% { transform: scale(2.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(0.92) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(10deg); opacity: 1; } }
 @keyframes st-fall { 0% { transform: translateY(-30px) rotate(0deg); } 100% { transform: translateY(480px) rotate(320deg); } }
 
-/* ---------- Part 44c: read-aloud ---------- */
+/* ---------- Read-aloud ---------- */
 .story-line-row {
   display: flex;
   align-items: center;
@@ -594,9 +586,8 @@ html:has(dialog.story[open]) {
   overflow: hidden;
 }
 
-/* The classmates talk too (Habiba, 6 Nov 2026): while the class speaks, the
-   kid marked data-says for this part of the line ("1-0" = line 1, part 0)
-   opens and closes their mouth. */
+/* While the class speaks, the kid marked data-says for this part of the line
+   ("1-0" = line 1, part 0) opens and closes their mouth. */
 .st-kid-mouth-open { display: none; }
 
 .story.st-talking-kids[data-says='1-0'] [data-says='1-0'] .st-kid-mouth-open,

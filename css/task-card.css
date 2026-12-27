@@ -1,5 +1,4 @@
-/* The 3-zone room layout (docs/design/ui-ux-guide.md): ONE task card in the
-   middle, the action bar under it, then a quiet status line.
+/* The room layout: ONE task card in the middle and the action bar under it.
    Spacing uses only --space-1..4 (8 / 16 / 24 / 32 px). */
 
 /* Zone 2: the card area, centred, never wider than 1000px. */
@@ -48,8 +47,8 @@
   font-weight: 800;
 }
 
-/* "About this room" (Prof's comment 6): it hangs from the strip, on the right,
-   and is yellow in every room, so it can't be mistaken for an Explore room's tab. */
+/* "About this room" hangs from the strip, on the right, and is yellow in every room,
+   so it can't be mistaken for an Explore room's tab. */
 .about-row {
   display: flex;
   justify-content: flex-end;
@@ -58,8 +57,7 @@
   padding: 0 var(--space-3);
 }
 
-/* Part 42c: "Why? Graphs help us SEE the answer." On the left of the About
-   tab, in space that was empty, so the task does not move down. */
+/* "Why? Graphs help us SEE the answer." on the left of the About tab, in empty space. */
 .why-line {
   margin: 8px auto 0 0;
   font-size: 18px;
@@ -231,24 +229,21 @@
   color: var(--color-navy);
 }
 
-/* Zone 3: always in the same place. Back on the left, Hint + ONE primary on the right.
-   Part 49 (Round 4 pilot: "Run survey" and the main buttons were below the
-   screen on the laptops): the bar sticks to the bottom of the window while the
-   card scrolls under it, and sits in its normal place at the end of the card. */
+/* Zone 3: Back on the left, Hint + ONE main button on the right. The bar sticks to the bottom
+   of the window while the card scrolls under it, so the buttons are always on screen. */
 .action-bar {
   position: sticky;
   bottom: 0;
   z-index: 20;
   max-width: 1000px;
-  margin: var(--space-2) auto var(--space-3); /* Part 60c: room under it at the page end (the strip is gone) */
+  margin: var(--space-2) auto var(--space-3); /* room under it at the page end */
   padding: 10px var(--space-3);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
-  /* See-through (Habiba, 7 Nov 2026: no strip behind it): only the buttons
-     float; they are not see-through themselves. */
+  /* See-through: only the buttons float. */
   pointer-events: none;
 }
 
@@ -329,7 +324,7 @@ html:has(.action-bar) {
   margin-top: var(--space-1);
 }
 
-/* The Hint button, right under the question and its box (4 Nov 2026). */
+/* The Hint button, right under the question and its box. */
 .hint-list-slot > .hint-btn {
   margin-top: var(--space-1);
   align-self: flex-start;
@@ -351,8 +346,7 @@ html:has(.action-bar) {
     font-size: 16px;
   }
 
-  /* Part 59a (360px check): no room for "Why?" beside the About tab, so the
-     tab stays hanging under the strip and the "Why?" line goes under it. */
+  /* Small phones: no room for "Why?" beside the About tab, so the "Why?" line goes under it. */
   .about-row {
     flex-wrap: wrap;
     padding: 0 var(--space-2);

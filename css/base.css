@@ -1,3 +1,4 @@
+/* Base styles for every page: fonts, buttons, the focus ring, Pip, icons and the shared motions. */
 * {
   box-sizing: border-box;
 }
@@ -56,15 +57,13 @@ h1 {
   outline-offset: 3px;
 }
 
-/* Part 67 (30 Nov 2026, Habiba): no blue ring on buttons and links for children
-   who tap or click. Only after the Tab key (js/keyboard-focus.js sets .tab-keys),
-   because a child who uses the keyboard must see where they are. */
+/* No blue ring on buttons and links for children who tap or click; only after the Tab key
+   (js/keyboard-focus.js sets .tab-keys), so keyboard users see where they are. */
 html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-visible {
   outline: none;
 }
 
-/* Motions (Part 12b), played by js/motion.js. Each one is short and only
-   happens after the child does something, so nothing moves on its own. */
+/* Motions played by js/motion.js. Each is short and only happens after the child does something. */
 @keyframes pop-in {
   from { transform: scale(0.8); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
@@ -92,7 +91,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   75% { transform: translateX(6px); }
 }
 
-/* Realistic confetti (js/confetti.js, 8 Nov 2026): one canvas over the page. */
+/* Realistic confetti (js/confetti.js): one canvas over the page. */
 .confetti-canvas {
   position: fixed;
   inset: 0;
@@ -102,8 +101,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   z-index: 1000;
 }
 
-/* Part 21a: moving to another room fades the pages into each other, in
-   browsers that support cross-page View Transitions (others just change page). */
+/* Moving to another room fades the pages into each other (in browsers with View Transitions). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -141,10 +139,8 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   font-size: 21px;
 }
 
-/* The three kinds of button (UI guide): .btn-main is the ONE primary action on
-   a screen; .btn-secondary is white (Hint, tools); .btn-quiet is a light
-   outline with no shadow (Back). .icon-btn is a square button with an icon
-   and an aria-label. All are at least 48px tall. */
+/* The kinds of button: .btn-main is the ONE main action; .btn-secondary is white (Hint, tools);
+   .btn-quiet is a light outline (Back); .icon-btn is a square icon button. All at least 48px tall. */
 .btn-main,
 .btn-secondary,
 .btn-quiet,
@@ -207,10 +203,8 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   color: var(--color-text);
 }
 
-/* A pick with no right or wrong answer (Part 73, Habiba: no ✓ and no green,
-   which mean "right answer"): yellow (--color-picked) AND pressed down, so
-   colour is never the only signal (CLAUDE.md). Right / wrong answers use
-   .is-right / .is-wrong (css/tasks.css) instead. */
+/* A pick with no right or wrong answer: yellow (--color-picked) AND pressed down, so colour is
+   never the only signal. Right / wrong answers use .is-right / .is-wrong (css/tasks.css). */
 .certainty-btn.active {
   background: var(--color-picked);
   box-shadow: var(--shadow-button-active);
@@ -222,7 +216,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   position: relative;
 }
 
-/* The old ✓ badge on a chosen card is gone (Part 73); the card lifts and turns yellow. */
+/* A chosen card has no ✓ badge; it lifts and turns yellow. */
 
 .hint-btn {
   background: white;
@@ -247,7 +241,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   border: 2px solid var(--color-plan);
   border-radius: 12px;
   padding: 8px 12px;
-  font-size: 18px; /* reading text: at least 18px (was 16px, found 4 Nov 2026) */
+  font-size: 18px; /* reading text: at least 18px */
   font-weight: 600;
 }
 
@@ -311,7 +305,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   outline-offset: 2px;
 }
 
-/* ---------- Pip, the SVG mascot (js/pip.js, Part 21b) ---------- */
+/* ---------- Pip, the SVG mascot (js/pip.js) ---------- */
 .pip {
   display: block;
   width: 100%;
@@ -319,8 +313,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   overflow: visible;
 }
 
-/* Part 59p: Pip's colours and outlines are written in his drawing (js/pip.js),
-   like the outfit items; only the magnifier's glass is coloured here. */
+/* Pip's colours are written in his drawing (js/pip.js); only the magnifier's glass is coloured here. */
 .pip-glass circle { fill: #DFF3FF; }
 .pip-glass line { stroke-width: 5; }
 
@@ -337,9 +330,9 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 }
 
 .pip-wing-left { transform-origin: 80% 20%; }
-/* The right wing holds an item (Part 58a), which would change its own box, so it
-   turns around a fixed point of Pip's drawing (the top of the wing, as before). */
-.pip-wing-right { transform-box: view-box; transform-origin: 91px 71px; } /* Part 59p: the new wing's shoulder */
+/* The right wing holds an item, which would change its box, so it turns around a fixed point
+   of Pip's drawing (the top of the wing). */
+.pip-wing-right { transform-box: view-box; transform-origin: 91px 71px; } /* the wing's shoulder */
 
 /* The rainbow wings (Pip's Wardrobe) flutter; reduced motion stops it (rule above). */
 .pip-flutter { transform-box: view-box; transform-origin: 26px 70px; animation: pip-flutter 1.4s ease-in-out infinite; }
@@ -379,9 +372,8 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   margin-top: 8px;
 }
 
-/* The "how likely / how sure" scale (Chance Lab and Evidence Board, 4 Nov 2026):
-   a ruler from red to green, then the 5 words, each in its own soft colour
-   along the ruler (the word is the signal; the colour helps). */
+/* The "how likely / how sure" scale (Chance Lab and Evidence Board): a ruler from red to green,
+   then the 5 words, each in its own soft colour (the word is the signal; the colour helps). */
 /* A ruler from red (won't happen) to green (will happen), above the 5 words. */
 .likely-ruler {
   height: 12px;
@@ -394,7 +386,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 .likely-ends {
   display: flex;
   justify-content: space-between;
-  margin: 0 2px 22px; /* Part 76: the bigger picked word does not cover these words */
+  margin: 0 2px 22px; /* the bigger picked word does not cover these words */
   font-size: 18px;
   color: var(--color-muted-text);
 }
@@ -402,7 +394,7 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 .likely-scale {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 14px; /* Part 75: room for the bigger picked button */
+  gap: 14px; /* room for the bigger picked button */
   margin: 0 0 12px;
 }
 
@@ -422,12 +414,11 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
 .likely-scale .certainty-btn:nth-child(5) { background: #B9E8C6; }
 
 .likely-scale .certainty-btn.active {
-  /* Part 75 (Habiba): the scale keeps each word's own colour (no yellow);
-     the pick grows a little, lifts and gets the ring. */
+  /* The scale keeps each word's own colour (no yellow); the pick grows, lifts and gets the ring. */
   position: relative;
   z-index: 1;
   transform: translateY(-6px) scale(1.08);
-  /* the ring goes round the 10px shadow too (13 Dec 2026, same on every side) */
+  /* the ring goes round the 10px shadow too, the same on every side */
   box-shadow: 0 10px 0 var(--color-navy), 0 0 0 4px #FFFFFF, 0 10px 0 4px #FFFFFF, 0 0 0 7px var(--color-navy), 0 10px 0 7px var(--color-navy);
 }
 
@@ -437,9 +428,8 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   }
 }
 
-/* 8 Nov 2026: answer hints say which line they finish. Each answer starts with
-   the line's first word, faded (it is not put in the box), and the box the
-   answers go into glows yellow while they are on screen. */
+/* Answer hints say which line they finish: each starts with the line's first word, faded,
+   and the box they go into glows yellow while they are on screen. */
 .suggestion-line {
   font-weight: 600;
   opacity: 0.6;
@@ -451,13 +441,10 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   border-radius: 6px;
 }
 
-/* Part 54a (8 Nov 2026): our illustrations in place of emoji (js/icon-text.js).
-   1.25 times the text, sitting on the text line like an emoji, so lines do
-   not jump; it never shrinks inside a flex row. */
-/* 10 Nov 2026 (Habiba: "so small next to the sentence"): 1.6 times the text
-   (about 29 px next to 18 px words). The negative margins keep the line as
-   tall as before, so lines do not jump. A soft shadow below makes each icon
-   look like a little sticker. Headings use a smaller factor (see below). */
+/* Our illustrations in place of emoji (js/icon-text.js), sitting on the text line;
+   they never shrink inside a flex row. */
+/* 1.6 times the text (about 29 px next to 18 px words). The negative margins keep the line height,
+   so lines do not jump; a soft shadow makes each icon look like a sticker. Headings use less. */
 .ds-icon {
   display: inline-block;
   width: 1.6em;
@@ -468,10 +455,8 @@ html:not(.tab-keys) :is(button, a, [role='button'], [role='tab'], .btn):focus-vi
   vertical-align: -0.4em;
 }
 
-/* 10 Nov 2026 (Habiba: icons next to words sat too low): the icon styles
-   (js/illustrations.js) make every icon "vertical-align: middle", which moved
-   this holder's baseline and dropped the icon about 10 px in plain sentences.
-   Here the drawing sits on the baseline again, so the holder alone lines it up. */
+/* The icon styles make every icon "vertical-align: middle", which dropped it about 10 px
+   in plain sentences; here the drawing sits on the baseline, so the holder lines it up. */
 .ds-icon svg {
   vertical-align: baseline;
   width: 100%;
@@ -490,9 +475,8 @@ h2 .ds-icon,
   vertical-align: -0.28em;
 }
 
-/* Part 54g: a gentle shine for big reward pictures (the level on My ID): a
-   soft light band sweeps across about every 5 seconds. The holder is round
-   and clips it. Reduced motion stops it (the rule above). */
+/* A gentle shine for big reward pictures (the level on My ID): a soft light band sweeps across
+   about every 5 seconds. Reduced motion stops it. */
 .ds-shine {
   position: relative;
   display: inline-block;
@@ -516,9 +500,7 @@ h2 .ds-icon,
   40%, 100% { transform: translateX(110%); }
 }
 
-/* Read by screen readers, not shown on screen. (13 Dec 2026: moved here from
-   shell.css and teacher.css, because the start page loads neither, so the
-   Wardrobe's hidden "(wearing)" showed on screen.) */
+/* Read by screen readers, not shown on screen (here, because every page loads base.css). */
 .sr-only {
   position: absolute;
   width: 1px;

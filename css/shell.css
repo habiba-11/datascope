@@ -1,5 +1,5 @@
-/* Logo left, the step bar in the MIDDLE, the buttons right (Habiba, 4 Nov
-   2026). The two side columns are equal, so the steps sit at the true centre. */
+/* The room frame: the logo on the left, the step bar in the middle, the buttons on the right.
+   The two side columns are equal, so the steps sit at the true centre. */
 .shell-header {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -21,15 +21,14 @@
   }
 }
 
-/* Part 60c: the logo and the Settings menu, side by side on the left. */
+/* The logo and the Settings menu, side by side on the left. */
 .header-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-/* Part 60c (Habiba): over a room's picture the logo was hard to read, so it
-   sits on a white pill. */
+/* Over a room's picture the logo sits on a white pill, so it is easy to read. */
 .has-scene .logo {
   background: rgba(255, 255, 255, 0.94);
   border: var(--border-width) solid var(--color-navy);
@@ -38,7 +37,7 @@
   box-shadow: var(--shadow-card);
 }
 
-/* ---------- Part 60c: the Settings menu (js/settings-menu.js) ---------- */
+/* ---------- The Settings menu (js/settings-menu.js) ---------- */
 .settings {
   position: relative;
 }
@@ -139,8 +138,8 @@
   color: var(--color-navy);
 }
 
-/* Part 60d: "I'm finished" (Settings menu, My journey): white with a coral
-   border, so it does not look like the main button. */
+/* "I'm finished" (Settings menu, My journey): white with a coral border, so it does not
+   look like the main button. */
 .finish-btn {
   background: var(--color-card-bg);
   border-color: var(--color-ask);
@@ -248,8 +247,8 @@
   justify-content: center;
 }
 
-/* Done: still in the room's own colour (Habiba, 4 Nov 2026), with a navy ✓
-   (and "(done)" for screen readers), so colour is never the only signal. */
+/* Done: still in the room's own colour, with a navy ✓ (and "(done)" for screen readers),
+   so colour is never the only signal. */
 .step.done .step-icon {
   background: var(--step-color);
   color: var(--color-navy);
@@ -297,8 +296,8 @@
   height: 0;
 }
 
-/* Part 15: a newly unlocked step's connector draws itself. The step itself
-   springs in with the lock -> key -> open animation (motion.js unlockStep). */
+/* A newly unlocked step's connector draws itself; the step springs in with the
+   lock -> key -> open animation (motion.js unlockStep). */
 .step-icon {
   position: relative;
 }
@@ -355,9 +354,8 @@
   gap: 12px;
 }
 
-/* The backpack button: a new badge flies into it (js/badge-popup.js), and
-   tapping it opens "My badges" (js/badge-shelf.js). Yellow, with words, so it
-   is clear what it is (Part 64c); not green: that is the main action. */
+/* The backpack button: a new badge flies into it, and tapping it opens "My badges".
+   Yellow, with words; not green, which is the main action. */
 .badge-counter {
   position: relative;
   padding: 2px 14px 2px 6px;
@@ -425,7 +423,7 @@
   padding: 6px 14px;
 }
 
-/* In the backpack shelf: how close the next level is (Part 21b). */
+/* In the backpack shelf: how close the next level is. */
 .level-bar {
   display: block;
   width: 100%;
@@ -448,7 +446,7 @@
   perspective: 800px;
 }
 
-/* Part 22: is the work saved online? (words + emoji, never colour only) */
+/* Is the work saved online? (in words, never colour only) */
 .sync-status {
   margin: 0;
   padding: 6px 10px;
@@ -464,9 +462,8 @@
   background: var(--color-plan);
 }
 
-/* ---------- Phones (5 Nov 2026: a 390px phone scrolled sideways) ----------
-   The step bar is narrower so it fits in one row, and the header keeps the
-   logo's picture only (its name stays for screen readers). */
+/* ---------- Phones ----------
+   The step bar is narrower so it fits in one row; the header keeps only the logo's picture. */
 @media (max-width: 560px) {
   .shell-header {
     padding: 10px 12px;
@@ -484,7 +481,7 @@
 
   .step {
     padding: 0 2px;
-    font-size: 14px; /* a short navigation label (decided 3 Nov 2026) */
+    font-size: 14px; /* a short navigation label */
   }
 
   .step-icon {
@@ -526,10 +523,9 @@
   }
 }
 
-/* ---------- Part 43c (Round 4): big Pip beside the card (js/pip-stand.js) ---------- */
-/* On a laptop screen Pip stands on the hills in the left margin, as wide as the
-   margin allows (148px at 1280, 180px at 1366 and more), with a speech bubble
-   above. Narrower screens have no margin: the small Pip in the card grows instead. */
+/* ---------- Big Pip beside the card (js/pip-stand.js) ---------- */
+/* On a laptop screen Pip stands on the hills in the left margin (148px wide at 1280, 180px at 1366+),
+   with a speech bubble above. Narrower screens: the small Pip in the card grows instead. */
 .pip-stand {
   display: none;
 }
@@ -637,7 +633,7 @@
 @keyframes pip-wing-up-right { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-55deg); } }
 @keyframes pip-wink { 0%, 100% { transform: scaleY(0); } 30%, 60% { transform: scaleY(1); } }
 
-/* Part 43e: Pip's "Yes, help me!" button in the bubble (idle help). */
+/* Pip's "Yes, help me!" button in the bubble (idle help). */
 .pip-stand-bubble .pip-help-btn {
   display: block;
   width: 100%;
@@ -656,7 +652,7 @@
   30%, 60%, 90% { transform: rotate(6deg); }
 }
 
-/* ---------- Part 47b (Round 4): Pip points at a helper (js/helper-pointer.js) ---------- */
+/* ---------- Pip points at a helper (js/helper-pointer.js) ---------- */
 /* A yellow arrow bounces next to the helper, with its "when to use me" line. */
 .helper-pointer {
   position: fixed;
@@ -699,16 +695,14 @@
 /* The helper itself glows softly while it is pointed at. */
 .helper-glow { animation: helper-glow 1s ease-in-out 4; }
 
-/* 13 Dec 2026 (Habiba: "align the yellow outline"): the glow is drawn twice,
-   once round the button and once 5px lower, so it goes round the button's
+/* The glow is drawn twice, round the button and 5px lower, so it goes round the button's
    shadow too and is the same width on every side. */
 @keyframes helper-glow {
   0%, 100% { box-shadow: var(--shadow-button), 0 0 0 0 rgba(255, 197, 49, 0), 0 5px 0 0 rgba(255, 197, 49, 0); }
   50% { box-shadow: var(--shadow-button), 0 0 0 8px rgba(255, 197, 49, 0.75), 0 5px 0 8px rgba(255, 197, 49, 0.75); }
 }
 
-/* 8 Nov 2026: beside the button, pointing left at it (never covering what is
-   under the button). The arrow turns to point left; the words sit after it. */
+/* Beside the button, pointing left at it (never covering what is under it). */
 .helper-pointer--left {
   flex-direction: row;
   width: auto;

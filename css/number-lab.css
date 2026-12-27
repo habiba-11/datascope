@@ -1,3 +1,4 @@
+/* Number Lab: the prediction, the stat cards, "Build it", "Sort the cards" and the spread ruler. */
 .predict-row {
   display: flex;
   gap: 10px;
@@ -23,7 +24,7 @@
   margin: 16px 0;
 }
 
-/* The cards spring in and their numbers count up with GSAP (js/motion.js, Part 21a). */
+/* The cards spring in and their numbers count up with GSAP (js/motion.js). */
 .stat-card {
   background: var(--color-bg);
   border: 2px solid var(--color-navy);
@@ -47,8 +48,8 @@
   color: var(--color-text); /* green text on light blue was too faint (2:1) */
 }
 
-/* "Build it" (Part 55, Habiba: less crowded): one column. The goal, the boxes,
-   the live total, then "See an example" (it opens the worked example in place). */
+/* "Build it": one column. The goal, the boxes, the live total, then "See an example"
+   (it opens the worked example in place). */
 .build-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* left: the task; right: the example once opened */
@@ -200,7 +201,7 @@
   margin: 12px 0;
 }
 
-/* 8 Nov 2026: the goal stands out; each box has its "Friend N" label above it. */
+/* The goal stands out; each box has its "Friend N" label above it. */
 .build-goal {
   display: inline-block;
   margin: 6px 0;
@@ -279,7 +280,7 @@
   flex-basis: 100%;
 }
 
-/* Reading minutes: the numbers of Class A and Class B, one row each (Part 17b). */
+/* Reading minutes: the numbers of Class A and Class B, one row each. */
 .stats-class-title {
   font-size: 18px;
   margin: 12px 0 0;
@@ -291,7 +292,7 @@
   align-items: flex-start;
 }
 
-/* "Sort the cards" (js/card-sort.js, Part 21c). */
+/* "Sort the cards" (js/card-sort.js). */
 .sort-row {
   list-style: none;
   display: flex;
@@ -356,10 +357,8 @@
   font-size: 18px;
 }
 
-/* Round 4: the reminder of each class's data next to "Which spreads out more?"
-   (js/rooms/number-lab.js rangeReminderHTML). Same colours and badges as the
-   two classes in Data Hub. The ruler shows where the answers go, from lowest
-   to highest, on one shared scale: a long bar = a big spread. */
+/* Each class's data next to "Which spreads out more?" (js/rooms/number-lab.js rangeReminderHTML),
+   on one shared ruler from lowest to highest: a long bar = a big spread. */
 .range-reminder {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
@@ -417,8 +416,7 @@
   font-weight: 700;
 }
 
-/* Part 50: the Plan prediction, shown above the estimate (or, for games, the
-   prediction that gets checked). Plan's yellow, so it reads as "from before". */
+/* The Plan prediction, shown above the estimate. Plan's yellow, so it reads as "from before". */
 .plan-reminder {
   display: inline-block;
   margin: 0 0 var(--space-1);
@@ -430,9 +428,8 @@
   color: var(--color-navy);
 }
 
-/* ---------- Part 56: find the centre yourself (js/card-sort.js pickCentre) ----------
-   Once sorted, each card is one big tap target (the arrows go); a wrong tap
-   shows each card's place (1, 2, 3...) under it, so the child can count. */
+/* ---------- Find the centre yourself (js/card-sort.js pickCentre) ----------
+   Once sorted, each card is one big tap target; a wrong tap shows each card's place under it. */
 .sort-card.pickable {
   position: relative;
   cursor: pointer;

@@ -1,5 +1,4 @@
-/* Data Hub (3-zone layout, docs/design/ui-ux-guide.md). The card itself is
-   in task-card.css; here: the seats, the tally and the progress bar.
+/* Data Hub: the seats, the tally and the progress bar (the card itself is in task-card.css).
    Only transform and opacity move. */
 
 /* Seats and tally side by side; on a tablet the tally goes underneath, with
@@ -27,7 +26,7 @@
   background: #F4FAFF;
 }
 
-/* Part 59a: each seat is a small classmate (js/characters.js seatKidSVG). */
+/* Each seat is a small classmate (js/characters.js seatKidSVG). */
 .seat {
   position: relative;
   max-width: 56px;
@@ -174,9 +173,8 @@
   text-align: center;
 }
 
-/* Phones: the 5 game names under the tally are short labels (14 to 16px allowed,
-   decided 3 Nov 2026). Each column is at least as wide as its own name (a long
-   name takes room from a short one like "Tag"), so no word breaks or overlaps. */
+/* Phones: the 5 game names under the tally are short labels (14 to 16px). Each column is at
+   least as wide as its own name, so no word breaks or overlaps. */
 @media (max-width: 560px) {
   .tally {
     gap: 4px;
@@ -196,9 +194,8 @@
   }
 }
 
-/* Compare (Round 4, Habiba 6 Nov 2026: "separate them clearly"): each class in
-   its own box with its own soft colour and a name badge, with a clear gap
-   between them, so the two tallies never read as one chart. */
+/* Compare: each class in its own box with its own soft colour and a name badge, with a clear
+   gap, so the two tallies never read as one chart. */
 .compare-panels {
   gap: var(--space-4);
 }
@@ -221,8 +218,7 @@
   border-radius: 999px;
 }
 
-/* 10 Nov 2026: in "Compare the classes" the bars grow one after another, a
-   little slower, so the two classes build up side by side. */
+/* In "Compare the classes" the bars grow one after another, so the two classes build up side by side. */
 .compare-panels .tally-bar,
 .compare-panels .tally-count {
   transition-duration: 0.9s;
