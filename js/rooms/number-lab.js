@@ -365,8 +365,7 @@ const TASK_HTML = {
 
   build: (n, { values }) => `
     <section class="task" data-task="${n}" hidden>
-      <!-- Part 55 (Habiba, 8 Nov 2026: "confusing and crowded"): ONE goal
-           sentence, the boxes, a live total, and the example behind a button. -->
+      <!-- One goal sentence, the boxes, a live total, and the example behind a button. -->
       <div class="build-layout">
         <div class="build-main">
           <p class="build-goal">${iconLineHTML(fillTemplate(content.build, { target: buildTarget(values) }))}</p>
@@ -377,7 +376,7 @@ const TASK_HTML = {
           <button class="btn btn-secondary build-example-btn" id="build-example-btn" type="button" aria-expanded="false" aria-controls="build-example-box">See an example</button>
           <div class="hint-list-slot" id="build-hint-slot"></div>
         </div>
-        <!-- Opened, the example sits on the right (Habiba, 8 Nov 2026); below on narrow screens. -->
+        <!-- Opened, the example sits on the right; below on narrow screens. -->
         <div class="build-example-box" id="build-example-box" hidden>${buildExampleHTML(buildExample(buildTarget(values)), buildTarget(values))}</div>
       </div>
       <p class="feedback" id="build-feedback" hidden></p>
@@ -411,7 +410,7 @@ const TASK_HTML = {
       ${content.realLife.medianQuestion ? `
         <div id="median-question" hidden>
           <p><strong>2.</strong> ${content.realLife.medianQuestion}</p>
-          <!-- Part 56 (Habiba): the child sorts the cards, then taps the centre -->
+          <!-- The child sorts the cards, then taps the centre -->
           <div class="sort-box" id="median-sort"></div>
           <p class="feedback" id="median-feedback" hidden></p>
         </div>` : ''}

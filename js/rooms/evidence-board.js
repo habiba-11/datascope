@@ -111,7 +111,7 @@ async function init() {
 
             <section class="task" data-task="2" hidden>
               ${wordsNote ? wordsNoteHTML(wordsNote) : ''}
-              <!-- Part 73 (Habiba): say that more than one proof may be picked. -->
+              <!-- Say that more than one proof may be picked. -->
               <p class="pick-note">${iconLineHTML(evidenceChips.length > 1
     ? ':tap: Tap one or more. You can pick as many as you like.'
     : ':tap: Tap it to use it as your proof.')}</p>

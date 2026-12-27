@@ -138,7 +138,7 @@ async function init() {
                 ${RUN_SIZES.map((n) => `<button class="size-dial" data-value="${n}" type="button">${n}<small>times</small></button>`).join('')}
               </div>
               <p class="size-caption" id="size-caption"></p>
-              <!-- The run button sits under the device (Habiba, 4 Nov 2026), not in the bottom bar. -->
+              <!-- The run button sits under the device, not in the bottom bar. -->
               <button class="btn btn-main run-btn" id="run-btn" type="button"></button>
             </div>
             <div>
