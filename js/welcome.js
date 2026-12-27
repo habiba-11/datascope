@@ -8,6 +8,8 @@ import {
 import { pipSVG } from './pip.js';
 import { LOGO_SVG } from './icons.js';
 import { openStory } from './story.js';
+import { loadVoiceFiles } from './voice-files.js';
+import { storyVoiceLines } from './helpers/story.js';
 import { mountSky } from './ambient.js';
 import { mountScene } from './scenes/index.js';
 import { fillIcons, setIconText } from './icon-text.js';
@@ -37,6 +39,9 @@ const mainButton = document.getElementById('code-main');
 // first time in this browser, then from "Watch the story again" under the
 // green button. When it ends, the child types their code.
 const storyWords = fetch('data/content/story.json').then((r) => r.json());
+// 27 Dec 2026: the story's voice files start loading now, first lines first,
+// so they are there when a line is said.
+storyWords.then(({ scenes }) => loadVoiceFiles(storyVoiceLines(scenes).map(({ id }) => id)));
 const seeHow = document.getElementById('see-how');
 seeHow.addEventListener('click', async () => openStory(await storyWords, seeHow));
 

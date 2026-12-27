@@ -93,6 +93,30 @@ export function lineParts(text) {
   return text.split(PART_GAP);
 }
 
+// The voice files of line `l` of a scene (Part 65): one per part, "ask-1-0".
+// 27 Dec 2026 (Habiba: "it must always read it out loud"): every speaker has
+// files now, the class too, and a "lead" ("Hmm...") has its own: "ask-1-lead".
+export function lineVoiceIds(scene, l) {
+  const { text, say = text, lead } = scene.lines[l];
+  return {
+    lead: lead ? [`${scene.id}-${l}-lead`] : [],
+    words: lineParts(say).map((_, p) => `${scene.id}-${l}-${p}`),
+  };
+}
+
+// Every voice file of the story, in the order they are heard:
+// { id, who, text, part } (part: the number of the part, or 'lead').
+export function storyVoiceLines(scenes) {
+  return scenes.flatMap((scene) => scene.lines.flatMap((line, l) => {
+    const { lead, words } = lineVoiceIds(scene, l);
+    const texts = lineParts(line.say || line.text);
+    return [
+      ...lead.map((id) => ({ id, who: line.who, text: line.lead, part: 'lead' })),
+      ...words.map((id, p) => ({ id, who: line.who, text: texts[p], part: p })),
+    ];
+  }));
+}
+
 // With read-aloud off, the parts come one after the other (seconds).
 export const QUIET_PART_SECONDS = 0.9;
 

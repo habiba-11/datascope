@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { KokoroTTS } from 'kokoro-js';
 import { Tensor } from '@huggingface/transformers'; // comes with kokoro-js
 import { Mp3Encoder } from '@breezystack/lamejs';
-import { lineParts } from '../js/helpers/story.js';
+import { storyVoiceLines } from '../js/helpers/story.js';
 
 const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('assets/voice/', ROOT);
@@ -30,9 +30,16 @@ const RATE = 24000; // Kokoro's samples per second
 // the voices (80% Puck, 20% Heart, Sara's voice, for a livelier tune), and
 // `bySentence` makes each sentence on its own, so a question sounds like one.
 // (A speech recogniser, Whisper, wrote down what it heard in Sara's files.)
+// 27 Dec 2026 (Habiba: "it must always read it out loud"): the class has files
+// too, a little higher (younger), and each classmate who answers has their own
+// voice (`byId`). The "Hooray!" and "Hmm..." leads have files as well.
 const CAST = {
   sara: { voice: 'af_heart', speed: 0.95, pitch: 1.05, loud: 0.15 },
   pip: { voice: 'am_puck', mix: { am_puck: 0.8, af_heart: 0.2 }, bySentence: true, speed: 0.93, pitch: 1, loud: 0.2 },
+  kids: {
+    voice: 'af_bella', speed: 1, pitch: 1.2, loud: 0.17,
+    byId: { 'collect-1-0': 'af_nova', 'collect-1-1': 'am_eric', 'collect-1-2': 'af_sky', 'collect-1-3': 'am_michael' },
+  },
 };
 const SENTENCE_GAP = 0.45; // seconds of quiet between two sentences (bySentence)
 // Who to make now: the names after the command, or everyone in the cast.
@@ -129,20 +136,16 @@ const { scenes } = JSON.parse(readFileSync(new URL('data/content/story.json', RO
 const files = {};
 const before = JSON.parse(readFileSync(new URL('voice.json', OUT), 'utf8')).files;
 let bytes = 0;
-for (const scene of scenes) {
-  for (const [l, line] of scene.lines.entries()) {
-    if (!CAST[line.who]) continue;
-    const parts = lineParts(line.say || line.text);
-    for (const [p, text] of parts.entries()) {
-      const id = `${scene.id}-${l}-${p}`;
-      if (!ONLY.includes(line.who) && before[id] === text) { files[id] = text; continue; } // kept as it is
-      const data = mp3(level(await speak(text, CAST[line.who]), CAST[line.who].loud));
-      writeFileSync(new URL(`${id}.mp3`, OUT), data);
-      files[id] = text;
-      bytes += data.length;
-      console.log(id, text);
-    }
-  }
+// Every file of the story, in the order heard (js/helpers/story.js).
+for (const { id, who, text } of storyVoiceLines(scenes)) {
+  if (!CAST[who]) continue;
+  if (!ONLY.includes(who) && before[id] === text) { files[id] = text; continue; } // kept as it is
+  const cast = { ...CAST[who], voice: CAST[who].byId?.[id] || CAST[who].voice };
+  const data = mp3(level(await speak(text, cast), cast.loud));
+  writeFileSync(new URL(`${id}.mp3`, OUT), data);
+  files[id] = text;
+  bytes += data.length;
+  console.log(id, text);
 }
 writeFileSync(new URL('voice.json', OUT), `${JSON.stringify({ _about: 'Made by dev/make-voice.mjs (Kokoro-82M, Apache 2.0). id = scene-line-part.', files }, null, 2)}\n`);
 console.log(`${Object.keys(files).length} files, ${Math.round(bytes / 1024)} KB`);

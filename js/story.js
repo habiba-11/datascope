@@ -19,7 +19,7 @@ import {
 } from './storage/save.js';
 import {
   nextPosition, previousPosition, skipPosition, nextLabel, trailStates, stageScale, STORY_EFFECTS,
-  lineParts, PART_GAP, QUIET_PART_SECONDS,
+  lineParts, PART_GAP, QUIET_PART_SECONDS, lineVoiceIds, storyVoiceLines,
 } from './helpers/story.js';
 import { speak, stopSpeaking } from './voice.js';
 import { loadVoiceFiles } from './voice-files.js';
@@ -46,15 +46,9 @@ export function openStory(words, returnTo) {
   const { scenes, buttons, speakers, start } = words;
   let position = { scene: 0, line: 0 };
   let shownScene = -1;
-  // The voice files of a line, one per part (Part 65): "ask-1-0"... Sara has them
-  // (Part 66), and Pip too (13 Dec 2026, Habiba: his browser voice changed from
-  // device to device). The class keeps the browser's voice.
-  const voiceIds = (s, l) => {
-    const { who, text, say = text } = scenes[s].lines[l];
-    if (who !== 'sara' && who !== 'pip') return [];
-    return lineParts(say).map((_, p) => `${scenes[s].id}-${l}-${p}`);
-  };
-  loadVoiceFiles(scenes.flatMap((scene, s) => scene.lines.flatMap((_, l) => voiceIds(s, l))));
+  // The voice files of every line (Part 65; 27 Dec 2026: the class and the
+  // leads too), in the order they are heard. (The start page started them already.)
+  loadVoiceFiles(storyVoiceLines(scenes).map(({ id }) => id));
 
   const dialog = document.createElement('dialog');
   dialog.className = 'story';
@@ -215,8 +209,9 @@ export function openStory(words, returnTo) {
     const onStart = () => duckMusic(true);
     // The mouth moves only while the voice is heard (Part 68).
     const onMouth = (open) => dialog.classList.toggle(`st-talking-${line.who}`, open);
+    const ids = lineVoiceIds(scenes[position.scene], position.line);
     const sayWords = () => speak(line.who, lineParts(line.say || line.text), {
-      files: voiceIds(position.scene, position.line),
+      files: ids.words,
       style: line.style,
       onMouth,
       onPart: showPart,
@@ -228,8 +223,8 @@ export function openStory(words, returnTo) {
         playAfter(line);
       },
     });
-    // A "lead" ("Hmm...") is an expression: the browser's voice says it first (Part 66).
-    if (line.lead) speak(line.who, line.lead, { style: line.leadStyle, cutTail: Boolean(line.leadStyle), onStart, onMouth, onPart: showPart, onEnd: sayWords });
+    // A "lead" ("Hmm...") is said first, from its own file (27 Dec 2026; before: the browser's voice).
+    if (line.lead) speak(line.who, line.lead, { files: ids.lead, style: line.leadStyle, cutTail: Boolean(line.leadStyle), onStart, onMouth, onPart: showPart, onEnd: sayWords });
     else sayWords();
   }
   // "Hear this again" works even with read-aloud off: the child asked for it.

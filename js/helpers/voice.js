@@ -40,7 +40,9 @@ export const CANCEL_WAIT = 60;
 
 // Part 65: how long to wait for a line's own files before the browser's voice
 // speaks (ms), and the pause between the parts of a line (seconds).
-export const FILES_WAIT = 1500;
+// 27 Dec 2026: 4000 (was 1500; one file took 2 s on the live site). A file
+// that is there plays at once; the wait matters only on slow internet.
+export const FILES_WAIT = 4000;
 export const PART_PAUSE = 0.35;
 
 // Known voice names on Windows, Mac, iPad, Chromebook and in Chrome (6 Nov 2026:

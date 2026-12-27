@@ -35,7 +35,7 @@ and the before/after screenshots were removed on 12 Nov 2026, see section 8).
 | Job | How |
 |---|---|
 | Run it locally | VS Code, **Live Server** on `index.html` (ES modules don't work from `file://`) |
-| Run the tests | `npm test` (Node's built-in runner, about 451 tests) |
+| Run the tests | `npm test` (Node's built-in runner, about 452 tests) |
 | After adding, removing or renaming a JS file or an import | `npm run preload` (updates each page's list of scripts to fetch at once; `npm test` fails until you do) |
 | Before every push | `npm run deploy-check`: runs the tests, checks every file the site asks for exists with the right spelling, no secret key, database switch |
 | Put a change online | `git add .` → `git commit -m "..."` → `git push`. The site updates in 1 to 2 minutes (Ctrl + Shift + R if the browser shows the old one) |
@@ -190,7 +190,7 @@ bugs" rule:** deliberate changes based on the pilot children's feedback.
 - **Evidence Board speed (re-measured in the scan, 10 Nov 2026):** busy only in its first seconds, while its icons move (and when Pip's idle help wakes the hint icon at 10 s); once they rest it runs at 60 fps with the CPU 4x slower. As designed (Part 57).
 - **Part 59:** On 10 Nov 2026 Claude's checks sent a few rows under TEST-01 and OWL-07 to the database
   (removed by the section 4 clean-up; the check tools now block the database).
-- Read-aloud voices differ per device. Chrome on Windows offline had only Microsoft George, Hazel and Susan; Google voices need the internet; a Chromebook may have others. Listen on the school laptops; if the voices sound robotic, record the lines as small audio files (Part 44 option).
+- Read-aloud: since Part 86 every story line (Pip, Sara, the class, "Hmm...", "Hooray!") has its own voice file; the browser's voice is only the backup when a file cannot be loaded in 4 s. Listen on the school laptops with the school Wi-Fi.
 - The page fade between rooms sometimes logs "Transition was aborted" in the
   console. Children don't see it.
 - Graph Lab bar colours repeat after 5 values (the labels carry the meaning).
@@ -429,6 +429,11 @@ Parts 42 to 51. Claude commits each part; nothing is pushed until Habiba says "p
 **Part 85 (21 Dec 2026, Habiba; pushed by 21 Dec 2026):** after "Delete this child" on every row, 4 wardrobe entries were still in the database (CAMEL-1282, ZEBRA-1510, TIGER-3508): codes that only opened Pip's Wardrobe have no question, so no row, so no Delete button. Now the Children list ends with a **"No question yet"** row per such code, with a two-tap **Delete** (`codesWithoutQuestion` in metrics.js, tested). Not on the Class tab or in thesis-metrics.csv (not investigations); hidden when a scenario filter is chosen.
 
 **Status (21 Dec 2026, end of session):** everything up to Part 85 is pushed and live (last commit `f9fe575` before these notes). The `teacher_tags` table is dropped in Supabase. 451 tests pass. Open for the pilot: run the section 4 clean-up (it now includes Habiba's test codes EMU-3966, PUMA-1683, CAMEL-1282, ZEBRA-1510, TIGER-3508); codes tested before Part 82 keep an empty Ask time and may have an extra empty row.
+
+**Part 86 (27 Dec 2026, Habiba: "sometimes the voice doesn't read the character's sentence, it must always read it"; not pushed yet):**
+- **Cause:** a line waited only 1.5 s for its voice file (one took 2.0 s on the live site, all 26 loaded at once), then used the browser's voice, which in Chrome is often an internet voice that sometimes does not start (2.5 s per try): a child who pressed Next meanwhile heard nothing. The class and the leads only had the browser's voice.
+- **Fix:** the class's lines and both leads have voice files too (7 new, 48 KB, 33 in all; Kokoro: the 4 answering classmates af_nova, am_eric, af_sky, am_michael, the cheer af_bella, pitch 1.2). One list of all files, `storyVoiceLines` in js/helpers/story.js (story, maker script and test use it). The start page starts loading them (welcome.js), in story order, 3 at a time, a failed file is tried again (voice-files.js); a line waits up to 4 s for its file (`FILES_WAIT`); the sound player gets 1 s to start, else the browser's voice.
+- **Checked:** Chrome, 1366x768, every file served 1 s late: all 27 lines played their own file, the browser's voice was never used, no page errors. 452 tests pass. Habiba still has to listen to the new class voices.
 
 **Round 5 plan (Habiba, 11 Nov 2026):** 60a Evidence Board question + per-line hints; 60b start page (bigger "Dress Pip" without icon, the flash after Exit); 60c look (readable logo, step bar centred over the card, a settings (gear) menu replaces the bottom strip); 60d codes (**only a "Make me a code" button makes new codes**, a small "I already have a code" to type one again; remember the last code; "I'm finished" clears the device after a big warning; the same code later = a fresh trail, work joins the same code online, no database change); 60e Back keeps answers and the last phase in every room. **Note for the thesis:** with child-made codes the teacher only knows who is who if the child writes the code down and tells the teacher.
 
