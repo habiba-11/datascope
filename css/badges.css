@@ -427,7 +427,6 @@
 @keyframes bp-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @keyframes bp-bump { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-6deg); } 100% { transform: none; } }
 @keyframes bp-count { 0% { transform: scale(1); } 50% { transform: scale(1.6); } 100% { transform: none; } }
-@keyframes bp-slot { 0% { transform: scale(0.2) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 /* ---------- Reduced motion: the same information, no movement ----------
    base.css already switches every animation off. Here the badge shows its

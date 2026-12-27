@@ -13,7 +13,7 @@ import { setupActionBar } from '../action-bar.js';
 import { wireChoiceCards } from '../choices.js';
 import { setIconLine, iconLineHTML, iconHTML } from '../icon-text.js';
 import {
-  deviceHTML, tokenHTML, dieFaceHTML, playDevice, resetDevice, isSpinner, deviceKind, SPINNER_COLOURS,
+  deviceHTML, tokenHTML, dieFaceHTML, playDevice, resetDevice, isSpinner, deviceKind,
 } from '../chance-devices.js';
 
 // Part 71 (20 Dec 2026, UI/UX experts): the die is flat in this room (one face

@@ -1,6 +1,6 @@
 import { mountShell, exploreCardTabsHTML } from '../app.js';
 import { generateClassData } from '../helpers/generator.js';
-import { mean, median, mode, formatMean, compareValues } from '../helpers/stats.js';
+import { mean, median, mode, formatMean } from '../helpers/stats.js';
 import { loadRecipe, loadPartnerRecipe, loadContent } from '../helpers/scenarios.js';
 import {
   numberLabKind, TASKS_BY_KIND, fillTemplate, buildTarget, buildExample, isAllSame, miaSays, choicesFor, revealMessage, classStats,
@@ -21,7 +21,7 @@ import { mountCardSort } from '../card-sort.js';
 import { taskCardHTML, pipLineHTML, miniStepperHTML, wordsNoteHTML } from '../task-card.js';
 import { setupActionBar } from '../action-bar.js';
 import { pipSay } from '../pip.js';
-import { iconHTML, iconLineHTML, setIconLine, setIconText, withoutIcons } from '../icon-text.js';
+import { iconHTML, iconLineHTML, setIconLine, withoutIcons } from '../icon-text.js';
 
 // The 3-zone layout (UI guide): the Explore rooms are tabs on the card, the
 // tasks are a mini stepper, and the ONE primary button in the action bar says
@@ -245,7 +245,6 @@ const show = (feedback, text) => {
   feedback.hidden = false;
 };
 
-const inOrder = (list) => [...list].sort(compareValues).join(', ');
 const timesIn = (list, value) => list.filter((v) => v === value).length;
 
 // A multiple-choice question the child can retry: a wrong answer shows a

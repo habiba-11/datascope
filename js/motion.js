@@ -67,11 +67,6 @@ export function stagger(elements, { each = 0.08, from = { y: 16, scale: 0.85 }, 
   });
 }
 
-// One element pops in.
-export function pop(element) {
-  stagger(element ? [element] : []);
-}
-
 // A number counts up from 0 to `to` (e.g. the mean 8.4). With reduced motion,
 // or without GSAP, the final number is simply shown.
 export function countUp(element, to, decimals = 0) {

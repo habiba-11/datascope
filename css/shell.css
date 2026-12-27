@@ -141,8 +141,7 @@
 
 /* Part 60d: "I'm finished" (Settings menu, My journey): white with a coral
    border, so it does not look like the main button. */
-.finish-btn,
-.j-finish {
+.finish-btn {
   background: var(--color-card-bg);
   border-color: var(--color-ask);
   color: var(--color-navy);

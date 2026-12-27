@@ -33,8 +33,6 @@
 
   --color-btn-main-bg: #217A3B; /* white text on it passes contrast (5.37:1) */
   --color-btn-main-text: #FFFFFF;
-  --color-btn-run-bg: #FFC531;
-  --color-btn-run-text: #17324D;
 
   /* fonts */
   --font-heading: 'Baloo 2', sans-serif;
@@ -71,7 +69,6 @@
      values for GSAP, in its MOTION list. */
   --duration-fast: 0.25s;
   --duration-medium: 0.45s;
-  --duration-slow: 0.8s;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots a little: bouncy */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --stagger: 90ms; /* the gap between items that enter one after another */
