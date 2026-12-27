@@ -22,7 +22,7 @@
       "chip": "Step 1: Ask",
       "lines": [
         { "who": "pip", "text": "Hi! I am Pip the owl. Watch Sara solve a mystery, then it will be YOUR turn!" },
-        { "who": "sara", "text": "Hmm... do my classmates sleep enough?", "lead": "Hmm...", "say": "Do my classmates sleep enough?" },
+        { "who": "sara", "text": "Hmm... do my classmates sleep enough?", "lead": "Hmmmm...", "say": "Do my classmates sleep enough?" },
         { "who": "pip", "text": "Every investigation starts with a QUESTION. That is the Ask step!" }
       ]
     },
@@ -86,7 +86,7 @@
       "lines": [
         { "who": "sara", "text": "I think most kids sleep 8 to 9 hours. My proof: the centre number is 9." },
         { "who": "sara", "text": "I am quite sure. I say: LIKELY!" },
-        { "who": "kids", "text": "Hooray! Great thinking, Sara!", "lead": "Hooray!", "leadStyle": "hooray", "say": "Great thinking, Sara!", "style": "excited" }
+        { "who": "kids", "text": "Yaaay! Hooray! Great thinking, Sara!", "lead": "Yaaay! Hooray!", "leadStyle": "hooray", "say": "Great thinking, Sara!", "style": "excited" }
       ]
     },
     {

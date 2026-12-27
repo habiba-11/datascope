@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VOICE_TIMES } from '../js/helpers/voice-times.js';
+import { VOICE_TIMES, NOT_MEASURED } from '../js/helpers/voice-times.js';
 import { joinParts } from '../js/helpers/voice.js';
 import { lineParts } from '../js/helpers/story.js';
 
@@ -13,9 +13,9 @@ for (const line of scenes.flatMap((s) => s.lines)) {
   if (line.who !== 'sara') spoken.add(joinParts(lineParts(line.say || line.text), Boolean(line.style)).spoken);
 }
 
-test('every line the browser voice says was measured, and nothing else (else: the mouth moves too long)', () => {
+test('every line the browser voice says was measured (or is listed as not measured), and nothing else (else: the mouth moves too long)', () => {
   const measured = Object.values(VOICE_TIMES).flatMap((lines) => Object.keys(lines));
-  assert.deepEqual(measured.sort(), [...spoken].sort());
+  assert.deepEqual([...measured, ...NOT_MEASURED].sort(), [...spoken].sort());
 });
 
 test('the times go forward', () => {

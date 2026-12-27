@@ -2,7 +2,7 @@
   "_about": "Made by dev/make-voice.mjs (Kokoro-82M, Apache 2.0). id = scene-line-part.",
   "files": {
     "ask-0-0": "Hi! I am Pip the owl. Watch Sara solve a mystery, then it will be YOUR turn!",
-    "ask-1-lead": "Hmm...",
+    "ask-1-lead": "Hmmmm...",
     "ask-1-0": "Do my classmates sleep enough?",
     "ask-2-0": "Every investigation starts with a QUESTION. That is the Ask step!",
     "plan-0-0": "I think they sleep about 8 hours.",
