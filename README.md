@@ -172,7 +172,7 @@ rule (3 to 10 characters, with at least one letter and one digit) is checked by 
 - **Test data, before a study:** run this in the SQL Editor:
   ```sql
   delete from public.log_entries where code like 'TEST-%' or code like 'OWL-%';
-  delete from public.log_entries where code in ('EMU-3966', 'PUMA-1683', 'CAMEL-1282', 'ZEBRA-1510', 'TIGER-3508');
+  delete from public.log_entries where code in ('EMU-3966', 'PUMA-1683', 'CAMEL-1282', 'ZEBRA-1510', 'TIGER-3508', 'HIPPO-5561', 'SWAN-9398');
   ```
   Then check that Children in the teacher dashboard is empty.
 - **After the study:** delete the Supabase project (Project Settings → General).
