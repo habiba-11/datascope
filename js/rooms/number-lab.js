@@ -1,3 +1,4 @@
+// Number Lab (Explore): estimate first, then mean, median, mode and range, then the meaning tasks.
 import { mountShell, exploreCardTabsHTML } from '../app.js';
 import { generateClassData } from '../helpers/generator.js';
 import { mean, median, mode, formatMean } from '../helpers/stats.js';
@@ -23,9 +24,8 @@ import { setupActionBar } from '../action-bar.js';
 import { pipSay } from '../pip.js';
 import { iconHTML, iconLineHTML, setIconLine, withoutIcons } from '../icon-text.js';
 
-// The 3-zone layout (UI guide): the Explore rooms are tabs on the card, the
-// tasks are a mini stepper, and the ONE primary button in the action bar says
-// what happens next (it replaces each task's own button and "Next").
+// The Explore rooms are tabs on the card, the tasks are a mini stepper, and the ONE primary
+// button in the action bar says what happens next.
 const STEP_LABELS = {
   predict: 'Guess', build: 'Build it', mistake: "Mia's mistake", realLife: 'Real life',
   whyNoMean: 'Mean of games?', compareRange: 'Spread',
@@ -54,28 +54,25 @@ let showStats = () => {};
 let showRevision = () => {};
 let openChange = () => {};
 let reasonHint = null; // suggested answers for "I changed my guess because..."
-let buildHint = null; // Build it: "write the mean 5 times", then fill it in (Habiba, 6 Nov 2026)
+let buildHint = null; // Build it: "write the mean 5 times", then fill it in
 
-// Number Lab follows the scenario the child picked (Part 17b). The task list
-// depends on the kind of data: see TASKS_BY_KIND in helpers/number-tasks.js.
+// Number Lab follows the scenario the child picked. The task list depends on the kind of data
+// (TASKS_BY_KIND in helpers/number-tasks.js).
 let kind = 'number';
 let tasks = [];
 const taskComplete = {};
 let currentTask = 1;
 let recipe = null;
 let content = null; // this scenario's numberLab words (data/content/<scenario>.json)
-// What the child did, for the feedback card at the end (Part 16).
+// What the child did, for the feedback card at the end.
 const numberFacts = { guess: null, changedWithReason: false, teaches: '' };
-// Part 50 (Habiba chose A, 7 Nov 2026): the Plan PREDICTION and the Number Lab
-// ESTIMATE are two different things. `word`: what this room calls the guess.
-// `planGuess`: the child's Plan prediction (or null). `fromPlan`: games check
-// that prediction against the mode instead of asking the same question again.
+// The Plan PREDICTION and the Number Lab ESTIMATE are two things. `word`: what this room calls the guess.
+// `planGuess`: the Plan prediction or null; `fromPlan`: games check that prediction against the mode.
 let word = 'estimate';
 let planGuess = null;
 let fromPlan = false;
 
-// Part 60e (Habiba, 11 Nov 2026): the room remembers where the child was and
-// what they did, so coming back opens the same task with the answers there.
+// The room remembers where the child was and what they did, so coming back opens the same task.
 // `memory` is what is saved (see remember()); restoring logs nothing.
 let restoring = true;
 const memory = {
@@ -100,10 +97,9 @@ async function init() {
   fromPlan = kind === 'category' && planGuess !== null;
   STEP_LABELS.predict = kind === 'category' ? 'Prediction' : 'Estimate';
   TASK_TITLES.predict = kind === 'category' ? ':crystal-ball: Your prediction' : ':ruler: Your estimate';
-  // Part 51: the games scenario never talks about numbers.
+  // The games scenario never talks about numbers.
   if (kind === 'category') TASK_PIP.realLife = 'Data is everywhere in real life!';
-  // Scan, 10 Nov 2026: games with no Plan prediction (e.g. a cleared device)
-  // had the number words "Estimate ... statistics" here, against Part 51.
+  // Games with no Plan prediction (e.g. a cleared device) still use no number words.
   if (fromPlan) TASK_PIP.predict = 'Was your prediction right? Let us check!';
   else TASK_PIP.predict = kind === 'category' ? 'Predict first, then check the mode!' : 'Estimate first, then check the statistics!';
 
@@ -137,8 +133,7 @@ async function init() {
   if (predictRow) ['input', 'click'].forEach((type) => predictRow.addEventListener(type, remember));
   showTask(saved ? saved.task : 1);
 
-  // The maths recap (Part 18): a button, and the first time it opens by
-  // itself, right after the Number Lab intro is closed.
+  // The maths recap: a button, and the first time it opens by itself after the room's intro.
   addRecapButton(kind, 'number-lab');
   whenIntroClosed().then(() => autoOpenRecap(kind));
 }
@@ -170,9 +165,8 @@ function showTask(n) {
 function refreshPrimary() {
   const n = currentTask;
   const task = tasks[n - 1];
-  // 16 Nov 2026 (Habiba): a child who kept their guess may still change it,
-  // so while they write the new one the button saves it (even though the task
-  // was already complete).
+  // A child who kept their guess may still change it: while they write the new one,
+  // the button saves it (even though the task was already complete).
   if (task === 'predict' && stage.predict === 'changing') {
     bar.setPrimary({ label: `Save my new ${word}`, onClick: saveRevision });
     return;
@@ -239,7 +233,7 @@ function choiceButtons(values) {
   return values.map((v) => `<button class="btn choice-btn" data-answer="${v}" type="button">${v}</button>`).join('');
 }
 
-// Our texts may name icons as :name: (Part 54e).
+// Our texts may name icons as :name:.
 const show = (feedback, text) => {
   setIconLine(feedback, text);
   feedback.hidden = false;
@@ -247,19 +241,14 @@ const show = (feedback, text) => {
 
 const timesIn = (list, value) => list.filter((v) => v === value).length;
 
-// A multiple-choice question the child can retry: a wrong answer shows a
-// kind hint, the right answer shows the explanation and calls onCorrect().
-// 13 Dec 2026 (Habiba): the picked answer turns green if it is right, red if
-// it is wrong (css/tasks.css .is-right / .is-wrong); no extra ✓, and the
-// feedback has no pictures. The words "Yes!" / "Not quite" say it too.
-// `task` names it in the reasoning log (correct / after-hint / incorrect).
+// A multiple-choice question the child can retry: the picked answer turns green if right, red if wrong,
+// and the words say it too. `task` names it in the reasoning log (correct / after-hint / incorrect).
 function wireRetryChoices(container, feedback, { task, isCorrect, correctText, hintText, onCorrect }) {
   const buttons = container.querySelectorAll('.choice-btn');
   const tracker = trackMeaningTask('number-lab', task, { scenarioId: recipe.id });
   let solved = false;
 
-  // The right answer: marked, explained, and the task goes on. A restore
-  // (Part 60e) shows it again without logging or cheering.
+  // The right answer: marked, explained, and the task goes on. A restore shows it without logging or cheering.
   function markSolved(btn, { quiet = false } = {}) {
     solved = true;
     buttons.forEach((b) => {
@@ -317,9 +306,8 @@ function statsHTML(stats) {
   return grid(stats.mean, stats.median, stats.mode, stats.range);
 }
 
-// The worked example beside "Build it" (made clearer 4 Nov 2026): 3 numbered
-// steps, each with its sum written out. The two numbers that changed say
-// "−1" and "+1" (words as well as a colour), and the check shows the mean.
+// The worked example beside "Build it": 3 numbered steps, each with its sum written out.
+// The two numbers that changed say "−1" and "+1", and the check shows the mean.
 function buildExampleHTML(example, target) {
   const chips = (numbers, start) => numbers.map((number, i) => {
     let tag = '';
@@ -449,11 +437,8 @@ const TASK_HTML = {
     </section>`,
 };
 
-// Round 4 (Habiba, 6 Nov 2026): a reminder of each class's data next to "Which
-// spreads out more?": lowest, highest, mean, the range worked out, and a little
-// ruler on one shared scale (0 to the biggest answer), so the spread can be SEEN.
-// The same colours and badges as the two classes in Data Hub. Numbers only, from
-// stats.js (no child text), so this HTML is safe.
+// A reminder of each class's data beside "Which spreads out more?": lowest, highest, mean, range and a
+// little ruler on one shared scale. Numbers only, from stats.js (no child text), so this HTML is safe.
 function rangeReminderHTML({ values, valuesB }) {
   const unit = recipe.unit || '';
   const classes = [
@@ -490,8 +475,7 @@ const TASK_SETUP = {
     wireChoiceGroup('new-guess');
     const feedback = document.getElementById('predict-feedback');
 
-    // The numbers and what they say about the guess (Part 60e: a restore shows
-    // them again without the drum roll).
+    // The numbers and what they say about the guess (a restore shows them without the drum roll).
     showStats = (guess, { quiet = false } = {}) => {
       const box = document.getElementById('stats-box');
       box.innerHTML = statsHTML(stats);
@@ -524,8 +508,7 @@ const TASK_SETUP = {
       }
       showStats(guess);
 
-      // Part 50: new fields only. planGuess: the Plan prediction beside the
-      // estimate; fromPlan: games checked the Plan prediction (no second guess).
+      // planGuess: the Plan prediction beside the estimate; fromPlan: games checked the Plan prediction.
       const logged = { about: recipe.question, scenarioId: recipe.id, guess, planGuess, fromPlan };
       if (kind === 'category') logged.mode = stats.mode;
       else Object.assign(logged, { mean: numberFacts.mean, median: stats.median });
@@ -545,8 +528,8 @@ const TASK_SETUP = {
     let allSameSolved = false;
     let filledByHint = false; // for the thesis: the hint wrote the numbers (logged as usedHint)
 
-    // The hint (Habiba, 6 Nov 2026): first an idea, then a chip that fills all
-    // 5 boxes with the mean. The child still taps "Check my numbers".
+    // The hint: first an idea, then a chip that fills all 5 boxes with the mean.
+    // The child still taps "Check my numbers".
     buildHint = createHint('build-mean', 'number-lab', [
       `Try writing the mean, ${target}, in all 5 boxes!`,
       {
@@ -566,8 +549,7 @@ const TASK_SETUP = {
     // Typing again means the child's own numbers again.
     inputs.forEach((input) => input.addEventListener('input', () => { filledByHint = false; }));
 
-    // Part 55 (Habiba chose the live total, 8 Nov 2026): the fair-share idea
-    // in one line. A mean of 8 for 5 friends means a total of 5 x 8 = 40.
+    // The fair-share idea in one line: a mean of 8 for 5 friends means a total of 5 x 8 = 40.
     // It never shows the mean itself; the child still checks.
     const totalLine = document.getElementById('build-total');
     const need = 5 * target;
@@ -632,7 +614,6 @@ const TASK_SETUP = {
         markComplete(n);
       } else {
         // The hint shows the idea behind the mean: the total, shared fairly.
-        // Part 55: short; the live total line shows what to change.
         show(feedback, `:cross: Not yet: their mean is ${Math.round(theirMean * 100) / 100}. Look at the total.`);
         feedback.dataset.kind = 'retry';
         tracker.wrong();
@@ -693,11 +674,10 @@ const TASK_SETUP = {
     });
 
     if (!realLife.medianQuestion) return;
-    // Part 56 (Habiba, 8 Nov 2026): the child sorts the cards (drag or ← →),
-    // then taps the one in the centre. Logged as before: real-life-median
-    // (wrong taps count as tries) and reallife-sorted (now: sorted by the child).
+    // The child sorts the cards (drag or ← →), then taps the one in the centre.
+    // Logged as real-life-median (wrong taps count as tries) and reallife-sorted.
     const feedback = document.getElementById('median-feedback');
-    // Part 60e: answered on an earlier visit: the answer, without the cards.
+    // Answered on an earlier visit: the answer, without the cards.
     showSolved['real-life-median'] = () => {
       document.getElementById('median-sort').hidden = true;
       feedback.textContent = memory.texts.median;
@@ -762,9 +742,8 @@ function setupRevision(n, getOldGuess) {
   function finish(message, { quiet = false } = {}) {
     const kept = keepBtn.classList.contains('active');
     show(feedback, message);
-    // Part 71 (20 Dec 2026, Habiba): there is no right answer here, so both
-    // buttons stay open: the child may pick either one at any time (each pick
-    // is logged as a new "revision"). Was: after a change, both were locked.
+    // There is no right answer here, so both buttons stay open: the child may pick either at any time
+    // (each pick is logged as a new "revision").
     form.hidden = true;
     stage.predict = 'decided';
     memory.predict.changing = false;
@@ -774,7 +753,7 @@ function setupRevision(n, getOldGuess) {
     // The choice buttons are now locked, so keyboard users jump straight to the next step.
     if (!quiet) document.getElementById('action-primary').focus();
   }
-  // Part 60e: the decision made on an earlier visit, shown again (not logged).
+  // The decision made on an earlier visit, shown again (not logged).
   showRevision = ({ message, kept }) => {
     (kept ? keepBtn : changeBtn).classList.add('active');
     finish(message, { quiet: true });
@@ -827,7 +806,7 @@ function setupRevision(n, getOldGuess) {
   };
 }
 
-// ---------- Part 60e (Habiba, 11 Nov 2026): the room remembers ----------
+// ---------- The room remembers ----------
 
 // The child's guess control as it is now (a number box or a chosen word).
 function guessDraft(prefix) {

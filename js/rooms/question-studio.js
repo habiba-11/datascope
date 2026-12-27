@@ -1,3 +1,4 @@
+// Question Studio (Ask and Plan): pick a question, fix two flawed questions, then predict.
 import { mountShell, setCurrentStep, refreshStepBar } from '../app.js';
 import { checkQuestion, firstTip, questionChecklist, nextCheck } from '../helpers/checker.js';
 import { choiceExplanation, TRY_AGAIN } from '../helpers/fixit-words.js';
@@ -21,22 +22,18 @@ import { showMissionCard } from '../mission.js';
 import { setIconText, setIconLine } from '../icon-text.js';
 import { illustration } from '../illustrations.js';
 
-// Question Studio in the 3-zone layout (UI guide). One room, two phases:
-// Ask (pick a question, fix two flawed questions) and Plan (predict first; Part 50:
-// a PREDICTION here, an ESTIMATE of the mean in Number Lab).
+// One room, two phases: Ask (pick a question, fix two flawed ones) and Plan (a PREDICTION).
 // Each screen is one step of the mini stepper, with ONE primary button.
 const STEPS = [
   { label: 'Pick', phase: 'ask', question: 'What do you want to find out?', pip: 'Pick one. Our pretend class will answer it.' },
-  // Round 4, Part 45 (Habiba): Fix 1 is a choice (A or B), Fix 2 is typing with
-  // a checklist that turns green and ONE tip at a time.
+  // Fix 1 is a choice (A or B); Fix 2 is typing, with a checklist that turns green and ONE tip at a time.
   { label: 'Fix 1', phase: 'ask', question: ':question: Which question is better?', pip: 'Only one is a good survey question. Tap it!' },
   { label: 'Fix 2', phase: 'ask', question: ':tools: Make it better!', pip: 'This question is not good yet. Make it better!' },
-  // Part 46 (Round 4): the bonus is its own optional step, so children notice it.
+  // The bonus is its own optional step, so children notice it.
   { label: ':star: Bonus', phase: 'ask', question: ':star: Bonus: your own question', pip: 'Want a challenge? Write your OWN question!' },
   { label: 'Predict', phase: 'plan', question: ':crystal-ball: Predict first!', pip: 'Scientists predict first, then check.' },
 ];
-// Part 54c: our texts name their icons as :name: (js/icon-text.js).
-// The card header: words only (Habiba, 11 Nov 2026; the step bar shows the step).
+// Our texts name their icons as :name: (js/icon-text.js). The card header is words only.
 const STRIP = { ask: 'Ask · Question Studio', plan: 'Plan · Question Studio' };
 
 let step = 0;
@@ -46,14 +43,13 @@ let selectedScenario = null; // { id, recipe, content }
 let fixitScenarioId = null;
 let predictScenarioId = null;
 let guessSaved = false;
-// The scenario whose Mission card was shown on this visit (Part 42a), so it
-// opens again only if the child goes back and picks another one.
+// The scenario whose Mission card was shown on this visit, so it opens again only for another one.
 let missionScenarioId = null;
 // Whether each fix-it question is clear right now.
 const clearState = { 'fixit-1': false, 'fixit-2': false };
 // The Hint button of each fix-it (it sits in the action bar while that fix-it is on screen).
 const hintButtons = {};
-// Part 60e: Fix 1 already answered right (shown again, without a log, on return).
+// Fix 1 already answered right (shown again, without a log, on return).
 let fix1Solved = false;
 let showFix1Solved = () => {};
 let restoring = true; // nothing is saved while the room is being rebuilt
@@ -67,7 +63,7 @@ async function init() {
   // Questions this child already finished get a "✓ Done before" label: a
   // nudge to try a new one (they can still pick it again).
   const doneBefore = finishedScenarios(readLog(), getExplorerCode());
-  // Part 45: one good question on another topic, shown beside Fix 2 as a model.
+  // One good question on another topic, shown beside Fix 2 as a model.
   const { goodQuestion } = await loadSharedAnswers();
 
   mountShell({
@@ -146,9 +142,8 @@ async function init() {
     setSelectedScenarioId(card.dataset.id);
     selectedScenario = scenarios.find((s) => s.id === card.dataset.id);
     refreshStepBar(); // this question's own steps (all of them, if done before)
-    // 16 Nov 2026 (Habiba): a question this child worked on before opens where
-    // they left it, with their answers (nothing is logged again). Part 69: a
-    // FINISHED one starts here, at the first screen, with the answers unchanged.
+    // A question this child worked on before opens where they left it, with their answers
+    // (nothing is logged again). A FINISHED one starts at the first screen.
     if (!restoring && isPhaseDone('conclude')) rewindRooms(card.dataset.id);
     const saved = restoring ? null : loadRoomState('question-studio', card.dataset.id);
     if (saved && hasAnswers(saved)) {
@@ -163,8 +158,8 @@ async function init() {
   });
   setupFixIt();
   setupBonus();
-  // Part 60e: back in this room? The same step, with the answers still there.
-  // Part 60e; 16 Nov 2026: not right after "Start a new investigation" (no question chosen yet).
+  // Back in this room? The same step, with the answers still there
+  // (not right after "Start a new investigation": no question is chosen yet).
   const saved = hasChosenScenario() ? loadRoomState('question-studio', getSelectedScenarioId()) : null;
   if (saved) restore(saved);
   restoring = false;
@@ -173,11 +168,8 @@ async function init() {
   window.addEventListener('hashchange', () => showStep(stepForLink(step)));
 }
 
-// Part 80 (Habiba: tapping Plan opened the Ask screens): the step bar links
-// to question-studio.html#plan or #ask. #plan opens the Predict screen once a
-// question is chosen; #ask opens the Ask screens (where the child was, or the
-// first one if they were on Predict). No # (Back from the Data Hub): where
-// the child was.
+// The step bar links to question-studio.html#plan or #ask: #plan opens Predict once a question is chosen,
+// #ask the Ask screens. No # (Back from the Data Hub): where the child was.
 const PREDICT_STEP = STEPS.findIndex((s) => s.phase === 'plan');
 function stepForLink(where) {
   if (location.hash === '#plan') return selectedScenario ? PREDICT_STEP : where;
@@ -203,7 +195,7 @@ function showStep(n) {
   document.querySelector('.card-layout').style.setProperty('--accent', `var(--color-${phase})`);
   document.querySelector('.task-card-title').textContent = STRIP[phase];
   setCurrentStep(phase);
-  // Part 81: the rug under Pip follows the phase too (css/scenes.css).
+  // The rug under Pip follows the phase too (css/scenes.css).
   document.documentElement.dataset.phase = phase;
   // Ask and Plan share this page, so Plan starts (and its intro opens) on reaching the guess.
   enterPhase(phase);
@@ -245,7 +237,7 @@ function refreshPrimary() {
   }
 }
 
-// Part 42a: before the first fix-it, Pip shows the mission for the chosen scenario.
+// Before the first fix-it, Pip shows the mission for the chosen scenario.
 async function startMission() {
   if (missionScenarioId !== selectedScenario.id) {
     missionScenarioId = selectedScenario.id;
@@ -254,9 +246,8 @@ async function startMission() {
   showStep(1);
 }
 
-// Part 46: the bonus offer. Seen once per scenario (logged "bonus-seen"); the
-// child's answer is logged as "bonus-choice" (taken: true or false). Skipping
-// is fine: it costs nothing and goes straight on to the guess.
+// The bonus offer: seen once per scenario ("bonus-seen"); the answer is logged as "bonus-choice".
+// Skipping is fine and goes straight on to the guess.
 let bonusTaken = false;
 let bonusSeenFor = null;
 
@@ -266,7 +257,7 @@ function offerBonus() {
   logEvent('question-studio', 'bonus-seen', { scenarioId: selectedScenario.id });
 }
 
-// The child's own question box (Part 60e: also when the room is restored).
+// The child's own question box (also when the room is restored).
 function openBonus() {
   bonusTaken = true;
   document.getElementById('bonus-offer').hidden = true;
@@ -297,9 +288,8 @@ function setupBonus() {
   });
 }
 
-// Ask is done when a scenario is picked AND both questions are fixed. It is
-// finished when the child taps Next (not while still typing). Progress is saved
-// per scenario, so picking another scenario later finishes Ask for that one too.
+// Ask is done when a scenario is picked AND both questions are fixed, once the child taps Next.
+// Progress is saved per scenario.
 function finishAsk() {
   const own = document.getElementById('own-question').value;
   const ownQuestionClear = own.trim() !== '' && checkQuestion(own).length === 0;
@@ -336,10 +326,8 @@ function renderFixIts() {
   renderChecker(textarea, 'fixit-2', '2');
 }
 
-// Fix 1 (Part 45): "Which question is better? A or B?" The better question is
-// the scenario's fix; the content says which letter it gets (A or B), so the
-// answer is not always B. A wrong pick is fine: try again, nothing is lost.
-// Logged as "fixit-choice" (which letter, right or not, which try).
+// Fix 1: "Which question is better? A or B?" The content says which letter the better one gets.
+// A wrong pick is fine: try again. Logged as "fixit-choice".
 function renderChoice({ flawed, fix, choice }) {
   const box = document.getElementById('fixit-choices');
   const feedback = document.getElementById('fixit-choice-feedback');
@@ -456,20 +444,15 @@ function savePrediction(guess) {
   finishPhase('plan', { guessText: String(shown) });
 }
 
-// Shows the checker's tips under a question (or check). Each tip starts with its
-// own emoji, so colour is never the only signal.
-// Part 45: ONE tip at a time (the first thing to fix), and the checklist of 5
-// ticks that turn green as the question gets better. Each tick has a word and
-// a mark (✓ or ○), so colour is never the only signal. `suffix` names the tip
-// and the list ('2' for Fix 2, 'own' for the bonus); `trackId` is null for the bonus.
+// Shows the checker's tips: ONE tip at a time and a checklist of ticks that turn green.
+// Each tick has a word and a mark, so colour is never the only signal. `suffix`: '2' or 'own'.
 function renderChecker(textarea, trackId, suffix, { quiet = false } = {}) {
-  // Fix 2 must also stay on the scenario's topic (8 Nov 2026); the bonus can be about anything.
+  // Fix 2 must also stay on the scenario's topic; the bonus can be about anything.
   const options = suffix === '2' ? { topicWords: selectedScenario.content.fixIts[1].topicWords } : {};
   const tip = firstTip(textarea.value, options);
   const clear = tip === null;
   const next = nextCheck(textarea.value, options);
-  // 8 Nov 2026 (Habiba: "crowded, explained twice"): the tip box shows only
-  // "it passes", with a reminder that the child is the last judge of sense.
+  // The tip box shows only "it passes", with a reminder that the child is the last judge of sense.
   // While something is wrong, the checklist's "Fix this next" line says it.
   const tipBox = document.getElementById(`fixit-tip-${suffix}`);
   setIconLine(tipBox, clear ? ':check: It passes every check! Read it out loud. Does it make sense?' : tip);
@@ -487,15 +470,14 @@ function renderChecker(textarea, trackId, suffix, { quiet = false } = {}) {
     li.className = item.ok ? 'ok' : `todo${isNext ? ' next' : ''}`;
     // ✓ or ○, then the title (with its icon) and the line that explains it.
     const words = document.createElement('div');
-    // The check to fix next: a small "Fix this next" label at the end of its
-    // title row (Habiba, 8 Nov 2026: no emoji, not between title and line).
+    // The check to fix next gets a small "Fix this next" label at the end of its title row.
     const titleRow = Object.assign(document.createElement('div'), { className: 'fixit-check-row' });
     const checkTitle = Object.assign(document.createElement('strong'), { className: 'fixit-check-title' });
     setIconText(checkTitle, item.icon, item.label);
     titleRow.append(checkTitle);
     if (isNext) titleRow.append(Object.assign(document.createElement('span'), { className: 'fixit-next-tag', textContent: 'Fix this next' }));
     words.append(titleRow);
-    // Every check shows its line, always (Habiba, 8 Nov 2026).
+    // Every check shows its line, always.
     words.append(Object.assign(document.createElement('span'), { className: 'fixit-check-detail', textContent: item.detail }));
     li.append(Object.assign(document.createElement('span'), { className: 'fixit-mark', textContent: item.ok ? '✓' : '○' }), words);
     if (!item.ok) li.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: ' (not yet)' }));
@@ -519,9 +501,8 @@ function setupFixIt() {
   document.getElementById('predict-row').addEventListener('input', remember);
 }
 
-// ---------- Part 60e (Habiba, 11 Nov 2026): the room remembers ----------
-// The question picked, Fix 1, Fix 2, the bonus and the prediction, and the
-// step. Restoring logs nothing and shows no Mission card again.
+// ---------- The room remembers ----------
+// The question, Fix 1, Fix 2, the bonus, the prediction and the step. Restoring logs nothing.
 function remember() {
   if (restoring || !selectedScenario) return;
   const typed = document.getElementById('predict-input');

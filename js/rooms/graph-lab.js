@@ -1,3 +1,4 @@
+// Graph Lab (Explore): draw the class's answers as different graphs and say what they do and do NOT tell.
 import { mountShell, exploreCardTabsHTML } from '../app.js';
 import { generateClassData } from '../helpers/generator.js';
 import { compareValues } from '../helpers/stats.js';
@@ -17,12 +18,8 @@ import { setupActionBar } from '../action-bar.js';
 import { wireChoiceCards } from '../choices.js';
 import { iconHTML, setIconText, setIconLine, withoutIcons } from '../icon-text.js';
 
-// Graph Lab in the 3-zone layout (UI guide), laid out like the f13 design
-// (4 Nov 2026): a small "Pick a graph to draw" toolbar on top of the chart
-// (Part 48, Round 4 pilot: 4 big chart tiles under the question looked like
-// answers to it), charts in white boxes with WHAT (blue) and
-// HOW MANY (yellow) axis pills, a tap-to-read helper, and in steps 2 and 3 the
-// question in a panel above the chart (4 Nov 2026). Three steps, ONE primary button.
+// A "Pick a graph to draw" toolbar on top of the chart, charts with WHAT (blue) and HOW MANY (yellow)
+// axis pills, a tap-to-read helper, and the question above the chart. Three steps, ONE primary button.
 const STEP_LABELS = ['Look', 'What it tells', 'What it can NOT tell'];
 
 // Each toolbar tab: a tiny drawing of the chart (decorative), its name, and
@@ -68,7 +65,7 @@ async function init() {
   });
   const sharedMax = partner ? Math.max(...classes.flatMap((c) => c.data)) : undefined;
 
-  // The axis titles as coloured pills (f13): WHAT we asked (blue), HOW MANY kids (yellow).
+  // The axis titles as coloured pills: WHAT we asked (blue), HOW MANY kids (yellow).
   const chartBlocks = classes.map((c) => `
     <div class="chart-box">
       ${partner ? `<h2 class="chart-title">${iconHTML(c.index === 0 ? 'book-green' : 'book')} ${c.recipe.title}</h2>` : ''}
@@ -120,7 +117,7 @@ async function init() {
   });
 
   let charts = [];
-  // The first graph waits until the room has faded in (10 Nov 2026).
+  // The first graph waits until the room has faded in.
   let firstDraw = true;
   const ROOM_SETTLE_MS = 700;
   let currentType = 'bar';
@@ -213,8 +210,7 @@ async function init() {
     remember();
     setIconLine(document.getElementById('graphs-tried'), triedText(typesTried.size, CHART_TYPES.length));
     charts.forEach((chart) => chart.destroy());
-    // Two classes as dot plots: one ABOVE the other on the same number line, so
-    // each is full width (big dots) and the spreads line up (Habiba, 4 Nov 2026).
+    // Two classes as dot plots: one above the other on the same number line, so the spreads line up.
     chartRow.classList.toggle('chart-row--stacked', type === 'dot' && Boolean(partner));
     chartRow.classList.toggle('chart-row--pie', type === 'pie');
     const careful = type === 'line' && !lineFits(classes[0].labels);
@@ -231,17 +227,15 @@ async function init() {
       if (config.options.scales) {
         config.options.scales.x.title.display = false;
         config.options.scales.y.title.display = false;
-        // Level words are easier for children to read than slanted ones (games).
-        // Many numbers may still slant, so they never run into each other.
-        // On a narrow chart (a phone) they may slant, so they never run into each other.
+        // Level words are easier to read than slanted ones (games). Numbers, and words on a narrow chart,
+        // may slant so they never run into each other.
         if (typeof c.labels[0] === 'string' && canvas.parentElement.clientWidth >= LEVEL_WORDS_WIDTH) config.options.scales.x.ticks.maxRotation = 0;
       }
       // A pie's key goes beside it, or under it on a narrow chart.
       if (type === 'pie') config.options.plugins.legend.position = pieKeyPosition(canvas.parentElement.clientWidth);
       config.options.onClick = onChartTap(c);
-      // Each kind of graph comes in its own way (10 Nov 2026, helpers/charts.js
-      // chartEntrance). Chart.js does not follow "reduce motion" by itself,
-      // so we switch its animation off then.
+      // Each kind of graph comes in its own way (chartEntrance in helpers/charts.js).
+      // Chart.js does not follow "reduce motion" by itself, so we switch its animation off then.
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduceMotion) config.options.animation = false;
       else Object.assign(config.options, chartEntrance(type, firstDraw ? ROOM_SETTLE_MS : 0));
@@ -253,10 +247,8 @@ async function init() {
     replayAfterPopups(charts);
   }
 
-  // Habiba's Edge (10 Nov 2026) drew the bars at full height from the very
-  // first frame: Chart.js skipped the entrance (it can, when the chart is
-  // attached or sized a moment after it is made). So two frames after drawing,
-  // a graph that is not animating starts its entrance again, on purpose.
+  // Chart.js can skip the entrance when the chart is sized a moment after it is made.
+  // So two frames after drawing, a graph that is not animating starts its entrance again.
   function makeSureItMoves(drawn) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -269,11 +261,8 @@ async function init() {
     }));
   }
 
-  // A graph drawn behind a pop-up would finish its entrance unseen (Habiba,
-  // 10 Nov 2026: "the bar and pie are not moving"). A pop-up may already be
-  // open (the room's intro) or open just after (a badge for trying a new
-  // graph). So for 2.5 s we watch: once a pop-up has opened AND every pop-up
-  // is closed again, the graph comes in again. Nothing with reduced motion.
+  // A graph drawn behind a pop-up would finish its entrance unseen. So for 2.5 s we watch:
+  // once a pop-up has opened and every pop-up is closed again, the graph comes in again.
   const POPUP_WATCH_MS = 2500;
   function replayAfterPopups(drawn) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -393,9 +382,8 @@ async function init() {
     refreshPrimary();
   }
 
-  // ---------- Part 60e (Habiba, 11 Nov 2026): the room remembers ----------
-  // The step, the graph on screen, the kinds tried and both answers (with
-  // their hint answers). Restoring logs nothing.
+  // ---------- The room remembers ----------
+  // The step, the graph on screen, the kinds tried and both answers (with their hint answers).
   let restoring = true; // nothing is saved while the room is being rebuilt
   function remember() {
     if (restoring) return;
@@ -419,8 +407,7 @@ async function init() {
     hints['not-tell'].restoreTapped(saved.notTellTapped);
   }
 
-  // A chart is drawn once, on a canvas: wait for the chart font, or the labels
-  // stay in a fallback font (Part 36: the fonts are local, so this is quick).
+  // A chart is drawn once on a canvas: wait for the chart font, or the labels stay in a fallback font.
   await document.fonts.load('bold 18px Nunito').catch(() => {});
   // The first graph is never logged as a switch (firstChart), so the saved one
   // can be drawn again the same way.

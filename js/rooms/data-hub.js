@@ -1,3 +1,4 @@
+// Data Hub (Collect): "Run survey" fills the pretend class's seats and the tally, one answer at a time.
 import { mountShell } from '../app.js';
 import { generateClassData } from '../helpers/generator.js';
 import { mode } from '../helpers/stats.js';
@@ -18,13 +19,11 @@ import { setupActionBar } from '../action-bar.js';
 import { iconHTML, setIconText } from '../icon-text.js';
 import { seatKidSVG } from '../characters.js';
 
-// Data Hub in the 3-zone layout (UI guide): ONE task card with the pretend
-// class (seats) and the tally side by side, and ONE primary button that says
-// what happens next. Reading minutes has two classes, so it goes in 3 steps:
-// Class A, Class B, then both tallies side by side.
+// ONE task card with the class (seats) and the tally side by side, and ONE primary button.
+// Reading minutes has two classes, so it goes in 3 steps: Class A, Class B, then both tallies.
 
-// CLAUDE.md: the data is synthetic, and the app says so where the data appears.
-const PRETEND_PILL = ':masks: Pretend class · made-up answers'; // :name: = icon (Part 54d)
+// The data is synthetic, and the app says so where the data appears.
+const PRETEND_PILL = ':masks: Pretend class · made-up answers'; // :name: = icon
 const REVEAL_MS = 400; // the pace of answers (no sound or motion with reduced motion)
 const BAR_HEIGHT = 160; // px: the tallest bar
 
@@ -68,8 +67,7 @@ async function init() {
 
   const bar = setupActionBar({ back: { label: 'Back', href: 'question-studio.html' }, primary: { label: '' } });
 
-  // Part 60e (Habiba, 11 Nov 2026): a class already surveyed stays surveyed
-  // when the child comes back (all seats filled at once, nothing logged again),
+  // A class already surveyed stays surveyed on return (all seats filled at once, nothing logged again),
   // and the room opens at the step the child was on.
   const saved = loadRoomState('data-hub', recipe.id);
   let step = saved ? saved.step : 0;
@@ -149,7 +147,7 @@ async function init() {
 // Two panels for one class: the seats (left) and the tally (right).
 function classPanelsHTML(c, twoClasses) {
   const size = c.data.values.length;
-  // Part 59a: each seat is a small classmate (grey with a "?" until asked).
+  // Each seat is a small classmate (grey with a "?" until asked).
   const seats = Array.from({ length: size }, (_, i) => `<li class="seat" id="${c.p}-seat-${i}">${seatKidSVG(i, false)}<span class="sr-only">Classmate ${i + 1}: not asked yet</span></li>`).join('');
   return `
     <div class="card-panels hub-panels" id="${c.p}-panels">
@@ -183,9 +181,8 @@ function comparePanelsHTML(classes) {
     </div>`;
 }
 
-// The tally: one bar per answer, in the same colour as its seats. Bars grow
-// in height (Part 71, 20 Dec 2026: scaleY also stretched the outline, so tall
-// bars had a thicker top than short ones). The column's size never changes.
+// The tally: one bar per answer, in the colour of its seats. Bars grow in height
+// (not scaleY, which would stretch the outline). The column's size never changes.
 function renderTally(c, allKeys, scaleMax, where = '') {
   const tally = document.getElementById(`${c.p}-tally${where ? `-${where}` : ''}`);
   const counts = countAnswers(c.keys, c.answers);
@@ -195,13 +192,11 @@ function renderTally(c, allKeys, scaleMax, where = '') {
         <div class="tally-track"><span class="tally-count"></span><div class="tally-bar"></div></div>
         <span class="tally-label">${tallyWords(key, 0, c.recipe, c.plain).value}</span>
       </div>`).join('');
-    // 10 Nov 2026 (Habiba: "no movement" in the reading Compare step): the
-    // browser first draws the new bars at zero, so they can GROW to their
-    // heights (setting both in one go made them simply appear).
+    // Let the browser draw the new bars at zero first, so they can GROW to their heights.
     void tally.offsetHeight;
   }
   tally.querySelectorAll('.tally-col').forEach((col) => {
-    // Part 43b: a tapped column wiggles with a tick (just for fun; it changes nothing).
+    // A tapped column wiggles with a tick (just for fun; it changes nothing).
     if (!col.dataset.wiggle) {
       col.dataset.wiggle = 'on';
       col.addEventListener('click', () => { animate(col, 'tally-wiggle'); playSound('tick'); });
@@ -218,8 +213,7 @@ function renderTally(c, allKeys, scaleMax, where = '') {
   });
 }
 
-// "Run survey": the classmates answer one by one. Each answer pops into its
-// seat and its bar grows one step at the same moment.
+// "Run survey": the classmates answer one by one; each answer pops into its seat and its bar grows.
 // `allKeys`: every answer of every class here, so the colours match the bars.
 function runSurvey(c, allKeys, { onProgress, onDone }) {
   const { values } = c.data;
@@ -250,7 +244,7 @@ function runSurvey(c, allKeys, { onProgress, onDone }) {
     setIconText(said, 'check', `All ${values.length} classmates answered!`);
     playSound('done');
     pipReacts('hop');
-    // Scenario + seed recreate exactly the data this child saw (architecture section 5).
+    // Scenario + seed recreate exactly the data this child saw.
     logEvent('data-hub', 'data-seen', {
       scenarioId: c.data.scenarioId, seed: c.data.seed, classSize: values.length,
     });
@@ -268,8 +262,7 @@ function fillSeat(c, allKeys, labels, i, value) {
   seat.classList.add('seat--filled');
 }
 
-// Part 60e: a class surveyed on an earlier visit, shown all at once (no sound,
-// no log: "data-seen" was logged when the survey ran).
+// A class surveyed on an earlier visit, shown all at once (no sound, no log).
 function fillAllSeats(c, allKeys) {
   const { values } = c.data;
   const labels = seatLabels(c.keys);

@@ -1,9 +1,5 @@
-// "My journey" (Part 19, Prof's comment 6), laid out like the f10 design
-// (Part 37c, 4 Nov 2026): a slim celebration line, then 3 tabs with
-// "What I learned" first, "My journey" (the 7 stops) and "My ID".
-// Built with textContent: most of this is what the child typed.
-// Time per phase is NOT shown here (teacher only, decided 25 Oct 2026).
-// No files and no Print button (Habiba, 4 Nov 2026): the work goes online by itself.
+// My journey: what the child learned, the 7 stops of their investigation and their ID.
+// Built with textContent (most of it is what the child typed); time per phase is for the teacher only.
 import { mountShell } from '../app.js';
 import { buildJourney } from '../helpers/journey.js';
 import { levelFor } from '../helpers/badges.js';
@@ -33,8 +29,7 @@ import { FEATURES } from '../config.js';
 const MAX_STARS = STOPS.length * 3;
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Part 54g: our texts here name icons as :name: (only real icon names count,
-// and they become our own SVG, so a child's words stay safe as plain text).
+// Our texts name icons as :name: (only real icon names become our SVG, so a child's words stay plain text).
 function el(tag, text = '', className = '') {
   const element = document.createElement(tag);
   setIconLine(element, text);
@@ -81,16 +76,13 @@ function celebrationNode(journey, code) {
     el('span', `:key: ${code || 'No code yet'}`, 'j-pill'),
     el('span', `:star: ${journey.totalStars} of ${MAX_STARS}`, 'j-pill'),
   );
-  // Part 58b: Pip's Wardrobe opens from here too (never from inside a task).
+  // Pip's Wardrobe opens from here too (never from inside a task).
   if (FEATURES.wardrobe) {
     const dress = el('button', ':owl: Dress Pip', 'btn j-dress');
     dress.type = 'button';
     dress.addEventListener('click', () => openWardrobe());
     line.append(dress);
   }
-  // 16 Nov 2026 (Habiba: "choose between I'm finished and start new
-  // investigation, more clear and visible"): both are now in the "What next?"
-  // pop-up of the main button (whatNext). "I'm finished" is also in Settings.
   return line;
 }
 
@@ -226,7 +218,7 @@ function stopCardsNode(journey, info) {
     const body = el('div', '', 'j-card-body');
     if (p.done) {
       body.append(starsNode(p.stars || 0));
-      // One line shows; the rest folds away behind "See more" (UI guide).
+      // One line shows; the rest folds away behind "See more".
       const [first, ...more] = stopLines(phase, p, info);
       if (first) body.append(el('p', first, 'j-quote'));
       if (more.length) {
@@ -288,7 +280,7 @@ function idPanel(journey, code) {
   card.setAttribute('aria-label', 'My Detective ID card');
   const words = el('div');
   words.append(el('p', ':id-card: My Detective ID'), el('p', `:key: ${code || 'No code yet'}`, 'j-id-code'), el('p', `:${level.icon}: ${level.name}`));
-  // The level, big and with a gentle shine (Habiba's spec, point 4).
+  // The level, big and with a gentle shine.
   const levelPic = el('span', '', 'j-level-pic ds-shine');
   levelPic.innerHTML = illustration(level.icon, { size: 96, label: level.name });
   card.append(pipBox('j-id-pip'), words, levelPic);
@@ -377,8 +369,8 @@ function tabsNode(tabs, onShow) {
   return wrap;
 }
 
-// The ONE main button asks what the child wants to do now: two big choices
-// side by side, each with what it does (16 Nov 2026, Habiba). ✕ or Esc = stay.
+// The ONE main button asks what the child wants to do now: two big choices side by side.
+// ✕ or Esc = stay.
 async function whatNext() {
   const choice = await openModal({
     icon: 'map',
@@ -395,7 +387,7 @@ async function whatNext() {
 }
 
 // A new investigation starts the trail again at Ask (the log keeps the old one).
-// First Pip shows what the child can still find (Part 64c). ✕ = stay here.
+// First Pip shows what the child can still find. ✕ = stay here.
 async function newInvestigation() {
   if (!await showStillToFind()) return;
   startNewInvestigation();
@@ -404,7 +396,7 @@ async function newInvestigation() {
 
 async function init() {
   if (guardJourney()) return; // not finished yet: sent to the furthest open room
-  prepareFireworks(); // the sound loads while the page is built (16 Nov 2026)
+  prepareFireworks(); // the sound loads while the page is built
 
   const recipe = await loadRecipe(getSelectedScenarioId());
   const { cardTitle, icon: scenarioIcon } = await loadContent(recipe.id);
@@ -440,10 +432,8 @@ async function init() {
     }
   });
   document.getElementById('journey').append(celebrationNode(journey, code), tabs);
-  // Fireworks start as soon as My journey opens, for as long as the page is
-  // open (11 Nov 2026, Habiba: before, only when every step was done). With
-  // reduced motion: the recording once, no rockets. The whole journey done:
-  // confetti too (Part 43b).
+  // Fireworks for as long as My journey is open; with reduced motion only the sound, once, no rockets.
+  // The whole journey done: confetti too.
   fireworksLoop();
   if (journey.phasesDone === STOPS.length) confetti();
 }

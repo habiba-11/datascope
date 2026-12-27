@@ -1,3 +1,4 @@
+// Chance Lab (Explore): pick a game, say how likely, try once, then test many times.
 import { mountShell, exploreCardTabsHTML } from '../app.js';
 import { logEvent } from '../helpers/log.js';
 import { createAnswerHint } from '../helpers/prompts.js';
@@ -16,15 +17,13 @@ import {
   deviceHTML, tokenHTML, dieFaceHTML, playDevice, resetDevice, isSpinner, deviceKind,
 } from '../chance-devices.js';
 
-// Part 71 (20 Dec 2026, UI/UX experts): the die is flat in this room (one face
-// shows), and a die's outcomes show their dots next to the number.
+// In this room the die is flat (one face shows), and a die's outcomes show their dots next to the number.
 const isDie = (device) => deviceKind(device) === 'dice';
 const drawDevice = (device, options = {}) => deviceHTML(device, { flat: true, ...options });
 const outcomeMark = (device, o) => (isDie(device) ? dieFaceHTML(Number(o)) : tokenHTML(o));
 
-// `verb` is the device's own word for one go, used in the messages.
-// `art` is for its picker card (f12 design, 4 Nov 2026; Part 72: no sub-line).
-// `lands` and `noun` (Part 71): "The dice lands on 2...", "See all the numbers".
+// `verb` is the device's word for one go, used in the messages; `art` is for its picker card.
+// `lands` and `noun`: "The dice lands on 2...", "See all the numbers".
 const DEVICES = {
   coin: { label: 'Fair coin', art: 'plan-light', verb: 'flips', ing: 'Flipping', lands: 'lands on', noun: 'sides', outcomes: ['Heads', 'Tails'], weights: [1, 1], target: 'Heads' },
   dice: { label: 'Dice', art: 'conclude-light', verb: 'rolls', ing: 'Rolling', lands: 'lands on', noun: 'numbers', outcomes: ['1', '2', '3', '4', '5', '6'], weights: [1, 1, 1, 1, 1, 1], target: '6' },
@@ -32,12 +31,8 @@ const DEVICES = {
   unfairSpinner: { label: 'Unfair spinner', art: 'ask-light', verb: 'spins', ing: 'Spinning', lands: 'stops on', noun: 'colours', outcomes: ['Red', 'Blue', 'Green', 'Yellow'], weights: [4, 1, 1, 1], target: 'Red' },
 };
 
-// Chance Lab in the 3-zone layout (UI guide): Explore tabs on the card, a
-// mini stepper, and ONE primary button that says what it does ("Spin 500 times").
-// Part 71 (20 Dec 2026, UI/UX experts): the old "Test it" step is now two steps.
-// "Try once" shows only where it landed (the others only if the child asks).
-// "Test many times" says first WHY we test many times, and then shows only the
-// outcome we track (the others again only if the child asks).
+// The steps of the room, with ONE primary button that says what it does ("Spin 500 times").
+// "Try once" and "Test many times" show only the tracked outcome, the others only if the child asks.
 const STEP_LABELS = ['Pick a game', 'How likely?', 'Try once', 'Test many times'];
 const RUN_SIZES = [10, 50, 500];
 const SIZE_CAPTIONS = { 10: '10 times: a quick look.', 50: '50 times: a better look.', 500: '500 times: the best look!' };
@@ -58,11 +53,11 @@ let selectedDevice = null;
 // The last trial run for the selected device, so feedback can honestly say
 // whether a bigger run came out closer to the theory or not.
 let previousRun = null;
-// Part 60e: the last test, as shown (so it can be shown again after a page change).
+// The last test, as shown (so it can be shown again after a page change).
 let lastRun = null;
 let scenarioId = null;
 let restoring = true; // nothing is saved while the room is being rebuilt
-// What the child did, for the feedback card at the end (Part 16).
+// What the child did, for the feedback card at the end.
 const chanceFacts = { rating: '', target: '', runSizes: [], pct500: null, theoryText: '' };
 
 async function init() {
@@ -165,7 +160,7 @@ async function init() {
   setupOnce();
   setupTrials();
   setupSeeAll();
-  // Part 60e: back in this room? The same step, with the answers still there.
+  // Back in this room? The same step, with the answers still there.
   const saved = loadRoomState('chance-lab', scenarioId);
   if (saved) restore(saved);
   restoring = false;
@@ -266,8 +261,7 @@ function withYourWork() {
 
 function setupDevicePicker() {
   wireChoiceCards(document.getElementById('device-grid'), '.device-card', (card) => {
-    // Part 60e (bug): tapping the game already chosen (after Back) wiped the
-    // child's test results. The same game keeps everything.
+    // Tapping the game already chosen (after Back) keeps everything, including the test results.
     if (DEVICES[card.dataset.key] === selectedDevice) {
       markComplete(1);
       return;
@@ -297,9 +291,8 @@ function setupDevicePicker() {
   });
 }
 
-// Lists every outcome. Spinners are also drawn, with each part sized by its
-// weight, so the unfair spinner LOOKS unfair (Papers 12, 13: "everything is
-// equally likely" is the hardest misconception to fix).
+// Lists every outcome. Spinners are drawn with each part sized by its weight, so an unfair
+// spinner LOOKS unfair (Papers 12, 13: "everything is equally likely" is hard to unlearn).
 function showOutcomes(device) {
   const spinner = isSpinner(device);
   const picture = document.getElementById('outcomes-spinner');
@@ -307,7 +300,7 @@ function showOutcomes(device) {
   picture.hidden = !spinner;
   document.getElementById('outcome-chips').innerHTML = device.outcomes
     .map((o) => `<span class="outcome-chip">${outcomeMark(device, o)}${o}</span>`)
-    .join(''); // Part 72 (Habiba): no "4 of 7 parts" here, and no extra words for the die
+    .join('');
 }
 
 // The device on both lab tables (Try once, Test many times), big; the
@@ -333,8 +326,8 @@ function drawTrialDevice(device) {
   document.getElementById('trial-feedback').hidden = true;
   const none = new Map(device.outcomes.map((o) => [o, 0]));
   const rows = document.getElementById('outcome-rows');
-  // Only the goal's card shows at first (Part 71). "See all" puts every card
-  // side by side: 3 across for the die (2 rows), 2 across for the others.
+  // Only the goal's card shows at first. "See all" puts every card side by side:
+  // 3 across for the die (2 rows), 2 across for the others.
   rows.style.setProperty('--cols', device.outcomes.length > 4 ? 3 : 2);
   rows.innerHTML = outcomeRows(device.outcomes, device.weights, none, 1)
     .map((row) => outcomeCardHTML(device, row, false)).join('');
@@ -345,7 +338,7 @@ function setupPredict() {
   const buttons = document.querySelectorAll('.certainty-btn');
   const reasonInput = document.getElementById('predict-reason');
   const feedback = document.getElementById('predict-feedback');
-  // Part 60e: the module's `rating` (was a copy here), so a restored room has it.
+  // Uses the module's `rating`, so a restored room has it.
 
   function checkComplete() {
     if (!rating) return;
@@ -395,18 +388,14 @@ function runTrial(device) {
   return device.outcomes[device.outcomes.length - 1];
 }
 
-// One card per outcome. Part 72 (20 Dec 2026, Habiba chose "two bars, one
-// scale"): "Should happen" (the theory) and "Did happen" (your test) are two
-// long bars on the SAME 0 to 100% scale, one above the other, each with its
-// "out of" words, so the child sees at once how close they are. The goal's card
-// (the one we track: a gold frame AND "we track this") also says if it is close.
+// One card per outcome: "Should happen" (the theory) and "Did happen" (the test) as two bars on the
+// same 0 to 100% scale. The goal's card (gold frame, "we track this") also says if they are close.
 function outcomeCardHTML(device, row, tested) {
   const name = /^[1-6]$/.test(row.name) ? `Rolling a ${row.name}` : row.name;
   const goal = row.name === device.target;
   const tracked = goal ? `<span class="tracked">${iconLineHTML(':target: we track this')}</span>` : '';
-  // Part 73 (Habiba): each bar has its OWN colour, and its words and its %
-  // have that colour too: the theory blue, your test green. The % sits at the
-  // end of its own bar, so it is clear which bar it belongs to.
+  // Each bar, its words and its % share one colour (theory blue, test green);
+  // the % sits at the end of its own bar.
   const line = (word, gloss, pct, value, kind, shown) => `
     <div class="bar-line ${kind}">
       <div class="bar-head"><span class="bar-word">${word}<small>${gloss}</small></span><span class="bar-value">${value}</span></div>
@@ -433,10 +422,8 @@ function growBars() {
   }));
 }
 
-// ---------- Part 71 (20 Dec 2026, UI/UX experts): "Try once" ----------
-// One go, and only what it landed on: a big result, its chance in words, and
-// whether it is the one we are looking for. The other outcomes only appear if
-// the child taps "What about the others?".
+// ---------- "Try once" ----------
+// One go and what it landed on, its chance in words, and whether it is the one we look for.
 
 // "You rolled a 2!", "It landed on Heads!", "It stopped on Red!"
 function landedLine(device, outcome) {
@@ -444,7 +431,7 @@ function landedLine(device, outcome) {
   return `It ${device.lands === 'stops on' ? 'stopped' : 'landed'} on ${outcome}!`;
 }
 
-// "1 out of 6", "4 out of 7" (Part 72, Habiba: was "about 1 time in 6")
+// "1 out of 6", "4 out of 7"
 function chanceOf(device, outcome) {
   const weight = device.weights[device.outcomes.indexOf(outcome)];
   return outOf(weight, device.weights.reduce((a, b) => a + b, 0));
@@ -478,7 +465,7 @@ function setupOnce() {
       onceTries += 1;
       lastOnce = outcome;
       showOnce(device, outcome);
-      // New event (Part 71): one single try, before the many tests.
+      // One single try, before the many tests.
       logEvent('chance-lab', 'try-once', { device: device.label, outcome: device.target, landed: outcome, tryNumber: onceTries });
       markComplete(3);
       refreshPrimary();
@@ -487,10 +474,7 @@ function setupOnce() {
   });
 }
 
-// Part 74: the "Why test many times?" box is gone; its lines are in
-// "About this room" (data/content/phases.json, chance bullets).
-
-// ---------- Part 71: the others only when the child asks ----------
+// ---------- The other outcomes, only when the child asks ----------
 // `which`: 'once' (the list of all outcomes) or 'many' (all the outcome cards).
 function setSeeAll(which, open) {
   const button = document.getElementById(`${which}-see-all`);
@@ -510,7 +494,7 @@ function setupSeeAll() {
     document.getElementById(`${which}-see-all`).addEventListener('click', (event) => {
       const open = event.currentTarget.getAttribute('aria-expanded') !== 'true';
       setSeeAll(which, open);
-      // New event (Part 71): the child chose to look at the other outcomes.
+      // The child chose to look at the other outcomes.
       if (open) logEvent('chance-lab', 'outcomes-explored', { device: selectedDevice.label, step: which });
     });
   });
@@ -581,13 +565,11 @@ function setupTrials() {
   };
 }
 
-// The results of a test on the lab table (Part 60e: also used to show the last
-// test again when the child comes back).
+// The results of a test on the lab table (also used to show the last test again on return).
 function showRun(device, run) {
   const { count, recent, lastOutcome } = run;
   const results = new Map(Object.entries(run.results));
-  // Part 71: after many goes, say how many were done (not the last one, which
-  // made it look like one go again). "Try once" explains the dots.
+  // After many goes, say how many were done (the last one alone would look like one go).
   document.getElementById('trial-result').textContent = `${count} ${device.verb} done!`;
   // For 10, 50 and 500 trials one decimal place is always exact, so these add up to 100%.
   document.getElementById('outcome-rows').innerHTML = outcomeRows(device.outcomes, device.weights, results, count)
@@ -600,20 +582,19 @@ function showRun(device, run) {
   const feedback = document.getElementById('trial-feedback');
   setIconLine(feedback, run.message);
   feedback.hidden = false;
-  // Part 71: the other outcomes stay as the child left them (closed at first).
+  // The other outcomes stay as the child left them (closed at first).
   const seeAll = document.getElementById('many-see-all');
   seeAll.hidden = false;
   setSeeAll('many', seeAll.getAttribute('aria-expanded') === 'true');
 }
 
-// ---------- Part 60e (Habiba, 11 Nov 2026): the room remembers ----------
-// The game, the step, "how likely" and why (with its hint answers), and the
-// tests so far. Restoring logs nothing.
+// ---------- The room remembers ----------
+// The game, the step, "how likely" and why (with its hint answers), and the tests. Restoring logs nothing.
 function remember() {
   if (restoring) return;
   const deviceKey = Object.keys(DEVICES).find((key) => DEVICES[key] === selectedDevice) || null;
   saveRoomState('chance-lab', scenarioId, {
-    v: 2, // Part 71: 4 steps (before: 3, the test was step 3)
+    v: 2, // the version of what is saved: 4 steps
     onceTries,
     lastOnce,
     task: currentTask,
@@ -631,7 +612,7 @@ function remember() {
 
 function restore(saved) {
   if (!saved.deviceKey) return;
-  // Saved before Part 71: the test (step 3) is now step 4, and it counts as tried once.
+  // Saved by an older version with 3 steps: the test (step 3) is now step 4, and counts as tried once.
   if (!saved.v) {
     saved.done = { ...saved.done, 4: Boolean(saved.done?.[3]) };
     if (saved.task === 3) saved.task = 4;

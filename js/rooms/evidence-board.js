@@ -1,3 +1,4 @@
+// Evidence Board (Conclude): the child's claim, the evidence and how sure they are.
 import { mountShell, addTitleButton } from '../app.js';
 import { generateClassData } from '../helpers/generator.js';
 import { mean, median, mode, range, formatMean } from '../helpers/stats.js';
@@ -24,8 +25,7 @@ import { setupActionBar } from '../action-bar.js';
 
 import { iconLineHTML, setIconText, setIconLine } from '../icon-text.js';
 
-// Claim -> Evidence -> How sure (Paper 17's three parts). The audience/form task
-// was removed on 26 Oct 2026 (Habiba's decision: it had no purpose for the child).
+// Claim -> Evidence -> How sure (Paper 17's three parts).
 const taskComplete = { 1: false, 2: false, 3: false };
 let currentTask = 1;
 const selectedEvidence = new Set();
@@ -41,9 +41,8 @@ const hints = {};
 let claimHint = null; // the answers for "I think..."
 let becauseHint = null; // the answers for "...because..."
 
-// One step at a time, over the whole width. The Evidence Card fills up out of
-// sight and shows only at the end, as the child's summary (Part 64b, 30 Nov
-// 2026, Habiba: the card beside every step was too much on one screen).
+// One step at a time, over the whole width. The Evidence Card fills up out of sight
+// and shows only at the end, as the child's summary.
 const STEPS = [
   { label: 'Say it', question: ':speech: Say what you found', pip: 'Share what you found. What do you think, and why?' },
   { label: 'Proof', question: ':numbers: Pick your proof', pip: 'Pick the numbers that prove your idea.' },
@@ -157,8 +156,7 @@ async function init() {
   claimHint = answerHint('claim', 'claim-subject', evidenceBoard.claimAnswers, 'I think');
   becauseHint = answerHint('claim-because', 'claim-reason', evidenceBoard.becauseAnswers, 'because');
   hints[3] = answerHint('certainty-why', 'certainty-reason', certaintyWhy);
-  // Part 60a (Habiba, 11 Nov 2026): each line has its own Hint button right
-  // under its box, and shows only its own answers (step 1 has no bar hint).
+  // Each line has its own Hint button under its box, with only its own answers (step 1 has no bar hint).
   for (const [hint, slotId] of [[claimHint, 'claim-subject-hint'], [becauseHint, 'claim-reason-hint']]) {
     hint.button.classList.add('btn-secondary');
     document.getElementById(slotId).append(hint.button, hint.list);
@@ -167,15 +165,14 @@ async function init() {
   setupClaim();
   setupEvidence();
   setupCertainty();
-  // Part 60e: back in this room? The same step, with the answers still there.
+  // Back in this room? The same step, with the answers still there.
   const saved = loadRoomState('evidence-board', scenarioId);
   if (saved) restore(saved);
   showTask(saved ? saved.task : 1);
   document.querySelector('.evidence-panels').addEventListener('input', remember);
 
-  // "My findings": the child's own numbers and words, so they don't have to
-  // remember them while writing the claim. Opens by itself after the intro
-  // (until Conclude is done), and the button reopens it at any time.
+  // "My findings": the child's own numbers and words, so they need not remember them while writing.
+  // It opens by itself after the intro (until Conclude is done); the button reopens it.
   const kind = numberLabKind(recipe);
   const findings = buildFindings({
     kind,
@@ -251,7 +248,7 @@ function finishRoom() {
   refreshPrimary();
 }
 
-// What the child put on the card, for the feedback card (Part 16).
+// What the child put on the card, for the feedback card.
 function concludeFacts() {
   return {
     evidenceCount: selectedEvidence.size,
@@ -283,8 +280,8 @@ function setupClaim() {
   subject.addEventListener('input', show);
   reason.addEventListener('input', show);
 
-  // Part 60a: each line's answers open only from its own Hint button. While a
-  // line's answers are open and its box is empty, the box glows (8 Nov 2026).
+  // Each line's answers open only from its own Hint button. While they are open and the box is empty,
+  // the box glows.
   const glow = () => {
     for (const [hint, box] of [[claimHint, subject], [becauseHint, reason]]) {
       box.classList.toggle('hint-target', hint.button.disabled && box.value.trim() === '');
@@ -296,9 +293,7 @@ function setupClaim() {
   reason.addEventListener('input', glow);
 }
 
-// Part 60a (Habiba): the question the claim answers stands out. "Look at your
-// findings. How long do most kids sleep?" -> a small lead line, then the
-// question big. A prompt without a lead shows only the big question.
+// The question the claim answers stands out: a small lead line, then the question big.
 function claimQuestionHTML(prompt) {
   const parts = prompt.match(/^(.*[.!])\s+([^.!]+\?)$/);
   const lead = parts ? parts[1] : '';
@@ -370,7 +365,7 @@ function makeCard() {
   // The thud and the confetti come when the stamp lands (stamp() takes MOTION.medium).
   setTimeout(() => {
     playSound('stamp');
-    confetti(); // fireworks only on My journey (Habiba, 8 Nov 2026)
+    confetti(); // fireworks are only on My journey
   }, reduceMotion() ? 0 : MOTION.medium * 1000);
   animate(document.getElementById('evidence-card'), 'cheer');
   pipReacts('hop');
@@ -397,9 +392,8 @@ function putStamp() {
   return mark;
 }
 
-// ---------- Part 60e (Habiba, 11 Nov 2026): the room remembers ----------
-// Saved at every change; given back when the child returns (nothing is logged
-// again, and hint answers stay hint answers for the thesis).
+// ---------- The room remembers ----------
+// Saved at every change and given back on return (nothing is logged again; hint answers stay hint answers).
 function remember() {
   if (!scenarioId) return;
   saveRoomState('evidence-board', scenarioId, {
