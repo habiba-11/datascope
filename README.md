@@ -172,12 +172,15 @@ rule (3 to 10 characters, with at least one letter and one digit) is checked by 
 - **Test data, before a study:** run this in the SQL Editor:
   ```sql
   delete from public.log_entries where code like 'TEST-%' or code like 'OWL-%';
-  delete from public.log_entries where code in ('EMU-3966', 'PUMA-1683', 'CAMEL-1282', 'ZEBRA-1510', 'TIGER-3508', 'HIPPO-5561', 'SWAN-9398',
-                                                    'PANDA-6541', 'CAMEL-2096', 'FROG-1212', 'ZEBRA-9802', 'MOOSE-1584',
-                                                    'HAWK-7606', 'MOOSE-3402', 'FOX-5890', 'BEE-4440', 'LION-4053',
-                                                    'LION-8213', 'LLAMA-1857', 'CAMEL-8299', 'BISON-3788');
+  delete from public.log_entries where code in ('EMU-3966', 'PUMA-1683', 'CAMEL-1282', 'ZEBRA-1510', 'TIGER-3508');
   ```
-  Then check that Children in the teacher dashboard is empty.
+  This keeps the simulated children below.
+- **Simulated children (kept on purpose):** these 16 codes are not real children. A script
+  played them in a browser on 27 December 2026, typing made-up answers. Keep them apart from
+  real pilot data:
+  HIPPO-5561, SWAN-9398, PANDA-6541, CAMEL-2096, FROG-1212, ZEBRA-9802, MOOSE-1584,
+  HAWK-7606, MOOSE-3402, FOX-5890, BEE-4440, LION-4053, LION-8213, LLAMA-1857,
+  CAMEL-8299, BISON-3788 (BISON-3788 stopped after Collect).
 - **After the study:** delete the Supabase project (Project Settings → General).
 
 **Free projects pause after about 7 days without use.** Open the Supabase dashboard before
